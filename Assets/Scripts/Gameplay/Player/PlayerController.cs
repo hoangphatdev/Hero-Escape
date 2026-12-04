@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(PlayerInput))]
 [RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(PlayerInput))]
+[RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(PlayerAnimation))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement & Jump")]
@@ -17,15 +19,13 @@ public class PlayerController : MonoBehaviour
     private PlayerInput playerInput;
     private InputAction moveAction;
     private InputAction jumpAction;
+
     private Rigidbody2D rb;
-    private Animator animator;
+    private PlayerAnimation playerAnimation;
 
     private Vector2 moveInput;
     private bool isGrounded;
     private bool isFacingRight = true;
-
-    // ma hoa ten bien animator thanh ID so nguyen de toi uu hieu nang
-    private static readonly int SpeedHash = Animator.StringToHash("Speed");
 
     private void Awake()
     {
@@ -34,15 +34,40 @@ public class PlayerController : MonoBehaviour
        jumpAction = playerInput.actions["Jump"];
 
        rb = GetComponent<Rigidbody2D>();
-       animator = GetComponent<Animator>();
+
+       playerAnimation = GetComponent<PlayerAnimation>();
+
     }
 
-    private void OnEnable() => jumpAction.performed += OnJump;
+    private void OnEnable()
+    {
+        moveAction.performed += OnMove;
+        moveAction.canceled += OnMove;
+
+        jumpAction.performed += OnJump;
+    }  
 
     private void OnDisable()
     {
-        // playerInput.onActionTriggered -= OnActionTriggered;
+        moveAction.performed -= OnMove;
+        moveAction.canceled -= OnMove;
+
         jumpAction.performed -= OnJump;        
+    }
+
+    private void Update()
+    {
+    // gui gia tri tuyet doi cua truc X vao Animator (luon >=0 du di chuyen sang trai hay phai)
+        playerAnimation.UpdateMovement(Mathf.Abs(moveInput.x));
+        HandleFlip();
+    }
+
+    private void FixedUpdate()
+    {
+        // 1. Tạo một vòng tròn nhỏ dưới chân để kiểm tra có chạm Layer Ground không
+        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        // 2. Di chuyển ngang trên trục X và GIỮ NGUYÊN vận tốc trục Y 
+        rb.linearVelocity = new Vector2(moveInput.x * moveSpeed, rb.linearVelocity.y);
     }
 
     private void OnJump(InputAction.CallbackContext context)
@@ -73,16 +98,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        moveInput = moveAction.ReadValue<Vector2>();     
-
-    // gui gia tri tuyet doi cua truc X vao Animator (luon >=0 du di chuyen sang trai hay phai)
-        animator.SetFloat(SpeedHash, Mathf.Abs(moveInput.x));
-        // lat huong nhan vat theo chieu di chuyen
-        HandleFlip();
-    }
-
+    // xoay sprite cua player theo chieu di chuyen (ca cac GameObject con nhu Attack Point, vu khi,...)
     private void HandleFlip()
     {
         if(moveInput.x >0 && !isFacingRight)
@@ -102,49 +118,5 @@ public class PlayerController : MonoBehaviour
         scale.x *= -1;
         transform.localScale = scale;
     }
-
-    private void FixedUpdate()
-    {
-        // 1. Tạo một vòng tròn nhỏ dưới chân để kiểm tra có chạm Layer Ground không
-        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
-        // 2. Di chuyển ngang trên trục X và GIỮ NGUYÊN vận tốc trục Y (để không cản lực nhảy/rơi)
-        rb.linearVelocity = new Vector2(moveInput.x * moveSpeed, rb.linearVelocity.y);
-
-        // Vector2 velocity = rb.linearVelocity;
-        // velocity.x = moveInput.x * moveSpeed;
-        // rb.linearVelocity = velocity;
-    }
-
-    // private void OnActionTriggered(InputAction.CallbackContext context)
-    // {
-    //     // Only process actions from the Player action map.
-    //     if(context.action.actionMap.name != "Player")
-    //     {
-    //         return;
-    //     }
-
-    //     switch(context.action.name){
-    //         case "Move":
-    //             if(context.phase == InputActionPhase.Performed)
-    //             {
-    //                 moveInput = context.ReadValue<Vector2>();
-    //             }
-    //             else if(context.phase == InputActionPhase.Canceled)
-    //             {
-    //                 moveInput = Vector2.zero;
-    //             }
-
-    //             break;
-            
-    //         case "Jump":
-    //             if(context.phase == InputActionPhase.Performed)
-    //             {
-    //                 Debug.Log("Jump Pressed");
-    //             }
-                
-    //             break;
-    //     }
-    // }
-
-    
+ 
 }

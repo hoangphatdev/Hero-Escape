@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(PlayerInput))]
+[RequireComponent(typeof(PlayerInput), typeof(PlayerAnimation))]
 public class PlayerCombat : MonoBehaviour
 {
     [Header("Attack Settings")]
@@ -13,12 +13,15 @@ public class PlayerCombat : MonoBehaviour
 
     private PlayerInput _playerInput;
     private InputAction _attackAction;
+    private PlayerAnimation playerAnimation;
     private float _nextAttackTime;
 
     private void Awake()
     {
         _playerInput = GetComponent<PlayerInput>();
         _attackAction = _playerInput.actions["Attack"];
+
+        playerAnimation = GetComponent<PlayerAnimation>();
     }
 
     private void OnEnable()
@@ -33,9 +36,10 @@ public class PlayerCombat : MonoBehaviour
 
     private void OnAttack(InputAction.CallbackContext context)
     {
-        Debug.Log("1. Đã nhận phím J!"); // Kiểm tra Input System
         // Kiểm tra xem đã hết thời gian hồi chiêu chưa
         if (Time.time < _nextAttackTime) return;
+
+        playerAnimation.TriggerAttack();
 
         PerformAttack();
         _nextAttackTime = Time.time + _attackCooldown;
@@ -49,7 +53,8 @@ public class PlayerCombat : MonoBehaviour
         foreach (Collider2D enemy in hitEnemies)
         {
             // Kiểm tra xem vật thể bị trúng đòn có thực thi IDamageable không
-            if (enemy.TryGetComponent(out IDamageable damageable))
+            IDamageable damageable = enemy.GetComponent<IDamageable>();
+            if (damageable != null)
             {
                 damageable.TakeDamage(_attackDamage);
             }
