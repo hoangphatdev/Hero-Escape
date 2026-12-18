@@ -1,0 +1,201 @@
+# Backlog — Hero Escape (Vertical Slice MVP)
+
+Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
+
+## Tổng quan ưu tiên
+
+| ID | Tính năng | Ưu tiên | Milestone | Trạng thái |
+|---|---|---|---|---|
+| F01 | Scaffold project & cấu hình nền | P0 | M0 | Todo |
+| F02 | Player movement & jump feel | P0 | M1 | Todo |
+| F03 | Level placeholder + bẫy + kill zone | P0 | M2 | Todo |
+| F04 | Camera follow & confiner | P0 | M2 | Todo |
+| F05 | Player combat (cận chiến) | P0 | M3 | Todo |
+| F06 | Player health, damage & respawn | P0 | M3 | Todo |
+| F07 | Enemy Orc (FSM) | P0 | M4 | Todo |
+| F08 | Coin, Health Pickup, Key Pickup | P0 | M5 | Todo |
+| F09 | Checkpoint | P0 | M5 | Todo |
+| F10 | Exit Door & điều kiện thắng | P0 | M5 | Todo |
+| F11 | HUD & Victory/Restart flow | P0 | M6 | Todo |
+| F12 | Playtest, tune số liệu, sửa edge case | P0 | M7 | Todo |
+
+Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
+
+---
+
+## Must — Vertical slice
+
+### F01 — Scaffold project & cấu hình nền
+
+- Tạo cấu trúc `Assets/_Project/{Animations,Audio,Input,Materials,Prefabs,Scenes,Scripts/{Core,Gameplay/{Player,Enemy,Level},UI,Utilities},Sprites/Placeholder,Tilemaps}`.
+- Thêm layer `Player` (7), `Hazard` (9), `Collectible` (10); giữ `Enemy` (3), `UI` (5), `Ground` (6).
+- Tạo `Assets/_Project/Input/PlayerInput.inputactions` với map `Player`: `Move` (A/D, ←/→), `Jump` (Space), `Attack` (J), `RestartLevel` (R).
+- Tạo placeholder sprites (hình vuông/chữ nhật màu) cho Player, Enemy, Coin, Key, Health, Ground/Tile, Hazard, ExitDoor, Checkpoint.
+- Tạo scene `Assets/_Project/Scenes/Level01.unity`, thêm vào Build Settings; cấu hình Main Camera + CinemachineCamera + Global Light 2D (nếu dùng).
+- (Đề xuất) tắt Enter Play Mode Options / Disable Domain Reload.
+
+**Acceptance criteria**
+- Given mở project trong Unity, When kiểm tra Project Settings, Then có đủ layer mới và không có lỗi compile.
+- Given mở scene `Level01`, When bấm Play, Then scene chạy không lỗi và có Main Camera hiển thị nền.
+- Given mở `PlayerInput.inputactions`, When xem map `Player`, Then có đúng 4 action với binding keyboard như trên.
+
+### F02 — Player movement & jump feel
+
+- `PlayerController`: di chuyển ngang bằng `Rigidbody2D.linearVelocity`, giới hạn trong `moveSpeed`.
+- Ground check với `groundLayer`; flip sprite theo hướng di chuyển.
+- Jump bằng `Space`: chỉ nhảy khi grounded; coyote time 0.1s; jump buffer 0.1s; variable jump height (nhả Space cắt vận tốc lên); gravity rơi nhanh hơn; không double jump.
+- Không dùng `Input.GetKey` cũ; dùng action `Move`, `Jump` từ `PlayerInput`.
+
+**Acceptance criteria**
+- **Given** Player đứng trên Ground, **When** giữ `D` (hoặc `→`), **Then** Player di chuyển sang phải với tốc độ ~6 units/s và sprite quay phải; tương tự sang trái với `A`/`←` và sprite quay trái.
+- **Given** Player đứng trên Ground, **When** bấm `Space`, **Then** Player nhảy lên và không nhảy lần 2 khi đang ở trên không.
+- **Given** Player vừa rời mép nền (trong 0.1s), **When** bấm `Space`, **Then** Player vẫn nhảy được (coyote time).
+- **Given** Player đang rơi gần chạm đất (trong 0.1s trước khi chạm), **When** bấm `Space` trước khi chạm đất, **Then** khi chạm đất Player tự nhảy (jump buffer).
+- **Given** Player nhảy và nhả `Space` ngay lập tức, **When** so sánh với giữ `Space` đến đỉnh, **Then** cú nhảy nhả sớm thấp hơn rõ rệt (variable jump height).
+- **Given** Player đang ở trên không, **When** chạm tường/trần, **Then** không bị kẹt hoặc xuyên qua địa hình.
+
+### F03 — Level placeholder + bẫy + kill zone
+
+- Dựng màn `Level01` tuyến tính dài ~60 units bằng Tilemap placeholder (Grid + Tilemap_Ground + TilemapCollider2D + CompositeCollider2D + Rigidbody2D Static) trên layer Ground.
+- Bố trí theo thứ tự: start → hố (pit) → gai (Hazard) → Orc 1 → checkpoint giữa màn → khu vực chìa khóa (Orc 2) → Exit Door. Có 8–10 Coin, 1 Health Pickup, 1 Key.
+- `Hazard`: chạm Player → gây 1 sát thương (qua `IDamageable`/`PlayerHealth`).
+- `KillZone`: trigger dưới đáy màn (hoặc ngưỡng `y`) → Player chết → hồi sinh (kết hợp F06).
+- Tile/sàn không có lỗ hổng ngoài ý muốn; camera bounds bao trọn màn.
+
+**Acceptance criteria**
+- **Given** bấm Play, **When** di chuyển hết màn từ start tới cửa thoát, **Then** không rơi xuyên nền và không bị kẹt ở các khối Tilemap.
+- **Given** Player đứng/chạm vào gai lần đầu, **When** kiểm tra HUD, **Then** HP giảm 1; đứng yên trên gai ≥1s chỉ mất thêm 1 HP mỗi lần hết bất tử (không trừ liên tục mỗi frame).
+- **Given** Player rơi xuống hố/kill zone, **When** rơi qua ngưỡng, **Then** Player chết và hồi sinh tại checkpoint gần nhất (hoặc start nếu chưa có).
+
+### F04 — Camera follow & confiner
+
+- Main Camera có `CinemachineBrain`; `CinemachineCamera` target Player với `CinemachineFollow` và `CinemachineConfiner2D` dùng collider `CameraBounds` bao quanh level.
+- Ortho size ~5; không rung/parallax trong MVP.
+
+**Acceptance criteria**
+- **Given** Player di chuyển trong màn, **When** quan sát Scene/Game view, **Then** camera đi theo Player mượt, Player luôn trong khung hình.
+- **Given** Player đi tới sát mép trái/phải/trên/dưới của level, **When** quan sát camera, **Then** camera dừng tại biên confiner, không lộ vùng trống bên ngoài màn.
+
+### F05 — Player combat (cận chiến)
+
+- `PlayerCombat`: action `Attack` (J), cooldown 0.35s; hitbox trước mặt tại `AttackPoint` (OverlapBox/OverlapCircle trên layer Enemy); gây 1 sát thương qua `IDamageable.TakeDamage(1, playerPos)`; không trúng nhiều lần cùng 1 enemy trong 1 đòn.
+- Có flash/feedback đơn giản khi đánh (tùy chọn) và khi trúng enemy (đổi màu sprite enemy ngắn).
+
+**Acceptance criteria**
+- **Given** Player đứng cạnh Orc và quay mặt về phía Orc, **When** bấm `J`, **Then** Orc mất 1 HP (sau 3 lần bấm cách nhau ≥0.35s thì Orc chết).
+- **Given** Player bấm `J` liên tục trong 0.35s, **When** kiểm tra HP của Orc, **Then** chỉ có 1 đòn gây sát thương (cooldown hoạt động).
+- **Given** Player quay mặt ra xa Orc (Orc ở sau lưng ngoài tầm), **When** bấm `J`, **Then** Orc không mất máu.
+
+### F06 — Player health, damage & respawn
+
+- `PlayerHealth` implement `IDamageable`: max HP 5, `TakeDamage(int, Vector2 sourcePosition)`, bất tử 1s + nhấp nháy sprite sau khi trúng đòn, knockback nhẹ ra xa nguồn, `Heal(int)`, event `OnHealthChanged`/`OnDied`.
+- Khi HP ≤ 0 hoặc chết do kill zone: hồi sinh tại checkpoint hiện tại (hoặc start), reset vị trí + `linearVelocity = zero`, hồi đầy máu, bất tử 1s; điểm/chìa khóa/checkpoint giữ nguyên.
+- `EnemyHealth` implement `IDamageable`: max HP 3, event `OnDamaged`/`OnDied`; không tự destroy (EnemyController xử lý).
+
+**Acceptance criteria**
+- **Given** Player đầy máu đứng cạnh Orc, **When** Orc tấn công trúng, **Then** HP giảm 1 và Player bất tử ~1s (các đòn trong thời gian này không trừ máu), sprite nhấp nháy, Player bị đẩy nhẹ ra xa.
+- **Given** Player còn 1 HP, **When** nhận thêm 1 sát thương (hoặc rơi xuống kill zone), **Then** Player hồi sinh tại checkpoint gần nhất với HP đầy, vận tốc = 0.
+- **Given** Player đã kích hoạt checkpoint và nhặt 2 xu, **When** chết rồi hồi sinh, **Then** vẫn ở checkpoint đó và điểm vẫn là 2.
+- **Given** Player chết giữa không trung khi đang bay lên, **When** hồi sinh, **Then** Player đứng yên tại checkpoint, không tiếp tục bay theo vận tốc cũ.
+
+### F07 — Enemy Orc (FSM)
+
+- `EnemyController` với state `Patrol`, `Chase`, `Attack`, `Hurt`, `Dead`; config: `patrolSpeed=2`, `chaseSpeed=3`, `detectionRange=5`, `attackRange=1.2`, `attackDamage=1`, `attackCooldown=1`, layer Ground/Player.
+- Patrol qua lại, quay đầu ở mép nền/tường (không rơi khỏi nền).
+- Chase khi phát hiện Player còn sống trong `detectionRange`; trở về Patrol khi mất target (Player chết hoặc quá xa).
+- Attack khi trong `attackRange`, gây 1 sát thương lên `PlayerHealth` theo cooldown; Hurt khi trúng đòn (dừng ngắn + knockback nhẹ); Dead khi HP = 0 (tắt collider/script, destroy ngay hoặc sau 0.3s).
+- Tạo `Enemy.prefab`; đặt 2 instance trong `Level01`.
+
+**Acceptance criteria**
+- **Given** Player ở xa ngoài `detectionRange`, **When** quan sát Orc, **Then** Orc đi tuần tra qua lại và không rơi khỏi mép nền.
+- **Given** Player đi vào trong `detectionRange` của Orc (cùng khu vực), **When** quan sát, **Then** Orc chuyển sang đuổi theo Player.
+- **Given** Orc ở trong `attackRange` của Player, **When** hết cooldown tấn công, **Then** Player mất 1 HP (nếu không bất tử) và Orc không gây sát thương liên tục mỗi frame.
+- **Given** Orc bị đánh 3 lần, **When** HP về 0, **Then** Orc chết/biến mất, không còn gây sát thương hay cản Player.
+- **Given** Player chết và hồi sinh xa Orc, **When** Orc không còn thấy Player, **Then** Orc quay về Patrol.
+
+### F08 — Coin, Health Pickup, Key Pickup
+
+- `Coin`: trigger với Player → `GameManager.AddScore(1)`, biến mất; mỗi xu chỉ cộng 1 lần.
+- `HealthPickup`: trigger với Player → nếu HP < max thì hồi +1 HP (không vượt max) và biến mất; nếu HP đầy thì giữ nguyên, không biến mất `[ASSUMPTION]`.
+- `KeyPickup`: trigger với Player → `GameManager.CollectKey()`, biến mất.
+- Tạo prefab cho 3 loại; đặt 8–10 Coin, 1 Health Pickup, 1 Key trong màn.
+
+**Acceptance criteria**
+- **Given** Player chạm Coin, **When** quan sát HUD, **Then** điểm tăng 1 và Coin biến mất; đi qua lại không cộng thêm.
+- **Given** Player mất 1 HP, **When** chạm Health Pickup, **Then** HP tăng 1 và pickup biến mất; **Given** HP đang đầy, **When** chạm pickup, **Then** pickup vẫn còn và HP không đổi.
+- **Given** Player chưa có chìa khóa, **When** chạm Key Pickup, **Then** Key biến mất và HUD báo đã có chìa khóa.
+
+### F09 — Checkpoint
+
+- `Checkpoint`: trigger với Player → cập nhật `GameManager.CurrentRespawnPoint = transform.position`; đổi màu sprite để báo đã kích hoạt.
+- Trước khi chạm checkpoint nào, điểm hồi sinh là vị trí start của Player.
+
+**Acceptance criteria**
+- **Given** Player bắt đầu màn và chưa chạm checkpoint, **When** Player chết, **Then** hồi sinh ở vị trí start.
+- **Given** Player chạm Checkpoint, **When** quan sát, **Then** checkpoint đổi màu; sau đó chết, **Then** hồi sinh tại checkpoint đó.
+- **Given** Player đã kích hoạt checkpoint, **When** đi qua lại checkpoint lần nữa, **Then** không có lỗi và điểm hồi sinh vẫn đúng.
+
+### F10 — Exit Door & điều kiện thắng
+
+- `ExitDoor`: trigger/collider với Player:
+  - Chưa có chìa khóa → hiện thông báo "Cần chìa khóa!" trên HUD, không thắng.
+  - Đã có chìa khóa → gọi `GameManager.Win()` → chuyển state `Victory`.
+- Đặt Exit Door ở cuối màn sau khu vực chìa khóa.
+
+**Acceptance criteria**
+- **Given** Player chưa nhặt chìa khóa, **When** chạm Exit Door, **Then** game không thắng và HUD hiện thông báo cần chìa khóa.
+- **Given** Player đã nhặt chìa khóa, **When** chạm Exit Door, **Then** game chuyển sang Victory và HUD hiện thông báo thắng + hướng dẫn `R` để chơi lại.
+
+### F11 — HUD & Victory/Restart flow
+
+- Canvas (Screen Space - Overlay) với `HUDController`: hiển thị HP (`HP: current/max` hoặc trái tim), Score (`Coins: n`), trạng thái Key; text thông báo (Victory / cần chìa khóa / hướng dẫn `R`).
+- Subscribe event của `PlayerHealth` và `GameManager`; unsubscribe đúng vòng đời; cập nhật giá trị ban đầu khi `Start`.
+- State `Victory`: Player không di chuyển/đánh được nữa; enemy ngừng hoạt động; bấm `R` → reload scene `Level01` và mọi state reset (HP, score, key, checkpoint, enemy, coin).
+
+**Acceptance criteria**
+- **Given** bắt đầu màn, **When** quan sát HUD, **Then** hiển thị HP 5/5, Coins 0, Key chưa có.
+- **Given** HP/điểm/key thay đổi, **When** nhặt đồ/nhận damage/hồi máu, **Then** HUD cập nhật ngay lập tức.
+- **Given** game đang ở Victory, **When** bấm `R`, **Then** scene reload về trạng thái ban đầu (HP đầy, Coins 0, Key chưa có, enemy và coin xuất hiện lại), chơi lại được ngay.
+- **Given** game đang ở Victory, **When** bấm `A/D/Space/J`, **Then** Player không di chuyển, không nhảy, không đánh.
+
+### F12 — Playtest, tune số liệu, sửa edge case
+
+- Chơi thử toàn màn nhiều lần: điều chỉnh `moveSpeed`, `jumpForce`, gravity, coyote/buffer, knockback, tầm đánh, detection/attack range, số lượng/máu quái cho đến khi cảm giác chơi ổn và màn hoàn thành được trong ~1–3 phút.
+- Kiểm tra các edge case: spam Space/J/R, chết khi đang tấn công/nhảy, pause không có, chết sát mép, nhiều enemy cùng lúc, nhặt pickup khi HP đầy, chạm cửa không có key.
+- Sửa hết lỗi phát hiện; không còn `Debug.Log` rác (hoặc bọc `#if UNITY_EDITOR`).
+
+**Acceptance criteria**
+- **Given** người chơi mới chưa biết game, **When** chơi màn `Level01`, **Then** có thể hoàn thành màn mà không gặp blocker/kẹt/xuyên tường.
+- **Given** các edge case ở trên, **When** thao tác, **Then** không có NullReferenceException, không có lỗi logic nghiêm trọng (Player kẹt bất động, enemy bất tử, HUD sai).
+- **Given** hoàn thành F01–F11, **When** kiểm tra, **Then** `Console` không có lỗi đỏ khi chạy hết luồng thắng và luồng chết/hồi sinh.
+
+---
+
+## Should — sau khi xong vertical slice
+
+- Pause game (`Esc`) + UI pause/resume.
+- Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).
+- Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.
+- Gamepad support (bind thêm trong `PlayerInput.inputactions`).
+- One-way platform + moving platform.
+- Screen shake/hit stop/particle hit feedback.
+- Main Menu + chuyển scene nhiều màn.
+- Thêm loại quái thứ 2 (tầm xa hoặc nhảy).
+- Thiết kế màn đẹp hơn với pixel art/tileset thay placeholder.
+
+## Could — nice-to-have
+
+- Save/load tiến trình, high score.
+- Nhiều màn chơi, boss đơn giản.
+- Settings (âm lượng, phím), remapping.
+- Parallax background, 2D lighting đẹp hơn.
+- Mobile touch controls.
+- Object pool cho projectile/particle.
+
+## Won't — không làm trong đợt này
+
+- Nhặt/thay đổi vũ khí.
+- Cây kỹ năng, hệ thống RPG, nâng cấp chỉ số.
+- Cốt truyện dài, hội thoại, cắt cảnh.
+- Multiplayer, online leaderboard, analytics.
+- Build phát hành chính thức/multi-platform (chỉ cân nhắc sau khi xong đồ án).

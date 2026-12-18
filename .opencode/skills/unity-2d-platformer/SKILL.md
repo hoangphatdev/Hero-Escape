@@ -7,6 +7,8 @@ description: Hướng dẫn phát triển game 2D platformer Unity 6 trong repo 
 
 Đây là skill hướng dẫn agent hiểu project và làm việc đúng convention. **Đọc hết file này trước khi sửa bất kỳ file nào.**
 
+Nếu yêu cầu còn mơ hồ, bắt đầu dự án mới hoặc thêm tính năng/hệ thống lớn → dùng skill **`game-requirements-analysis`** trước để chốt yêu cầu, phạm vi và spec; sau đó mới quay lại skill này để triển khai.
+
 Tài liệu tham chiếu (đọc khi cần, đường dẫn tính từ thư mục skill):
 
 - `references/project-state.md` — trạng thái chi tiết của scene, script, input, animator, asset và các vấn đề kỹ thuật hiện có.
@@ -18,20 +20,21 @@ Tài liệu tham chiếu (đọc khi cần, đường dẫn tính từ thư mụ
 
 | Hạng mục | Giá trị |
 |---|---|
-| Engine | Unity **6000.6.11f1** (Unity 6), URP 2D 17.6.0, chỉ 1 scene `Assets/Scenes/SampleScene.unity` |
-| Input | **New Input System** 1.20.1 (`PlayerInput` + `InputAction`), asset đang dùng: `Assets/Input/PlayerInput.inputactions` |
-| Camera | Cinemachine 6.6.0 (Cinemachine 3 API: `CinemachineCamera`, follow, confiner 2D với `CameraBounding`) |
-| 2D | SpriteRenderer, 2D Lights (Global Light 2D), Tilemap + Tilemap Extras, 2D Animation/Aseprite importer |
+| Engine | Unity **6000.6.11f1** (Unity 6), URP 2D 17.6.0. Project đã được **dọn sạch để bắt đầu game mới** (xem `references/project-state.md`); chưa có scene nào |
+| Input | **New Input System** 1.20.1 (`PlayerInput` + `InputAction`). Project-wide actions mặc định: `Assets/Settings/InputSystem_Actions.inputactions`; chưa có action map gameplay riêng |
+| Camera | Cinemachine 6.6.0 (Cinemachine 3 API: `CinemachineCamera`, `CinemachineFollow`, `CinemachineConfiner2D`) — chưa dựng trong scene |
+| 2D | SpriteRenderer, 2D Lights, Tilemap + Tilemap Extras, 2D Animation/Aseprite importer |
 | UI / Test | uGUI 2.6.0 (kèm TextMeshPro), Test Framework 1.8.0 |
-| C# | Không namespace, **không có asmdef** → mọi script runtime thuộc `Assembly-CSharp` |
+| C# | Không namespace, **không có asmdef** → mọi script runtime thuộc `Assembly-CSharp` (chưa có script nào) |
 | Git | Nhánh `main`, remote `origin` (`hoangphatdev/Hero-Escape`). Không tự commit/push khi user chưa yêu cầu |
 
 Lưu ý môi trường:
 
 - **Không có Unity Editor/CLI và không có dotnet trong môi trường agent** → không compile/chạy thử được. Phải tự rà code kỹ và ghi rõ các bước kiểm tra trong Unity Editor cho user.
-- **Disable Domain Reload đang bật** (`EditorSettings` có Enter Play Mode Options) → static field không tự reset khi bấm Play. Không dùng static mutable state bừa bãi; nếu buộc phải dùng thì reset thủ công hoặc tránh.
-- Ảnh PNG trong repo được quản lý bằng **Git LFS**; ở một số môi trường có thể chỉ là file text con trỏ LFS. Không sửa/đọc chúng như ảnh thật, không "fix" các file đó.
-- Chưa có prefab, tile asset, UI, audio clip. Art có sẵn: sprite nhân vật `Assets/Sprites/Characters/{human_base,orc_base}.png` (PPU 16, spriteMode Multiple) và bộ tileset Mossy trong `Assets/Tilemaps/` (mới là ảnh, chưa tạo Tile/Palette/Tilemap).
+- **Disable Domain Reload đang bật** (`EditorSettings` có Enter Play Mode Options) → static field không tự reset khi bấm Play. Không dùng static mutable state bừa bãi; nếu buộc phải dùng thì reset thủ công hoặc tránh. (Có thể đề xuất user tắt tùy chọn này khi mới học.)
+- File nhị phân (ảnh, âm thanh…) nên được quản lý bằng **Git LFS** (`.gitattributes` đã cấu hình); môi trường agent không có `git-lfs`, có thể chỉ thấy file text con trỏ LFS — không sửa/đọc như file thật.
+- `Assets/` hiện chỉ còn `Assets/Settings/` (URP 2D, Input System, scene template mặc định). Không xoá `InputSystem.inputsettings.asset` và `InputSystem_Actions.inputactions` vì `ProjectSettings/EditorBuildSettings.asset` đang tham chiếu tới chúng.
+- Chưa có scene, script, prefab, sprite, tilemap, animation, audio, UI. Mọi thứ sẽ được tạo mới theo yêu cầu trong `docs/` (sau khi chạy `game-requirements-analysis`).
 
 ---
 
@@ -55,20 +58,24 @@ Lưu ý môi trường:
 
 ### Thư mục
 
+Cấu trúc đề xuất (tạo mới khi dựng nền project; có thể thống nhất lại trong `docs/architecture.md`):
+
 ```text
 Assets/
-  Animations/{Player,Enemy}/        # AnimatorController + clip
-  Audio/{Music,SFX}/                # hiện trống
-  Input/PlayerInput.inputactions    # action map "Player" đang được PlayerInput dùng
-  Prefabs/{Characters,Environment,UI}/   # hiện trống
-  Scenes/SampleScene.unity          # scene duy nhất, đang trong Build Settings
-  Scripts/
-    Core/                           # game flow, scene, save, event bus... (hiện trống)
-    Gameplay/Player/                # PlayerController, PlayerCombat, PlayerAnimation, IDamageable, EnemyHealth
-    Gameplay/Enemy/                 # EnemyController (mới là stub)
-    UI/  Utilities/                 # hiện trống
-  Settings/                         # URP, renderer, input settings, project-wide input actions
-  Sprites/  Materials/  Tilemaps/
+  _Project/
+    Animations/{Player,Enemy}/      # AnimatorController + clip
+    Audio/{Music,SFX}/
+    Input/                          # Input actions gameplay
+    Materials/
+    Prefabs/{Characters,Environment,UI}/
+    Scenes/                         # scene game, thêm vào Build Settings
+    Scripts/
+      Core/                         # game flow, scene, save, event...
+      Gameplay/<Feature>/           # Player, Enemy, Level, Combat...
+      UI/  Utilities/
+    Settings/                       # cấu hình riêng của game (nếu cần)
+    Sprites/  Tilemaps/
+  Settings/                         # URP, renderer, input settings, project-wide actions (giữ lại)
 ```
 
 Quy tắc đặt script:
@@ -115,11 +122,11 @@ Quy tắc đặt script:
 
 - **Rigidbody2D**: dùng `rb.linearVelocity` (Unity 6), **không** `rb.velocity` (đã cũ). Player hiện là Dynamic, Gravity Scale 1, Freeze Rotation Z, Interpolate bật.
 - **Tìm object**: dùng `FindFirstObjectByType<T>()` / `FindAnyObjectByType<T>()`; tránh `FindObjectOfType` (obsolete) và hạn chế `GameObject.Find`.
-- **Input System**: `PlayerInput` của Player đang để notification behavior = Invoke C# Events; đọc action qua `playerInput.actions["Move"]`. Không gọi `Enable()`/`Disable()` trùng lặp với vòng đời `PlayerInput`. Khi thêm action mới, kiểm tra map `Player`.
-- **Cinemachine 6.x (Cinemachine 3)**: dùng `CinemachineCamera`, `CinemachineFollow`, `CinemachineConfiner2D`… Không dùng `CinemachineVirtualCamera`, `CinemachineFreeLook` kiểu cũ. Scene đã có `CinemachineCamera` target = Player, ortho size 2.8, confiner dùng collider của `CameraBounding`.
-- **URP 2D**: sprite muốn nhận 2D Light cần material `Sprite-Lit-Default` (hoặc Lit 2D). Có `Global Light 2D` trong scene.
-- **Physics2D hiện tại**: `QueriesHitTriggers = true`, `QueriesStartInColliders = true` → `OverlapCircle`/`OverlapBox` có thể bắt cả trigger và collider của chính mình. Ground check/attack nên lọc `LayerMask` và cân nhắc dùng `ContactFilter2D`/`NonAlloc` nếu chạy thường xuyên. `OverlapCircleAll` cấp phát mảng mỗi lần gọi — ổn với prototype nhưng nên ghi chú khi tối ưu.
-- **Tilemap** (chưa dựng trong scene): khi dựng nền cần `Grid` + `Tilemap` (Ground) + `TilemapRenderer` + `TilemapCollider2D` + `CompositeCollider2D` (Rigidbody2D Static trên tilemap cha), Tile assets sinh từ texture `Mossy - TileSet.png` + Tile Palette; ground layer = 6.
+- **Input System**: khi tạo `PlayerInput`, đặt notification behavior = **Invoke C# Events** và đọc action qua `playerInput.actions["Move"]` (nhất quán với pattern event-driven). Không gọi `Enable()`/`Disable()` trùng lặp với vòng đời `PlayerInput`. Action map gameplay nên nằm trong asset riêng (vd `Assets/_Project/Input/PlayerInput.inputactions`) và gán vào `PlayerInput`; không sửa project-wide `Assets/Settings/InputSystem_Actions.inputactions` trừ khi có lý do.
+- **Cinemachine 6.x (Cinemachine 3)**: dùng `CinemachineCamera`, `CinemachineFollow`, `CinemachineConfiner2D`… Không dùng `CinemachineVirtualCamera`, `CinemachineFreeLook` kiểu cũ. Khi dựng camera cho Player: gán Tracking Target = Player, chỉnh Orthographic Size theo pixel art, thêm confiner với PolygonCollider2D/BoxCollider2D giới hạn màn.
+- **URP 2D**: sprite muốn nhận 2D Light cần material `Sprite-Lit-Default` (hoặc Lit 2D) và có `Global Light 2D` trong scene. Nếu không dùng 2D lighting có thể giữ material mặc định `Sprite-Lit-Default`/`Sprite-Unlit-Default` tùy thiết lập.
+- **Physics2D hiện tại**: `QueriesHitTriggers = true`, `QueriesStartInColliders = true` → `OverlapCircle`/`OverlapBox` có thể bắt cả trigger và collider của chính mình. Ground check/attack nên lọc `LayerMask` (và cân nhắc `ContactFilter2D`/`NonAlloc` nếu chạy thường xuyên); `OverlapCircleAll` cấp phát mảng mỗi lần gọi — ổn với prototype nhưng nên ghi chú khi tối ưu.
+- **Tilemap**: khi dựng nền cần `Grid` + `Tilemap` (Ground) + `TilemapRenderer` + `TilemapCollider2D` + `CompositeCollider2D` (Rigidbody2D Static trên tilemap cha) + Tile assets/Tile Palette; layer Ground hiện là 6.
 - **Event System cho UI**: cần `EventSystem` + `InputSystemUIInputModule` (không dùng `StandaloneInputModule`).
 - **Domain reload tắt**: static event/static cache/static singleton phải được reset trong `Awake` hoặc `[RuntimeInitializeOnLoadMethod]`; luôn unsubscribe event trong `OnDisable`/`OnDestroy`.
 

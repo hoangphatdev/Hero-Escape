@@ -1,0 +1,228 @@
+# Architecture — Hero Escape (Vertical Slice MVP)
+
+Tài liệu phân tích hệ thống cho bản MVP. Tham chiếu yêu cầu: `docs/GDD.md`, `docs/backlog.md`.
+
+## 1. Bối cảnh kỹ thuật
+
+- **Unity**: 6000.6.11f1, URP 2D 17.6.0 (đã cấu hình trong `Assets/Settings/`, giữ nguyên).
+- **Packages dùng trong MVP**: New Input System 1.20.1, Cinemachine 6.6.0, 2D Tilemap + Tilemap Extras, 2D Sprite, UGUI (HUD); không cần thêm package mới.
+- **Scene**: 1 scene `Assets/_Project/Scenes/Level01.unity` (đưa vào Build Settings).
+- **C#**: không namespace, không asmdef (giữ đơn giản, script vào `Assembly-CSharp`); script runtime đặt trong `Assets/_Project/Scripts/...`.
+- **Domain Reload**: `ProjectSettings/EditorSettings.asset` hiện đang bật `Enter Play Mode Options` (Disable Domain Reload). Đề nghị **tắt** khi học để tránh lỗi static không reset; nếu vẫn bật, mọi static/singleton (GameManager) phải tự reset trong `Awake`/`OnDestroy`.
+- **Art placeholder**: sprite hình khối màu tạo bằng texture nhỏ/`SpriteRenderer` + `color`; 1 tile = 1 unit; PPU nhất quán (đề xuất 16 hoặc 32 tùy kích thước texture placeholder).
+- **Không dùng**: Animator/Animation, Audio, ScriptableObject phức tạp, object pool (số lượng object nhỏ) trong MVP.
+
+## 2. Sơ đồ hệ thống
+
+```text
+Keyboard (New Input System, PlayerInput - Invoke C# Events)
+        │
+        ▼
+PlayerController (move/jump/coyote/buffer/variable jump) ──► Rigidbody2D + Ground LayerMask
+        │
+        ├──► PlayerAnimation (flip sprite, flash màu khi bất tử) [đơn giản, không Animator]
+        │
+        ├──► PlayerCombat (Attack, cooldown, OverlapBox layer Enemy)
+        │          └──► IDamageable.TakeDamage(1, playerPos)
+        │                   └──► EnemyHealth ──► event OnDamaged/OnDied ──► EnemyController (Hurt/Dead)
+        │
+        └──► PlayerHealth : IDamageable (5 HP, invulnerability 1s, knockback, Heal)
+                   │  OnHealthChanged ──► HUDController
+                   │  OnDied ──► GameManager / respawn tại Checkpoint
+                   ▲
+Hazard (gai) / Enemy attack / KillZone ──► PlayerHealth.TakeDamage(...)
+
+GameManager (singleton, trạng thái Playing/Victory, score, hasKey)
+        │  OnScoreChanged/OnKeyChanged/OnGameStateChanged ──► HUDController
+        ├──► Checkpoint (cập nhật vị trí hồi sinh)
+        ├──► ExitDoor (kiểm tra key → Victory)
+        └──► Coin / HealthPickup / KeyPickup (cập nhật score/key/heal)
+
+CinemachineCamera (target Player) + Follow + Confiner2D (bounds level)
+```
+
+## 3. Hệ thống chi tiết
+
+### 3.1 PlayerController (`Gameplay/Player/PlayerController.cs`)
+
+- **Mục đích**: di chuyển ngang, nhảy và game feel.
+- **Input**: `Move` (Vector2), `Jump` (Button) qua `PlayerInput.actions[...]`, subscribe `performed`/`canceled` trong `OnEnable`, unsubscribe trong `OnDisable`.
+- **Xử lý**:
+  - `Update`: đọc input, tính `isGrounded` (hoặc trong `FixedUpdate`), xử lý coyote time/jump buffer/variable jump, flip sprite.
+  - `FixedUpdate`: set `rb.linearVelocity = new Vector2(moveInput.x * moveSpeed, y)`; áp dụng gravity scale động khi rơi nếu làm.
+  - Ground check: `Physics2D.OverlapBox` hoặc `BoxCast` tại `groundCheck` với `groundLayer` (Ground).
+- **State nội bộ**: `isGrounded`, `lastGroundedTime`, `lastJumpPressedTime`, `isJumpHeld`, `isFacingRight`.
+- **Output**: vận tốc Rigidbody2D, sự kiện flip; không cần event cho hệ thống khác.
+- **Config (Inspector)**: `moveSpeed=6`, `jumpForce=12.5`, `gravityScaleNormal=3`, `gravityScaleFall=4.5`, `coyoteTime=0.1`, `jumpBufferTime=0.1`, `jumpCutMultiplier=0.5`, `groundCheck`, `groundCheckSize`, `groundLayer`.
+- **Rủi ro/edge case**: nhả Space trước khi rời đất; bấm Space khi đang ở trên không (buffer); chết khi đang nhảy (respawn phải reset velocity + gravity).
+
+### 3.2 PlayerCombat (`Gameplay/Player/PlayerCombat.cs`)
+
+- **Input**: `Attack` (Button `J`).
+- **Xử lý**: kiểm tra `Time.time >= _nextAttackTime`; đặt cooldown `0.35s`; gọi `Physics2D.OverlapBoxAll` tại `_attackPoint` với `_attackRange`/`_attackSize` trên layer Enemy; mỗi enemy gọi `GetComponentInParent<IDamageable>().TakeDamage(1, transform.position)` một lần duy nhất (dùng `HashSet` hoặc mảng nhỏ để tránh trúng 2 collider cùng enemy nếu có).
+- **Config**: `_attackPoint`, `_attackRange=0.8`, `_attackDamage=1`, `_attackCooldown=0.35`, `_enemyLayer` (layer Enemy).
+- **Không** dùng animation event trong MVP; damage xảy ra ngay khi bấm (đơn giản, dễ test).
+- **Feedback**: có thể gọi `PlayerAnimation.PlayAttackFlash()` hoặc bỏ qua trong MVP.
+
+### 3.3 PlayerHealth (`Gameplay/Player/PlayerHealth.cs`, implement `IDamageable`)
+
+- **Config**: `_maxHealth=5`, `_invulnerabilityDuration=1f`, `_knockbackForce` (vd 6 lên + 4 ngang ra xa nguồn), `_respawnInvulnerability=1f`.
+- **State**: `CurrentHealth`, `_invulnerableUntil`, `_isDead`, `_spriteRenderer` (flash).
+- **Hành vi**:
+  - `TakeDamage(int amount, Vector2 sourcePosition)`: bỏ qua nếu đang bất tử hoặc đã chết; trừ máu; bật bất tử 1s; knockback từ `sourcePosition`; flash sprite; invoke `OnHealthChanged`; nếu `CurrentHealth <= 0` → invoke `OnDied`.
+  - `Heal(int amount)`: cộng máu, cap tại max, invoke `OnHealthChanged`.
+  - `Respawn(Vector3 position)`: reset vị trí, `linearVelocity = zero`, `CurrentHealth = max`, bật bất tử ngắn, reset trạng thái chết.
+  - `Kill()` (dùng cho kill zone/fall): nếu chưa chết → đặt máu về 0 và invoke `OnDied` (không cần knockback).
+- **Event**: `event Action<int, int> OnHealthChanged` (current, max), `event Action OnDied`.
+- **Ai gọi**: `Hazard`, `EnemyController` (attack), `KillZone` (hoặc PlayerHealth tự check `transform.position.y < killY`), `HealthPickup`.
+- **Respawn**: `GameManager` hoặc `PlayerRespawn` lắng nghe `OnDied`, chờ ngắn (0.2–0.5s, tùy `[ASSUMPTION]` hoặc ngay lập tức nếu đơn giản) rồi gọi `PlayerHealth.Respawn(GameManager.CurrentRespawnPoint)`. MVP có thể respawn ngay lập tức (không chờ) để đơn giản.
+
+### 3.4 EnemyController + EnemyHealth (`Gameplay/Enemy/`)
+
+- **EnemyHealth.cs**: implement `IDamageable`; `_maxHealth=3`; `TakeDamage(int, Vector2)` trừ máu, invoke `OnDamaged`/`OnDied`; flash sprite; không tự destroy (để `EnemyController` xử lý death).
+- **EnemyController.cs** (FSM enum): `Patrol`, `Chase`, `Attack`, `Hurt`, `Dead`.
+  - `Patrol`: đi qua lại với tốc độ `patrolSpeed=2`; đổi hướng khi chạm tường hoặc mép nền (raycast/ BoxCast xuống trước mặt trên layer Ground); có `_leftPoint`/`_rightPoint` hoặc tự dò.
+  - `Chase`: nếu player còn sống và khoảng cách ≤ `detectionRange=5` (và cùng độ cao tương đối, có thể bỏ qua trong MVP); di chuyển về phía player với `chaseSpeed=3`; kiểm tra mép nền để không rơi.
+  - `Attack`: khi khoảng cách ≤ `attackRange=1.2`; gọi `PlayerHealth.TakeDamage(1, transform.position)` theo cooldown `1s`; có thể có knockback nhẹ cho player.
+  - `Hurt`: khi nhận đòn, dừng lại ngắn `0.2s`, knockback nhẹ, quay về Chase/Patrol.
+  - `Dead`: HP ≤ 0 → tắt collider, tắt script/controller, destroy sau `0.3s` hoặc ngay lập tức `[ASSUMPTION]`.
+  - Mất target (player chết/respawn xa) → quay về Patrol.
+- **Components trên Enemy**: `Rigidbody2D` (Dynamic, Freeze Rotation, gravity 1), `BoxCollider2D`, `SpriteRenderer`, `EnemyHealth`, `EnemyController`.
+- **Config**: `_patrolSpeed`, `_chaseSpeed`, `_detectionRange`, `_attackRange`, `_attackDamage=1`, `_attackCooldown=1`, `_playerLayer`/`_groundLayer`.
+- **Tìm Player**: tham chiếu `Transform _player` gán trong Inspector hoặc lấy từ `GameManager.Player` lúc `Start`; không `Find` mỗi frame.
+
+### 3.5 Level & interactables (`Gameplay/Level/`)
+
+- **Tilemap**: `Grid` → `Tilemap_Ground` (TilemapRenderer + TilemapCollider2D + CompositeCollider2D + Rigidbody2D Static), layer Ground. Placeholder tile asset tạo từ sprite vuông.
+- **Hazard.cs** (hoặc `SpikeHazard`): trigger/collider layer Hazard; khi va chạm Player → `PlayerHealth.TakeDamage(1, transform.position)` (PlayerHealth tự xử lý invulnerability nên đứng trên gai không mất máu liên tục).
+- **KillZone.cs**: `BoxCollider2D` trigger dưới đáy màn (hoặc so sánh `player.position.y < killY` trong `PlayerHealth`/`GameManager`) → `PlayerHealth.Kill()` → respawn. Chọn cách `KillZone` trigger đơn giản, layer mặc định, chỉ check `CompareTag("Player")` hoặc `PlayerHealth` component.
+- **Checkpoint.cs**: trigger với Player → `GameManager.SetCheckpoint(transform.position)`; đổi màu sprite để báo kích hoạt; chỉ kích hoạt lần đầu (hoặc lần cuối cùng chạm).
+- **Coin.cs**: trigger Player → `GameManager.AddScore(1)` → disable/destroy.
+- **HealthPickup.cs**: trigger Player → nếu máu < max thì `playerHealth.Heal(1)` và biến mất; nếu đã đầy máu thì không nhặt (giữ lại) `[ASSUMPTION]`.
+- **KeyPickup.cs**: trigger Player → `GameManager.CollectKey()` → biến mất; HUD báo đã có chìa khóa.
+- **ExitDoor.cs**: khi Player chạm (trigger/collider):
+  - Nếu `GameManager.HasKey` → `GameManager.Win()`.
+  - Nếu chưa có key → hiện thông báo ngắn trên HUD ("Cần chìa khóa!") và không làm gì; player vẫn đi qua được hoặc bị chặn tùy thiết kế (MVP: không chặn, chỉ không kích hoạt win) `[ASSUMPTION]`.
+
+### 3.6 GameManager (`Core/GameManager.cs`)
+
+- **Vai trò**: trạng thái game, điểm, chìa khóa, checkpoint hiện tại; cầu nối giữa các hệ thống.
+- **Singleton** `public static GameManager Instance { get; private set; }`, gán trong `Awake`, `Instance = null` trong `OnDestroy` (và reset static nếu domain reload tắt).
+- **State**: `enum GameState { Playing, Victory }`; `int Score`; `bool HasKey`; `Vector3 CurrentRespawnPoint` (khởi tạo = vị trí start của Player lúc `Start`).
+- **Event**: `OnScoreChanged(int)`, `OnKeyChanged(bool)`, `OnStateChanged(GameState)`, `OnVictory`.
+- **API**: `AddScore(int)`, `CollectKey()`, `SetCheckpoint(Vector3)`, `Win()`, `RestartLevel()` (`SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)`).
+- **Restart**: lắng nghe action `RestartLevel` (R) khi state = Victory → reload scene (hoặc luôn cho phép để tiện test `[ASSUMPTION]`).
+
+### 3.7 HUDController (`UI/HUDController.cs`)
+
+- **UI**: Canvas (Screen Space - Overlay) với 3 `Text`/`TMP_Text`: HP (`HP: 5/5` hoặc icon trái tim), Score (`Coins: 0`), Key (`Key: No/Yes`); thêm text thông báo (Victory / "Cần chìa khóa!") và hướng dẫn `Press R to restart`.
+- **Subscribe**: `PlayerHealth.OnHealthChanged`, `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged` trong `Start`/`OnEnable`, unsubscribe trong `OnDisable`/`OnDestroy`.
+- **Không** dùng button/click trong MVP → có thể chưa cần EventSystem; nếu thêm UI click sau này phải dùng `InputSystemUIInputModule`.
+
+### 3.8 Camera
+
+- Object `CinemachineCamera` target = Player; `CinemachineFollow` với damping nhẹ; `CinemachineConfiner2D` dùng PolygonCollider2D/BoxCollider2D bao quanh level (object `CameraBounds`, layer mặc định).
+- Ortho size = 5 `[ASSUMPTION]`; `Main Camera` có `CinemachineBrain`.
+
+### 3.9 Input Asset
+
+- File mới: `Assets/_Project/Input/PlayerInput.inputactions` (không sửa `Assets/Settings/InputSystem_Actions.inputactions`).
+- Action map `Player`:
+  - `Move` (Value, Vector2): composite WASD (chỉ A/D) + Arrow Left/Right.
+  - `Jump` (Button): Space.
+  - `Attack` (Button): J.
+  - `RestartLevel` (Button): R.
+- `PlayerInput` trên Player: Actions = asset trên, Default Map = `Player`, Behavior = **Invoke C# Events**.
+
+## 4. Entity & state
+
+| Entity | States | Chuyển state chính | Ghi chú |
+|---|---|---|---|
+| Player (movement) | đứng/chạy, bay lên, rơi | input Move; grounded; Space; hết coyote/buffer | Không Animator trong MVP |
+| Player (health) | Sống, Bất tử tạm thời, Chết→Respawn | nhận damage; hết invuln; HP=0/kill | Invuln 1s sau hit |
+| Enemy Orc | Patrol, Chase, Attack, Hurt, Dead | thấy player trong range; ở gần; nhận damage; HP=0 | 2 instance trong màn |
+| GameManager | Playing, Victory | ExitDoor + có key; R reload | Không có Pause/GameOver ở MVP |
+
+## 5. Layer / Tag / Physics
+
+Giữ layer hiện có: 3 `Enemy`, 5 `UI`, 6 `Ground`. **Thêm layer mới** trong TagManager: 7 `Player`, 9 `Hazard`, 10 `Collectible` (8 có thể để trống hoặc `OneWayPlatform` dự phòng).
+
+| Layer | Dùng cho | Quan hệ va chạm / query |
+|---|---|---|
+| Ground (6) | Tilemap sàn, platform | Player ground check; enemy mép nền; va chạm vật lý với Player/Enemy |
+| Player (7) | Player collider | Hazard/Collectible/Checkpoint/ExitDoor trigger; Enemy attack range |
+| Enemy (3) | Enemy collider | PlayerCombat OverlapBox; Player/Enemy va chạm |
+| Hazard (9) | Gai/bẫy | Trigger damage Player |
+| Collectible (10) | Coin/Potion/Key | Trigger với Player |
+| UI (5) | Canvas | Không va chạm physics |
+
+- Tag dùng: `Player` (và `Enemy`, `Ground` đã có) khi cần `CompareTag`; ưu tiên layer mask cho physics query.
+- Physics2D giữ cấu hình hiện tại (`QueriesHitTriggers = 1`, `QueriesStartInColliders = 1`) → query của PlayerCombat/ground check phải lọc layer chính xác để không tự trúng mình.
+- Rigidbody2D Player: Dynamic, gravityScale 3, Freeze Rotation Z, Interpolate, collision detection Continuous (tùy chọn). Enemy: Dynamic, Freeze Rotation Z, gravity 1, Interpolate.
+
+## 6. Cấu trúc scene & prefab
+
+```text
+Level01.unity
+├── --- SYSTEMS ---
+│   ├── GameManager                (GameManager)
+│   ├── Main Camera                (Camera + CinemachineBrain)
+│   ├── CinemachineCamera          (target Player, Follow, Confiner2D)
+│   ├── CameraBounds               (BoxCollider2D/PolygonCollider2D)
+│   └── HUD Canvas                 (HUDController + Text/TMP)
+├── --- LEVEL ---
+│   ├── Grid
+│   │   ├── Tilemap_Ground         (TilemapRenderer, TilemapCollider2D, CompositeCollider2D, Rigidbody2D Static)
+│   │   └── (tùy chọn) Tilemap_Decor
+│   ├── Hazards                    (Spike objects - Hazard)
+│   ├── KillZone                   (BoxCollider2D trigger dưới map - KillZone)
+│   ├── Checkpoint                 (Checkpoint + SpriteRenderer + CircleCollider2D trigger)
+│   └── ExitDoor                   (ExitDoor + SpriteRenderer + BoxCollider2D trigger)
+├── --- ACTORS ---
+│   ├── Player  (prefab instance)  (SpriteRenderer, Rigidbody2D, BoxCollider2D, PlayerInput, PlayerController, PlayerCombat, PlayerHealth)
+│   │   ├── GroundCheck
+│   │   └── AttackPoint
+│   └── Enemies (2 Enemy prefab instances)
+└── --- PICKUPS ---
+    ├── Coins (8-10 Coin prefab instances)
+    ├── HealthPotion (HealthPickup prefab)
+    └── Key (KeyPickup prefab)
+```
+
+- **Prefab**: `Player.prefab`, `Enemy.prefab`, `Coin.prefab`, `HealthPotion.prefab`, `Key.prefab` (Checkpoint/ExitDoor/Hazard có thể để trực tiếp trong scene nếu đơn giản).
+- **Assets**: `Assets/_Project/Sprites/Placeholder/` (sprite vuông màu, tile), `Assets/_Project/Prefabs/`, `Assets/_Project/Scenes/Level01.unity`, `Assets/_Project/Input/PlayerInput.inputactions`.
+
+## 7. Giao tiếp & dữ liệu
+
+- **Không dùng ScriptableObject trong MVP** để giữ đơn giản; mọi thông số để `[SerializeField] private` trên component, tune trong Inspector.
+- **Event C#** cho HUD và GameManager; subscribe/unsubscribe đúng vòng đời.
+- **Singleton duy nhất**: `GameManager` (reset an toàn với domain reload).
+- **Không** `FindObjectOfType`/`Find` trong Update; reference serialize trong Inspector hoặc lấy một lần lúc `Start`.
+- **Dữ liệu runtime**: HP, score, key, checkpoint nằm ở `PlayerHealth`/`GameManager`, reset khi reload scene (R).
+
+## 8. Rủi ro, giả định, quyết định
+
+| Rủi ro | Giảm thiểu |
+|---|---|
+| Domain reload tắt gây lỗi static `GameManager.Instance` | Đề nghị user tắt Enter Play Mode Options khi học; code reset `Instance` trong `Awake`/`OnDestroy` |
+| Input action mới không hoạt động do PlayerInput chưa gán asset/map | Ghi rõ checklist setup Inspector trong báo cáo; test log tạm khi cần |
+| Ground check/attack trúng nhầm collider của chính mình | Dùng layer mask riêng (Ground/Enemy); đặt `AttackPoint`/`GroundCheck` đúng vị trí; tránh OverlapCircleAll trên layer Default |
+| Enemy rơi khỏi nền khi đuổi/tuần tra | Raycast mép nền trước khi di chuyển; giới hạn patrol point |
+| Player chết giữa không trung/khi đang attack | Respawn reset `linearVelocity`, gravity, input state, cooldown |
+| HUD subscribe trễ/không cập nhật | Gọi cập nhật ban đầu trong `Start`; subscribe trước khi event phát; unsubscribe trong `OnDisable` |
+| Rò rỉ event khi reload scene | Unsubscribe trong `OnDisable`/`OnDestroy`; GameManager reset static |
+
+Các quyết định lớn được ghi trong `docs/decisions.md`.
+
+## 9. Thứ tự triển khai đề xuất (vertical slice)
+
+1. **M0 — Scaffold**: dựng thư mục `Assets/_Project`, layers/tags mới, input asset, placeholder sprites, scene `Level01` + URP 2D camera, tắt domain reload nếu user đồng ý.
+2. **M1 — Player movement**: `PlayerController` (move, jump, coyote, buffer, variable jump), ground check, flip sprite, test trong phòng đơn giản.
+3. **M2 — Level & camera**: Tilemap placeholder, bẫy/kill zone, camera follow + confiner.
+4. **M3 — Combat & health**: `IDamageable`, `PlayerCombat`, `PlayerHealth`, `EnemyHealth`, knockback/invulnerability/flash.
+5. **M4 — Enemy AI**: `EnemyController` FSM, prefab Orc, đặt 2 con vào màn.
+6. **M5 — Interactables**: Coin, HealthPickup, KeyPickup, Checkpoint, ExitDoor, GameManager score/key/checkpoint/respawn.
+7. **M6 — Game flow & HUD**: HUDController, Victory state, R restart, hoàn thiện luồng thắng/thua/hồi sinh.
+8. **M7 — Playtest & polish nhẹ**: tune thông số, sửa edge case, (tùy chọn) build thử PC.
+
+Sau khi hoàn thành MVP mới xem xét các mục Should/Could trong `docs/backlog.md`.

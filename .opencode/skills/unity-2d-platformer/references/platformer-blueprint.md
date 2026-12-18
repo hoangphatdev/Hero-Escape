@@ -1,5 +1,7 @@
 # Blueprint phát triển 2D platformer (Hero Escape)
 
+> **Lưu ý:** Project đã được dọn sạch để bắt đầu game mới từ đầu. Các tên file/field/binding nhắc trong tài liệu này (PlayerController, `PlayerInput.inputactions`, phím W trùng Jump, `Speed`/`isAttack`…) xuất phát từ prototype học tập cũ và **không còn tồn tại**. Hãy dùng tài liệu như gợi ý thiết kế/triển khai cho game mới; khi tạo code thật, đối chiếu với `docs/GDD.md`, `docs/architecture.md` và `references/project-state.md`.
+
 Tài liệu gợi ý hướng triển khai theo giai đoạn. **Không làm hết một lúc** — mỗi bước phải chạy được và được user kiểm tra trong Unity trước khi sang bước sau. Agent có thể đề xuất điều chỉnh cho phù hợp yêu cầu cụ thể của user.
 
 ---

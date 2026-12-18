@@ -1,0 +1,134 @@
+# Hero Escape — GDD (Vertical Slice MVP)
+
+> Trạng thái: Draft đã chốt theo phỏng vấn Quick mode ngày 2026-12-19. Các mục đánh dấu `[ASSUMPTION]` là giả định tạm thời, có thể chỉnh khi playtest.
+
+## 1. Tóm tắt
+
+- **Tên tạm**: Hero Escape
+- **Thể loại**: 2D Action Platformer (tinh gọn theo hướng Shovel Knight)
+- **Pitch 1 câu**: Một anh hùng vượt màn ngắn tuyến tính bằng cách nhảy qua bẫy, chiến đấu cận chiến với quái, thu thập tiền/bình máu/chìa khóa để mở cửa thoát.
+- **Nền tảng mục tiêu**: PC — **chỉ Keyboard** (MVP)
+- **Engine**: Unity 6000.6.11f1, URP 2D, New Input System (PlayerInput dùng Invoke C# Events)
+- **Art/audio MVP**: Placeholder hình khối màu (không làm animation/audio ở bản đầu; thay art sau)
+- **Mục tiêu**: Học Unity và hoàn thành nhanh một vertical slice chơi trọn vòng từ đầu đến cuối.
+
+## 2. Tầm nhìn & cảm giác chơi
+
+- Điều khiển dễ hiểu, phản hồi nhanh, nhảy "đã tay": có coyote time, jump buffer, nhảy cao/thấp tùy thời gian giữ nút.
+- Màn chơi ngắn, tuyến tính, nhịp độ rõ: di chuyển → né bẫy → đánh quái → nhặt đồ → tới checkpoint → lấy chìa khóa → mở cửa thoát.
+- Không cốt truyện dài, không RPG, không cây kỹ năng, không đổi vũ khí.
+
+## 3. Core loop
+
+- **Vòng ngắn (vài giây)**: chạy → nhảy → đánh quái/né bẫy → nhặt xu/bình máu/chìa khóa.
+- **Vòng màn chơi**: bắt đầu ở đầu màn → vượt chướng ngại → kích hoạt checkpoint → tìm chìa khóa → mở cửa thoát → thắng.
+- **Khi chết**: hồi sinh tại checkpoint gần nhất (hoặc đầu màn nếu chưa có checkpoint), máu hồi đầy; xu/chìa khóa/checkpoint đã nhặt được giữ nguyên.
+
+## 4. Điều khiển (Keyboard)
+
+| Hành động | Phím | Ghi chú |
+|---|---|---|
+| Move | `A` / `D` hoặc `←` / `→` | Di chuyển ngang |
+| Jump | `Space` | Giữ lâu nhảy cao hơn; có coyote time + jump buffer |
+| Attack | `J` | Đánh cận chiến trước mặt, có cooldown |
+| Restart level | `R` | Dùng ở màn hình Victory (và tiện test) — `[ASSUMPTION]` |
+
+- Không hỗ trợ gamepad/mobile trong MVP (đưa vào backlog Should/Could).
+- Không dùng phím `W` cho Jump để tránh trùng với Move lên (nếu sau này thêm).
+- Các tương tác nhặt đồ/checkpoint/cửa tự kích hoạt khi chạm (trigger) — không cần phím Interact trong MVP.
+
+## 5. Cơ chế chính
+
+### 5.1 Player
+
+- Di chuyển ngang bằng `Rigidbody2D.linearVelocity`; lật sprite theo hướng di chuyển (đổi `localScale.x` hoặc `flipX`).
+- Nhảy: chỉ khi đang đứng trên Ground (hoặc trong coyote time); không có double jump.
+- **Game feel** (giá trị mặc định, sẽ tune trong Play mode):
+  - `moveSpeed = 6` units/s `[ASSUMPTION]`
+  - `jumpForce = 12.5`, `gravityScale = 3` → nhảy cao ~2.6 units `[ASSUMPTION]`
+  - `coyoteTime = 0.1s`, `jumpBufferTime = 0.1s`
+  - Variable jump height: nhả Space khi đang bay lên → cắt vận tốc Y (hệ số ~0.5)
+  - Rơi nhanh hơn: gravity scale ×1.5 khi `linearVelocity.y < 0` `[ASSUMPTION]`
+- **Máu**: 5 HP `[ASSUMPTION]`; nhận sát thương từ quái/bẫy; bất tử tạm thời 1s sau khi trúng đòn; knockback nhẹ; nhấp nháy sprite khi bất tử.
+- **Chết**: HP ≤ 0 hoặc rơi xuống kill zone → hồi sinh tại checkpoint gần nhất với đầy máu + 1s bất tử. Không có giới hạn mạng/screen Game Over trong MVP `[ASSUMPTION]`.
+
+### 5.2 Combat
+
+- **Attack**: bấm `J` khi hết cooldown 0.35s `[ASSUMPTION]` → quét hitbox trước mặt (OverlapBox/OverlapCircle trên layer Enemy) → gây 1 sát thương `[ASSUMPTION]`.
+- Mỗi đòn đánh chỉ gây sát thương cho mỗi enemy tối đa 1 lần.
+- `PlayerHealth` và `EnemyHealth` cùng implement interface `IDamageable` (`TakeDamage(int damageAmount, Vector2 sourcePosition)`).
+- Có hit feedback cơ bản: flash màu sprite khi trúng đòn (không cần particle/screen shake trong MVP).
+
+### 5.3 Kẻ địch (1 loại duy nhất trong MVP)
+
+- Tên tạm: **Orc** (placeholder hình khối màu).
+- Máu: 3 `[ASSUMPTION]`.
+- Hành vi (FSM): `Patrol` (tuần tra qua lại, quay đầu ở tường/mép nền) → `Chase` (phát hiện player trong phạm vi ~5 units `[ASSUMPTION]`) → `Attack` (ở gần ~1.2 units, gây 1 sát thương, cooldown 1s) → `Hurt` (khi trúng đòn) → `Dead` (khi HP ≤ 0, tắt collider/script rồi destroy).
+- MVP đặt **2 con Orc** trong màn `[ASSUMPTION]`.
+- Không có projectile, boss, nhiều loại quái trong MVP.
+
+### 5.4 Level & bẫy
+
+- **1 màn ngắn tuyến tính** (`Level01`), dài khoảng 60 units (~3–4 màn hình ở ortho size 5) `[ASSUMPTION]`.
+- Nền/sàn dựng bằng **Tilemap placeholder** (tile vuông màu) + `TilemapCollider2D` + `CompositeCollider2D`.
+- Thành phần bắt buộc trong màn:
+  - Điểm xuất phát (start).
+  - Ít nhất 1 cái hố/kill zone (rơi xuống → chết → hồi sinh).
+  - Bẫy gai (Hazard) gây 1 sát thương khi chạm `[ASSUMPTION]`.
+  - 2 Orc (1 con tuần tra tuyến chính, 1 con canh khu vực chìa khóa).
+  - 8–10 đồng xu (score +1 mỗi đồng) `[ASSUMPTION]`.
+  - 1 bình máu (hồi +1 HP, tối đa bằng max HP) `[ASSUMPTION]`.
+  - 1 checkpoint ở giữa màn (tự kích hoạt khi chạm, đổi màu để báo đã kích hoạt).
+  - 1 chìa khóa (bắt buộc để mở cửa thoát).
+  - 1 cửa thoát (Exit Door): nếu có chìa khóa, chạm vào → Victory; nếu chưa có → hiện thông báo "Cần chìa khóa" và không thắng.
+- Ngoài phạm vi MVP: one-way platform, moving platform, cửa khóa nhiều loại, khu vực bí mật (đưa vào Should/Could).
+
+### 5.5 Camera
+
+- Cinemachine 3 (`CinemachineCamera` + `CinemachineFollow` + `CinemachineConfiner2D`).
+- Follow Player mượt; giới hạn trong viền màn (confiner) để không lộ vùng ngoài level.
+- Orthographic size ~5 `[ASSUMPTION]`; không parallax/shake trong MVP.
+
+### 5.6 Game flow & UI
+
+- **Trạng thái game**: `Playing` → `Victory` (có thể thêm `Paused` ở Should).
+- **HUD tối thiểu**: HP hiện tại / tối đa, điểm (số xu), trạng thái chìa khóa (đã có/chưa có).
+- **Victory**: hiện chữ "You Win"/"Victory" + hướng dẫn bấm `R` để chơi lại (reload scene); trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
+- **Death/Respawn**: tự động hồi sinh tại checkpoint (không cần bấm gì); HUD cập nhật lại máu đầy.
+- Không có Main Menu/Settings/Save trong MVP.
+
+### 5.7 Art & Audio
+
+- Placeholder: sprite vuông/chữ nhật màu (`Player` xanh, `Enemy` đỏ, `Coin` vàng, `Key` vàng cam, `Health` xanh lá, `Ground` xám, `Hazard` đỏ sẫm, `ExitDoor` tím…).
+- Không làm animation/Animator, không làm âm thanh trong MVP (thay bằng hiệu ứng đổi màu/nhấp nháy đơn giản nếu cần).
+- PPU/tỉ lệ: 1 tile = 1 unit, màn hình mục tiêu 16:9 `[ASSUMPTION]`.
+
+## 6. Vertical slice (MVP)
+
+**Mục tiêu**: một người chơi có thể mở scene `Level01`, bấm Play và trải nghiệm trọn vòng: di chuyển/nhảy mượt → né bẫy → đánh và hạ Orc → nhặt xu/bình máu → kích hoạt checkpoint → chết thử và hồi sinh đúng checkpoint → nhặt chìa khóa → mở cửa thoát → màn hình Victory → bấm R chơi lại.
+
+**Bao gồm (Must)**: xem `docs/backlog.md` mục Vertical slice.
+
+**Không bao gồm (out of scope MVP)**:
+
+- Nhặt/thay đổi vũ khí, cây kỹ năng, hệ thống RPG/chỉ số nâng cấp.
+- Cốt truyện dài, hội thoại, cắt cảnh.
+- Nhiều màn, chuyển scene, save/load, main menu, settings.
+- Nhiều loại quái, boss, projectile, one-way platform, moving platform.
+- Gamepad/mobile/touch, hỗ trợ đa ngôn ngữ.
+- Audio, animation phức tạp, particle, screen shake, parallax.
+- Build phát hành chính thức (chỉ chạy trong Editor; build thử nếu còn thời gian).
+
+## 7. Giả định & câu hỏi mở
+
+### Giả định (`[ASSUMPTION]`)
+
+- Các con số gameplay (speed, jump, HP 5, damage 1, enemy HP 3, cooldown, số lượng xu/Orc) là mặc định ban đầu, sẽ tune khi playtest.
+- Cửa thoát tự động kiểm tra chìa khóa khi player chạm vào (không cần phím Interact).
+- Khi hồi sinh ở checkpoint: xu/chìa khóa/checkpoint đã nhặt được giữ nguyên; enemy còn sống không hồi sinh theo trạng thái cũ (không reset enemy).
+- Màn hình Victory cho phép chơi lại bằng phím `R` (reload scene) để tiện test; chưa cần nút bấm UI.
+- Scene duy nhất `Level01` dùng cho cả gameplay và test.
+
+### Câu hỏi mở
+
+- Không có câu hỏi nào chặn triển khai vertical slice. Các lựa chọn trên sẽ được xác nhận khi playtest.
