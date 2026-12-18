@@ -6,7 +6,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 
 | ID | Tính năng | Ưu tiên | Milestone | Trạng thái |
 |---|---|---|---|---|
-| F01 | Scaffold project & cấu hình nền | P0 | M0 | Todo |
+| F01 | Scaffold project & cấu hình nền | P0 | M0 | Code xong — chờ kiểm tra trong Unity |
 | F02 | Player movement & jump feel | P0 | M1 | Todo |
 | F03 | Level placeholder + bẫy + kill zone | P0 | M2 | Todo |
 | F04 | Camera follow & confiner | P0 | M2 | Todo |

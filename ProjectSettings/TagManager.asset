@@ -14,10 +14,10 @@ TagManager:
   - Water
   - UI
   - Ground
+  - Player
   - 
-  - 
-  - 
-  - 
+  - Hazard
+  - Collectible
   - 
   - 
   - 
