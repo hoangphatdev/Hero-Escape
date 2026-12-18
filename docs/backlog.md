@@ -7,9 +7,9 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | ID | Tính năng | Ưu tiên | Milestone | Trạng thái |
 |---|---|---|---|---|
 | F01 | Scaffold project & cấu hình nền | P0 | M0 | Code xong — chờ kiểm tra trong Unity |
-| F02 | Player movement & jump feel | P0 | M1 | Todo |
+| F02 | Player movement & jump feel | P0 | M1 | Code xong — chờ kiểm tra trong Unity |
 | F03 | Level placeholder + bẫy + kill zone | P0 | M2 | Todo |
-| F04 | Camera follow & confiner | P0 | M2 | Todo |
+| F04 | Camera follow & confiner | P0 | M2 | Một phần — đã gán target Player, chờ test/confiner ở M2 |
 | F05 | Player combat (cận chiến) | P0 | M3 | Todo |
 | F06 | Player health, damage & respawn | P0 | M3 | Todo |
 | F07 | Enemy Orc (FSM) | P0 | M4 | Todo |
