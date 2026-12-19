@@ -1,17 +1,21 @@
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 public class TorchFlicker : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer _flame;
     [SerializeField] private SpriteRenderer _glow;
+    [SerializeField] private Light2D _light;
     [SerializeField] private float _flickerSpeed = 8f;
     [SerializeField] private float _scaleAmount = 0.2f;
     [SerializeField] private float _alphaAmount = 0.25f;
+    [SerializeField] private float _lightIntensityAmount = 0.2f;
 
     private Vector3 _flameBaseScale;
     private Vector3 _glowBaseScale;
     private Color _flameBaseColor;
     private Color _glowBaseColor;
+    private float _lightBaseIntensity;
     private float _seed;
 
     private void Awake()
@@ -28,6 +32,11 @@ public class TorchFlicker : MonoBehaviour
         {
             _glowBaseScale = _glow.transform.localScale;
             _glowBaseColor = _glow.color;
+        }
+
+        if (_light != null)
+        {
+            _lightBaseIntensity = _light.intensity;
         }
     }
 
@@ -49,6 +58,11 @@ public class TorchFlicker : MonoBehaviour
             Color color = _glowBaseColor;
             color.a = Mathf.Clamp01(_glowBaseColor.a * (1f + noise * _alphaAmount));
             _glow.color = color;
+        }
+
+        if (_light != null)
+        {
+            _light.intensity = _lightBaseIntensity * (1f + noise * _lightIntensityAmount);
         }
     }
 }

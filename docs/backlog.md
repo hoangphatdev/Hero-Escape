@@ -27,6 +27,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F19 | SFX + nhạc nền (nhóm 1b) | P1 | M14 | Xong 1b — `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code, hook toàn bộ sự kiện; smoke test 21 pass / 0 fail |
 | F20 | Art/parallax/ánh sáng (nhóm 1c) | P1 | M15 | Xong 1c — terrain shading, 3 lớp parallax, decor + đuốc flicker, camera dusk; smoke test 14 pass / 0 fail |
 | F21 | Animation procedural cho actor | P1 | M16 | Xong — `ActorAnimation` (squash/stretch/bob/attack punch) trên child `Visual` cho Player/Orc/Slime; smoke test 16 pass / 0 fail |
+| F22 | 2D lighting thật cho Level 1 | P2 | M17 | Xong — `Sprite-Lit-Default` cho tilemap/decor, 4 point light ở đuốc, flicker cường độ; smoke test 11 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -199,7 +200,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 - Save/load tiến trình, high score.
 - Nhiều màn chơi, boss đơn giản.
 - Settings (âm lượng, phím), remapping.
-- ~~Parallax background~~ **Xong (F20/M15)**; 2D lighting thực sự (đổi material sang Sprite-Lit + point light) vẫn để ngỏ.
+- ~~Parallax background~~ **Xong (F20/M15)**; ~~2D lighting thực sự~~ **Xong (F22/M17)** — tilemap/decor dùng `Sprite-Lit-Default` + 4 point light ở đuốc.
 - Mobile touch controls.
 - Object pool cho projectile/particle.
 

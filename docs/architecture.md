@@ -190,7 +190,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Terrain shading**: `Tilemap.SetColor` từng ô — ô có mặt trên trống = cỏ xanh `(0.42, 0.75, 0.38)`, ô bên dưới = nâu nhạt → nâu tối theo độ sâu. `GroundTile.asset` đặt `m_Flags = 0` (bỏ `LockColor`) để per-cell color có hiệu lực; đánh dấu dirty Tilemap trước khi lưu scene.
 - **Background parallax**: root `Background` với 3 layer `Background_Far/Mid/Near` (`ParallaxLayer` factor 0.15/0.3/0.5, camera = Main Camera). Mỗi layer gồm các segment lặp sprite PNG procedural (`BG_Far` 64x32, `BG_Mid` 64x24, `BG_Near` 64x12; PPU 16, Point, Repeat) trải x[-48..128], sorting order -40/-35/-30. Main Camera dùng `SolidColor` nền dusk `(0.07, 0.09, 0.16)`.
 - **Decor**: root `Decor` với cây (trunk + 2 canopy), đá, cỏ, đuốc (pole + glow + flame) sorting -7..-4. `TorchFlicker` dùng `Mathf.PerlinNoise` để nhấp nháy scale/alpha của flame + glow theo `Time.time`.
-- Chưa dùng 2D lighting thực sự: sprite vẫn dùng material unlit; muốn có point light phải đổi material sang `Sprite-Lit-Default`.
+- 2D lighting thật được bổ sung ở M17 (xem 3.14).
 
 ### 3.13 Actor animation (`Utilities/ActorAnimation.cs`, M16)
 
@@ -201,6 +201,12 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - Tiếp đất: phát hiện `vy` từ < -3 về ~0 → squash ngắn.
   - `PlayAttackPunch()` (gọi từ `PlayerCombat.TryAttack`) → punch ngang.
 - Scale/position chỉ tác động `Visual`, không ảnh hưởng `BoxCollider2D` hay hitbox. Khi pause (`timeScale = 0`) animation đứng yên.
+
+### 3.14 2D lighting (`TorchFlicker`, scene lighting, M17)
+
+- Material `Universal Render Pipeline/2D/Sprite-Lit-Default` (từ package URP) gán cho `TilemapRenderer` của `Tilemap_Ground` và toàn bộ `SpriteRenderer` trong `Decor` (36 object). Flame/glow của đuốc, actor và background giữ unlit.
+- 4 đuốc có `Light2D` point trên `Torch_Flame`: màu ấm `(1, 0.72, 0.35)`, intensity `1.3`, inner `0.3`, outer `5`, falloff `0.5`, `blendStyleIndex = 0`. `TorchFlicker._light` điều chỉnh intensity bằng Perlin noise.
+- `Global Light 2D` vẫn giữ để tilemap/decor không bị tối; actor unlit luôn sáng rõ.
 
 ## 4. Entity & state
 

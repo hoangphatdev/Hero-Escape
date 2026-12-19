@@ -114,7 +114,7 @@
 - Placeholder: sprite vuông/chữ nhật màu (`Player` xanh, `Enemy` đỏ, `Coin` vàng, `Key` vàng cam, `Health` xanh lá, `Ground` xám, `Hazard` đỏ sẫm, `ExitDoor` tím…).
 - **Animation procedural (M16)**: squash/stretch khi nhảy/rơi/tiếp đất, bob nhẹ khi chạy, punch khi ra đòn; áp dụng cho Player, Orc và Slime qua child `Visual` (không ảnh hưởng collider). Chưa dùng Animator/sprite sheet.
 - **Audio (M14)**: SFX + nhạc nền chiptune được tổng hợp procedurally bằng code (không cần file âm thanh ngoài): nhảy, tiếp đất, đánh, dash, ultimate, trúng đòn, nhận sát thương, nhặt xu/máu/chìa khóa, checkpoint, cửa khóa, thắng. Nhạc nền loop; tự pause khi tạm dừng và dừng khi thắng. Có thể thay bằng audio asset thật sau.
-- **Presentation (M15)**: địa hình tô màu theo độ sâu (mặt cỏ xanh, thân đất nâu tối dần), background parallax 3 lớp, decor cây/đá/cỏ/đuốc nhấp nháy, camera nền xanh hoàng hôn. Chưa dùng 2D lighting thực sự (sprite vẫn unlit).
+- **Presentation (M15/M17)**: địa hình tô màu theo độ sâu (mặt cỏ xanh, thân đất nâu tối dần), background parallax 3 lớp, decor cây/đá/cỏ/đuốc nhấp nháy, camera nền xanh hoàng hôn. Đuốc có **2D point light thật** (URP Light2D, cường độ flicker); tilemap/decor dùng material `Sprite-Lit-Default`, actor/background giữ unlit để luôn rõ.
 - PPU/tỉ lệ: 1 tile = 1 unit, màn hình mục tiêu 16:9 `[ASSUMPTION]`.
 
 ## 6. Vertical slice (MVP)

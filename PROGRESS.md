@@ -23,20 +23,19 @@
 | M14 | SFX + nhạc nền nhóm 1b (F19) | Xong | `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code; smoke test 21 pass / 0 fail |
 | M15 | Art/parallax/ánh sáng nhóm 1c (F20) | Xong | Terrain shading, 3 lớp parallax, decor + đuốc flicker; smoke test 14 pass / 0 fail |
 | M16 | Animation procedural cho actor (F21) | Xong | `ActorAnimation` trên child `Visual` cho Player/Orc/Slime; smoke test 16 pass / 0 fail |
+| M17 | 2D lighting thật cho Level 1 (F22) | Xong | `Sprite-Lit-Default` + 4 point light ở đuốc, flicker cường độ; smoke test 11 pass / 0 fail |
 
-## Phase gần nhất: M16 — Animation procedural
+## Phase gần nhất: M17 — 2D lighting thật
 
-- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (16 pass / 0 fail).
+- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (11 pass / 0 fail).
 - File đã sửa:
-  - `Assets/_Project/Scripts/Utilities/ActorAnimation.cs` (mới) — squash/stretch theo vận tốc, run bob, landing squash, `PlayAttackPunch`.
-  - `Assets/_Project/Scripts/Gameplay/Player/PlayerCombat.cs` — gọi punch khi ra đòn.
-  - `Assets/_Project/Scenes/Level01.unity` — Player tách `Visual` child, reference `_spriteRenderer` trỏ lại, gắn `ActorAnimation`.
-  - `Assets/_Project/Prefabs/Enemy.prefab`, `Slime.prefab` — cùng cấu trúc `Visual` + `ActorAnimation`.
-  - `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
-- Kết quả test: reference renderer đúng sau khi tách, flip/jump stretch/attack punch/movement/damage/blink đều hoạt động. Harness tạm đã xoá, repo sạch.
-- Hướng tiếp theo của Level 1: 2D lighting thật, moving platform/Orc ném đá, HUD/Victory polish, playtest.
+  - `Assets/_Project/Scenes/Level01.unity` — tilemap + 36 decor renderer dùng `Sprite-Lit-Default`, gắn 4 `Light2D` point màu ấm cho đuốc.
+  - `Assets/_Project/Scripts/Utilities/TorchFlicker.cs` — nhấp nháy thêm cường độ đèn.
+  - `docs/roadmap.md` (mới) + `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
+- Kết quả test: material lit đúng, decor lit, Global Light còn, 4 point light có bán kính, flicker thay đổi intensity. Harness tạm đã xoá, repo sạch.
+- Hướng tiếp theo của Level 1: moving platform, Orc ném đá, HUD/Victory polish, playtest.
 
 ## Bước tiếp theo
 
-1. Tiếp tục dồn polish vào Level 1: 2D lighting thật, moving platform, Orc ném đá, HUD/Victory, playtest/tune; sau đó mới làm Main Menu/màn 2.
+1. Tiếp tục dồn polish vào Level 1: moving platform, Orc ném đá, HUD/Victory, playtest/tune; sau đó mới làm Main Menu/màn 2. Roadmap chi tiết ở `docs/roadmap.md`.
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.
