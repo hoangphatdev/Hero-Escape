@@ -9308,7 +9308,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 757088d621ea4181aedc4229b8ce8345, type: 3}
+  m_Sprite: {fileID: 815424164945274260, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -9328,7 +9328,7 @@ Transform:
   m_GameObject: {fileID: 471403465}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15007,6 +15007,7 @@ GameObject:
   - component: {fileID: 1200000008}
   - component: {fileID: 1200000009}
   - component: {fileID: 1200000010}
+  - component: {fileID: 1200000015}
   m_Layer: 7
   m_Name: Player
   m_TagString: Player
@@ -15308,6 +15309,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1200000002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1200000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1200000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a182c9d7dd44f3fb4bfa4b75b77b60d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSpriteAnimation
+  _spriteRenderer: {fileID: 471403466}
+  _rigidbody: {fileID: 1200000004}
+  _playerHealth: {fileID: 1200000008}
+  _playerCombat: {fileID: 1200000009}
+  _idleFrames:
+  - {fileID: 815424164945274260, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: -270785710348516584, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: 8443794771774750484, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: 1777182293076053196, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: 6114163804962241700, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: -7154528564402915179, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: -8112586356116296526, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: 6124698253077029035, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: 900705793506851975, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  - {fileID: -705124532602476047, guid: 3757c2a2e137e07f982a7c3b9407eb6d, type: 3}
+  _runFrames:
+  - {fileID: -4726913989911992049, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -1224304467317232117, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: 3159551424834153068, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -4270742793311013030, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -4469841436486958459, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -5792612846293609617, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -2380123854543253929, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -337668074351880697, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: 1718851595628084743, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -4535927459801555040, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: 5181134288013585454, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -1053213273846010886, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: 1601432857290972425, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -5224361195436993558, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -8339773531561103994, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  - {fileID: -870784959491209719, guid: 000007f9376026b1cba39359a6c2020b, type: 3}
+  _attackFrames:
+  - {fileID: -252343562717082310, guid: 20ef60632e0802d28bb7cd76473f0ef3, type: 3}
+  - {fileID: -210908623516531236, guid: 20ef60632e0802d28bb7cd76473f0ef3, type: 3}
+  - {fileID: -1884070897103218386, guid: 20ef60632e0802d28bb7cd76473f0ef3, type: 3}
+  - {fileID: -5421470884539877244, guid: 20ef60632e0802d28bb7cd76473f0ef3, type: 3}
+  - {fileID: -637045071952103482, guid: 20ef60632e0802d28bb7cd76473f0ef3, type: 3}
+  - {fileID: -8222471432525534737, guid: 20ef60632e0802d28bb7cd76473f0ef3, type: 3}
+  - {fileID: -5060464365741366859, guid: 20ef60632e0802d28bb7cd76473f0ef3, type: 3}
+  _hurtFrames:
+  - {fileID: 3571635775238715396, guid: 46ce71e34dc591714b2ea9390a8d9dba, type: 3}
+  - {fileID: -6552392919759675800, guid: 46ce71e34dc591714b2ea9390a8d9dba, type: 3}
+  - {fileID: -4191814458887339610, guid: 46ce71e34dc591714b2ea9390a8d9dba, type: 3}
+  - {fileID: -5703626821815436037, guid: 46ce71e34dc591714b2ea9390a8d9dba, type: 3}
+  _idleFps: 8
+  _runFps: 14
+  _attackFps: 14
+  _hurtFps: 10
+  _runSpeedThreshold: 0.5
 --- !u!1 &1217544340
 GameObject:
   m_ObjectHideFlags: 0

@@ -27,17 +27,16 @@
 | M18 | Skill HUD kiểu LoL (F23) | Xong | 3 ô kỹ năng, cooldown radial, phím J/K/L, cấp Lv/MAX; smoke test 12 pass / 0 fail |
 | M19 | Moving platform cho Level 1 (F24) | Xong | `MovingPlatform` mang Player cả 2 trục; 2 instance ở hố 1/hố 2; smoke test 18 pass / 0 fail |
 | M20 | Thanh máu trên đầu enemy (F25) | Xong | `EnemyHealthBar` world-space cho toàn bộ Orc/Slime; smoke test gộp 83 pass / 0 fail |
+| M21 | Sprite samurai cho Player (Idle/Run/Attack/Hurt) | Xong | `PlayerSpriteAnimation` + 4 sheet; smoke test Play mode 8 pass / 0 fail |
 
-## Phase gần nhất: M20 — Thanh máu trên đầu enemy
+## Phase gần nhất: M21 — Sprite samurai cho Player
 
-- Trạng thái: Xong; smoke test Play mode gộp M19+M20 bằng Unity batchmode `6000.6.12f1` (83 pass / 0 fail, EXIT=0).
+- Trạng thái: Xong; Play mode smoke test bằng Unity batchmode `6000.6.12f1` (8 pass / 0 fail, EXIT=0).
 - File đã sửa:
-  - `Assets/_Project/Scripts/Gameplay/Level/MovingPlatform.cs` (M19) + 2 instance trong `Level01.unity`.
-  - `Assets/_Project/Scripts/Gameplay/Enemy/EnemyHealthBar.cs` (mới) — thanh máu tự dựng trên đầu enemy, fill co giãn + màu theo HP.
-  - `Assets/_Project/Prefabs/Enemy.prefab`, `Slime.prefab` — gắn `EnemyHealthBar`.
-  - Docs: `GDD.md`, `backlog.md`, `architecture.md`, `decisions.md`, `roadmap.md`, `references/project-state.md`.
-- Lưu ý: scene hiện có 8 enemy instance (Orc_3 đặt 4 lần) thay vì 5 như docs cũ; harness tạm đã xoá (bị commit nhầm trong `3234025`, working tree đang chứa phần xoá).
-- Hướng tiếp theo: Orc ném đá, Victory screen/HUD polish, playtest.
+  - `Assets/_Project/Scripts/Gameplay/Player/PlayerSpriteAnimation.cs` (mới) — đổi sprite Idle/Run/Attack/Hurt; ưu tiên Hurt > Attack > Run/Idle.
+  - `Assets/_Project/Scripts/Gameplay/Player/PlayerCombat.cs` — thêm event `OnAttackExecuted`.
+  - `Assets/_Project/Scenes/Level01.unity` — gắn component vào Player, Visual `y=-0.7`, sprite IDLE_0; import samurai PPU 24, Point, pivot chân.
+- Ghi chú: vẫn giữ `ActorAnimation` (squash/stretch); `Player.png` placeholder không còn dùng trong scene; harness tạm đã xoá.
 
 ## Bước tiếp theo
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -67,6 +68,8 @@ public class PlayerCombat : MonoBehaviour
     private int _basicLevel = 1;
     private int _dashLevel = 1;
     private int _ultimateLevel = 1;
+
+    public event Action OnAttackExecuted;
 
     public float AttackCooldownRemaining => Mathf.Max(0f, _nextAttackTime - Time.time);
     public float DashCooldownRemaining => Mathf.Max(0f, _nextDashTime - Time.time);
@@ -303,6 +306,7 @@ public class PlayerCombat : MonoBehaviour
         _nextAttackTime = Time.time + Mathf.Max(0f, BasicCooldown);
         AudioManager.Instance?.PlayAttack();
         _actorAnimation?.PlayAttackPunch();
+        OnAttackExecuted?.Invoke();
 
         _damagedTargets.Clear();
         Vector2 attackCenter = GetAttackCenter();
