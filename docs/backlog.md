@@ -1,6 +1,8 @@
 # Backlog — Hero Escape (Vertical Slice MVP)
 
-Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
+Cập nhật: 2026-12-20. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
+
+> Vai trò: backlog này là danh sách việc **đã commit** cho đồ án (F-ID). Master plan dài hơi cho bản "professional" nằm ở `docs/roadmap.md` với ID riêng (`PM/CB/EB/WP/SV/UX/AU/AR/CM/IN/TC/QA`); không copy roadmap vào đây để tránh 2 nguồn sự thật.
 
 ## Tổng quan ưu tiên
 
@@ -195,7 +197,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 - ~~Loại quái thứ 2~~ **Xong 2b (F16/M11): Slime nhảy**; ~~nâng cấp kỹ năng bằng xu~~ **Xong 2c (F17/M12)**: panel Tab + phím 1/2/3, Lv.3, giá 3/6 xu. Còn Orc ném đá (tùy chọn).
 - ~~Screen shake/hit stop/particle hit feedback.~~ **Xong (F18/M13)** — `CameraShake` + `CombatFeedback` (hit stop, shake, particle, damage number, slash, dash trail, landing dust).
 - Main Menu + chuyển scene nhiều màn.
-- Thêm loại quái thứ 2 (tầm xa hoặc nhảy).
+- Quái tầm xa (Orc ném đá) → `EB-02` trong roadmap; Slime nhảy đã xong (F16/M11).
 - ~~HUD trực quan~~ **Một phần (F23/M18)**: skill bar kiểu LoL (icon, viền, cooldown radial, phím, cấp); icon trái tim/font pixel vẫn để ngỏ.
 - Thiết kế màn đẹp hơn với pixel art/tileset thay placeholder.
 

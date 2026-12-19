@@ -1,6 +1,7 @@
 # Hero Escape — GDD (Vertical Slice MVP)
 
 > Trạng thái: Draft đã chốt theo phỏng vấn Quick mode ngày 2026-12-19. Các mục đánh dấu `[ASSUMPTION]` là giả định tạm thời, có thể chỉnh khi playtest.
+> Cập nhật 2026-12-20 cho khớp build hiện tại (M0–M20); tiến độ xem `PROGRESS.md`, kế hoạch phát triển xem `docs/roadmap.md`.
 
 ## 1. Tóm tắt
 
@@ -9,14 +10,14 @@
 - **Pitch 1 câu**: Một anh hùng vượt màn ngắn tuyến tính bằng cách nhảy qua bẫy, chiến đấu cận chiến với quái, thu thập tiền/bình máu/chìa khóa để mở cửa thoát.
 - **Nền tảng mục tiêu**: PC — **chỉ Keyboard** (MVP)
 - **Engine**: Unity 6000.6.12f1, URP 2D, New Input System (PlayerInput dùng Invoke C# Events)
-- **Art/audio MVP**: Placeholder hình khối màu (không làm animation/audio ở bản đầu; thay art sau)
+- **Art/audio**: Placeholder hình khối màu + animation procedural (M16), 2D lighting (M17); audio procedural tổng hợp bằng code (M14); thay bằng asset thật sau.
 - **Mục tiêu**: Làm đồ án môn học (Lập trình game với Unity 2D).
 
 ## 2. Tầm nhìn & cảm giác chơi
 
 - Điều khiển dễ hiểu, phản hồi nhanh, nhảy "đã tay": có coyote time, jump buffer, nhảy cao/thấp tùy thời gian giữ nút.
 - Màn chơi ngắn, tuyến tính, nhịp độ rõ: di chuyển → né bẫy → đánh quái → nhặt đồ → tới checkpoint → lấy chìa khóa → mở cửa thoát.
-- Không cốt truyện dài, không RPG, không cây kỹ năng, không đổi vũ khí.
+- Không cốt truyện dài, không RPG/chỉ số nâng cấp, không đổi vũ khí. Cây kỹ năng cơ bản (3 kỹ năng, nâng cấp bằng xu) đã có từ M9/M12.
 
 ## 3. Core loop
 
@@ -31,6 +32,11 @@
 | Move | `A` / `D` hoặc `←` / `→` | Di chuyển ngang |
 | Jump | `Space` | Giữ lâu nhảy cao hơn; có coyote time + jump buffer |
 | Attack | `J` | Đánh cận chiến trước mặt, có cooldown |
+| Dash | `K` | Lướt xuyên quái, gây sát thương, cooldown 2.5s |
+| Ultimate | `L` | Mưa kiếm, cooldown 8s |
+| Skill panel | `Tab` | Mở/đóng panel xem & nâng cấp kỹ năng |
+| Upgrade skill 1/2/3 | `1` / `2` / `3` | Chỉ khi Skill Panel đang mở |
+| Pause | `Esc` | Tạm dừng / tiếp tục |
 | Restart level | `R` | Dùng ở màn hình Victory (và tiện test) — `[ASSUMPTION]` |
 
 - Không hỗ trợ gamepad/mobile trong MVP (đưa vào backlog Should/Could).
@@ -100,11 +106,11 @@
 
 - Cinemachine 3 (`CinemachineCamera` + `CinemachineFollow` + `CinemachineConfiner2D`).
 - Follow Player mượt; giới hạn trong viền màn (confiner) để không lộ vùng ngoài level.
-- Orthographic size ~5 `[ASSUMPTION]`; không parallax/shake trong MVP.
+- Orthographic size ~5 `[ASSUMPTION]`; đã có parallax 3 lớp (M15) và camera shake (M13).
 
 ### 5.6 Game flow & UI
 
-- **Trạng thái game**: `Playing` → `Victory` (có thể thêm `Paused` ở Should).
+- **Trạng thái game**: `Playing` ↔ `Paused` (Esc, M8) → `Victory`.
 - **HUD tối thiểu**: HP hiện tại / tối đa, điểm (số xu), trạng thái chìa khóa (đã có/chưa có), skill bar 3 kỹ năng với cooldown.
 - **Victory**: hiện chữ "You Win"/"Victory" + hướng dẫn bấm `R` để chơi lại (reload scene); trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
 - **Death/Respawn**: tự động hồi sinh tại checkpoint (không cần bấm gì); HUD cập nhật lại máu đầy.
@@ -126,12 +132,12 @@
 
 **Không bao gồm (out of scope MVP)**:
 
-- Nhặt/thay đổi vũ khí, cây kỹ năng, hệ thống RPG/chỉ số nâng cấp.
+- Nhặt/thay đổi vũ khí, hệ thống RPG/chỉ số nâng cấp sâu (cây kỹ năng cơ bản 3 kỹ năng đã có).
 - Cốt truyện dài, hội thoại, cắt cảnh.
 - Nhiều màn, chuyển scene, save/load, main menu, settings.
-- Nhiều loại quái, boss, projectile, one-way platform, moving platform.
+- Boss, projectile, quái tầm xa (one-way platform, moving platform, Slime đã có).
 - Gamepad/mobile/touch, hỗ trợ đa ngôn ngữ.
-- Audio, animation phức tạp, particle, screen shake, parallax.
+- Animation sprite/Animator phức tạp, art/audio asset thật (hiện dùng procedural).
 - Build phát hành chính thức (chỉ chạy trong Editor; build thử nếu còn thời gian).
 
 ## 7. Giả định & câu hỏi mở

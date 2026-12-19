@@ -41,5 +41,6 @@
 
 ## Bước tiếp theo
 
-1. Tiếp tục polish Level 1: Orc ném đá, Victory screen/HUD polish, playtest/tune; sau đó mới làm Main Menu/màn 2. Roadmap chi tiết ở `docs/roadmap.md`.
+1. Tiếp tục polish Level 1: Orc ném đá, Victory screen/HUD polish, playtest/tune; sau đó mới làm Main Menu/màn 2. Roadmap chi tiết ở `docs/roadmap.md` (2026-12-20: mở rộng thành roadmap đầy đủ kiểu Hollow Knight/Shovel Knight — mốc R1–R5, ~130+ tính năng có ID, ưu tiên P0–P3).
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.
+3. Docs đã đồng bộ 2026-12-20 (GDD, architecture, backlog, roadmap, AGENTS.md) để Agent đọc đúng luồng game và các tính năng cần phát triển.

@@ -325,3 +325,15 @@ Các quyết định lớn được ghi trong `docs/decisions.md`.
 8. **M7 — Playtest & polish nhẹ**: tune thông số, sửa edge case, (tùy chọn) build thử PC.
 
 Sau khi hoàn thành MVP mới xem xét các mục Should/Could trong `docs/backlog.md`.
+
+## 10. Hướng phát triển (chưa triển khai)
+
+> Mục này là *to-be*, không phải as-built. Chi tiết & ưu tiên: `docs/roadmap.md` (mốc R1–R5). Các mục 1–9 phía trên chỉ mô tả hệ thống đã có code.
+
+Các hướng kiến trúc lớn sẽ cần khi mở rộng:
+
+- **Room-based world**: nhiều room/additive scene, camera confiner theo room, pan chuyển room (thay 1 confiner cho cả level).
+- **Save & persistent state**: save đa slot JSON, persistent ID cho pickup/boss/door/NPC, save tại bench.
+- **Data-driven config**: ScriptableObject cho Item/Enemy/Dialogue/Level (thay `[SerializeField]` rải rác khi dữ liệu tăng).
+- **Tách cấu trúc code**: namespace + assembly definition, `Enemy` base FSM dùng chung, boss framework.
+- **Hiệu năng & ổn định**: object pooling (projectile/VFX/damage number), async scene loading, automated EditMode/PlayMode tests, debug tools.
