@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7283288832579324930}
   - component: {fileID: 1952921434296605572}
   - component: {fileID: 4000000001}
+  - component: {fileID: 4000000003}
   m_Layer: 3
   m_Name: Enemy
   m_TagString: Enemy
@@ -205,6 +206,35 @@ MonoBehaviour:
   _lowColor: {r: 0.95, g: 0.25, b: 0.2, a: 1}
   _backgroundColor: {r: 0.08, g: 0.08, b: 0.08, a: 0.85}
   _sortingOrder: 12
+--- !u!114 &4000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4512242879886878542}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 052ab931c1784c3f8908a8bccef1025f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrcThrower
+  _minThrowRange: 2
+  _maxThrowRange: 6
+  _maxVerticalDifference: 2.5
+  _throwCooldown: 2.5
+  _throwWindup: 0.3
+  _rockSpeed: 6.5
+  _rockArc: 2.2
+  _rockDamage: 1
+  _throwOffset: {x: 0, y: 0.5}
+  _rockLifetime: 5
+  _rockSize: 0.3
+  _rockColor: {r: 0.55, g: 0.5, b: 0.45, a: 1}
+  _player: {fileID: 0}
+  _groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  _actorAnimation: {fileID: 1952921434296605572}
 --- !u!1 &5319332509698687569
 GameObject:
   m_ObjectHideFlags: 0

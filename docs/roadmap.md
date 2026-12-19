@@ -49,18 +49,18 @@ Số liệu này để định hướng, có thể chỉnh sau playtest.
 - [x] 2D lighting thật (M17): `Sprite-Lit-Default`, 4 point light ở đuốc.
 - [x] Skill HUD kiểu LoL (M18): 3 ô kỹ năng, cooldown radial, phím J/K/L, cấp Lv/MAX.
 - [x] Moving platform (M19), thanh máu trên đầu enemy (M20).
+- [x] Orc ném đá (M22), Victory screen (M23).
 
 ### Đang làm / tiếp theo
 
-- [ ] **Orc ném đá** (mechanic mới cho Level 1) → `EB-02`.
-- [ ] Victory screen / HUD polish → `UX-10`.
-- [ ] Playtest/tune Level 1.
+- [ ] Playtest/tune Level 1 → `QA-03`.
+- [ ] HUD polish còn lại (icon trái tim/font pixel) → `UX-05`, `UX-15`.
 
 ## 4. Các mốc lớn R0–R5
 
 | Mốc | Tên | Mục tiêu | Definition of Done |
 |---|---|---|---|
-| R0 | Vertical slice | 1 màn chơi trọn vòng | **Xong** (M0–M20) |
+| R0 | Vertical slice | 1 màn chơi trọn vòng | **Xong** (M0–M23) |
 | R1 | Feel & Combat depth | Điều khiển và combat đủ chiều sâu để "giống game thật" | Pogo, đánh 4 hướng, wall jump, cancel đòn; enemy framework + 2 loại quái mới (tầm xa, bay); boss framework + boss 1; soul/mana + heal; projectile pooling; post-processing; pixel-perfect camera; gamepad |
 | R2 | World & Progression | Cấu trúc metroidvania đầu tiên | 3 khu liên thông, bench/save 3 slot, world map, shop, charm/relic, fast travel, ability gate, NPC/dialogue cơ bản |
 | R3 | Content complete | Đủ nội dung chính | 3 biome, 8–10 loại quái, 3 boss, final boss, intro/ending, nhạc mỗi khu, collectible đủ |
@@ -115,7 +115,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | CB-02 | Resource Soul/Mana: tích khi đánh trúng, tiêu để hồi máu/cast | HK, SK | P1 | Chưa | Tạo vòng lặp combat có chủ đích |
 | CB-03 | Focus heal (giữ phím, đứng yên, tốn resource) | HK | P2 | Chưa | Bổ sung cho `HealthPickup` |
 | CB-04 | Relic/Spell mở rộng + chọn trang bị | SK | P2 | Chưa | Ngoài 3 skill hiện có |
-| CB-05 | Projectile system + object pool | Chung | P1 | Chưa | Cần cho Orc ném đá, quái bay, spell |
+| CB-05 | Projectile system + object pool | Chung | P1 | Một phần | M22 có `RockProjectile` đơn giản; chưa pool, chưa dùng cho quái bay/spell |
 | CB-06 | Combo counter + timer + thưởng điểm | Chung | P2 | Chưa | |
 | CB-07 | Damage type + phản ứng riêng từng quái | Chung | P2 | Một phần | `EnemyHealth` đã flash + knockback |
 | CB-08 | Recoil nhẹ khi đánh trúng | HK | P2 | Chưa | Tăng cảm giác va chạm |
@@ -127,7 +127,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | ID | Thành phần / tính năng | Tham chiếu | Ưu tiên | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|
 | EB-01 | Enemy framework chung (FSM base + perception + config SO) | Chung | P1 | Chưa | Orc và Slime đang là 2 script riêng |
-| EB-02 | Orc ném đá / quái tầm xa | SK | P1 | Đang làm | Việc tiếp theo của Level 1 |
+| EB-02 | Orc ném đá / quái tầm xa | SK | P1 | Xong | M22: `OrcThrower` windup + `RockProjectile` parabol; cooldown 2.5s |
 | EB-03 | Quái bay lượn / bổ nhào | HK | P1 | Chưa | Đa dạng không gian dọc |
 | EB-04 | Quái lao thẳng | SK | P1 | Chưa | Dạy né + phản đòn |
 | EB-05 | Quái có giáp/khiên | HK | P2 | Chưa | Buộc đánh từ sau/trên |
@@ -176,7 +176,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | SV-04 | Lưu tiến trình (ability, relic, max HP, currency, vị trí, map) | Chung | P1 | Chưa | |
 | SV-05 | Save settings + version migration | Chung | P1 | Chưa | PlayerPrefs cho settings |
 | SV-06 | ScriptableObject data-driven (Item/Enemy/Dialogue/Level) | Chung | P1 | Chưa | Thay quyết định "không dùng SO" của MVP |
-| SV-07 | Stats (số lần chết, thời gian, % hoàn thành) | Chung | P2 | Chưa | |
+| SV-07 | Stats (số lần chết, thời gian, % hoàn thành) | Chung | P2 | Một phần | `GameManager` đếm số lần chết + thời gian cho Victory; chưa lưu |
 | SV-08 | Backup + xử lý file hỏng | Chung | P2 | Chưa | |
 
 ### 6.6 UI/UX
@@ -192,7 +192,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | UX-07 | Shop UI | SK | P1 | Chưa | |
 | UX-08 | Inventory/Charm UI | HK | P2 | Chưa | |
 | UX-09 | Map UI | HK | P2 | Chưa | |
-| UX-10 | Victory/Defeat/Results screen | Chung | P0 | Một phần | Victory hiện chỉ là text |
+| UX-10 | Victory/Defeat/Results screen | Chung | P0 | Một phần | M23 có Victory panel (stats + replay); chưa có Defeat/Results |
 | UX-11 | Fade transition + loading screen | Chung | P0 | Chưa | |
 | UX-12 | EventSystem + `InputSystemUIInputModule` | Chung | P1 | Chưa | Cần khi menu có nút |
 | UX-13 | Tutorial/hint mở rộng | Chung | P1 | Một phần | 5 zone hiện tại |
@@ -323,9 +323,8 @@ Lý do: làm nền dữ liệu/save sớm để không phải refactor khi đã 
 
 ### Đang làm / tiếp theo
 
-- [ ] **Orc ném đá** (mechanic mới cho Level 1) → `EB-02`.
-- [ ] Victory screen / HUD polish còn lại trong Level 1 → `UX-10`.
 - [ ] Playtest/tune Level 1 → `QA-03`.
+- [ ] HUD polish còn lại (icon trái tim/font pixel) → `UX-05`, `UX-15`.
 
 ### P0 — Bắt buộc trước khi nộp
 
@@ -341,14 +340,14 @@ Lý do: làm nền dữ liệu/save sớm để không phải refactor khi đã 
 - [ ] Fade transition giữa scene (`UX-11`).
 - [ ] Pause menu có nút (Resume / Restart / Settings / Menu) (`UX-03`).
 - [ ] Settings âm lượng + fullscreen (PlayerPrefs) (`UX-04`).
-- [ ] Victory screen (stats, Replay, Menu) (`UX-10`).
+- [x] Victory screen (stats, Replay) (M23) (`UX-10`); nút Menu gắn khi có Main Menu.
 - [ ] Audio Mixer + thanh âm lượng (`AU-01`).
 - [ ] Dọn code/log rác, cập nhật docs (`TC-11`).
 
 ### P2 — Polish nếu còn thời gian
 
 - [x] Moving platform (M19).
-- [ ] Orc ném đá / quái tầm xa (`EB-02`).
+- [x] Orc ném đá / quái tầm xa (`EB-02`) (M22).
 - [ ] HUD trực quan (icon trái tim/kỹ năng, font pixel) (`UX-05`, `UX-15`).
 - [ ] High score / save bằng PlayerPrefs (`SV-05`, `SV-07`).
 - [ ] Thêm particle: quái chết, mở cửa, checkpoint (`AR-06`).

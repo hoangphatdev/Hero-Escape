@@ -28,18 +28,20 @@
 | M19 | Moving platform cho Level 1 (F24) | Xong | `MovingPlatform` mang Player cả 2 trục; 2 instance ở hố 1/hố 2; smoke test 18 pass / 0 fail |
 | M20 | Thanh máu trên đầu enemy (F25) | Xong | `EnemyHealthBar` world-space cho toàn bộ Orc/Slime; smoke test gộp 83 pass / 0 fail |
 | M21 | Sprite samurai cho Player (Idle/Run/Attack/Hurt) | Xong | `PlayerSpriteAnimation` + 4 sheet; smoke test Play mode 8 pass / 0 fail |
+| M22 | Orc ném đá (F26) | Xong | `OrcThrower` windup + `RockProjectile` parabol; cooldown 2.5s; smoke test gộp 20 pass / 0 fail |
+| M23 | Victory screen + stats (F27) | Xong | `Victory Panel` (xu/số lần chết/thời gian + hint R); `GameManager.DeathCount` |
 
-## Phase gần nhất: M21 — Sprite samurai cho Player
+## Phase gần nhất: M23 — Victory screen (kèm M22 Orc ném đá)
 
-- Trạng thái: Xong; Play mode smoke test bằng Unity batchmode `6000.6.12f1` (8 pass / 0 fail, EXIT=0).
+- Trạng thái: Xong; smoke test Play mode gộp M22+M23 bằng Unity batchmode `6000.6.12f1` (20 pass / 0 fail, EXIT=0).
 - File đã sửa:
-  - `Assets/_Project/Scripts/Gameplay/Player/PlayerSpriteAnimation.cs` (mới) — đổi sprite Idle/Run/Attack/Hurt; ưu tiên Hurt > Attack > Run/Idle.
-  - `Assets/_Project/Scripts/Gameplay/Player/PlayerCombat.cs` — thêm event `OnAttackExecuted`.
-  - `Assets/_Project/Scenes/Level01.unity` — gắn component vào Player, Visual `y=-0.7`, sprite IDLE_0; import samurai PPU 24, Point, pivot chân.
-- Ghi chú: vẫn giữ `ActorAnimation` (squash/stretch); `Player.png` placeholder không còn dùng trong scene; harness tạm đã xoá.
+  - `Assets/_Project/Scripts/Gameplay/Enemy/OrcThrower.cs`, `RockProjectile.cs` (mới) + `Enemy.prefab` gắn `OrcThrower`.
+  - `Assets/_Project/Scripts/UI/HUDController.cs`, `Assets/_Project/Scripts/Core/GameManager.cs` (DeathCount/LevelElapsedTime), `Assets/_Project/Scenes/Level01.unity` (Victory Panel + refs).
+  - Docs: `GDD.md`, `backlog.md`, `architecture.md`, `decisions.md`, `roadmap.md`, `references/project-state.md`.
+- Ghi chú: harness tạm đã xoá; scene hiện có 8 enemy instance (Orc_3 đặt 4 lần).
+- Hướng tiếp theo: playtest/tune Level 1, HUD polish còn lại; sau đó Main Menu (P0) + màn 2.
 
 ## Bước tiếp theo
 
-1. Tiếp tục polish Level 1: Orc ném đá, Victory screen/HUD polish, playtest/tune; sau đó mới làm Main Menu/màn 2. Roadmap chi tiết ở `docs/roadmap.md` (2026-12-20: mở rộng thành roadmap đầy đủ kiểu Hollow Knight/Shovel Knight — mốc R1–R5, ~130+ tính năng có ID, ưu tiên P0–P3).
+1. Playtest/tune Level 1, rồi làm Main Menu + scene flow (P0) và các mục P1 (fade transition, settings, pause menu có nút). Chi tiết: `docs/roadmap.md` mục 10.
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.
-3. Docs đã đồng bộ 2026-12-20 (GDD, architecture, backlog, roadmap, AGENTS.md) để Agent đọc đúng luồng game và các tính năng cần phát triển.

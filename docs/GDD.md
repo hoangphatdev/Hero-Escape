@@ -77,13 +77,14 @@
 - **Orc** (placeholder hình khối màu):
   - Máu: 3 `[ASSUMPTION]`.
   - Hành vi (FSM): `Patrol` (tuần tra qua lại, quay đầu ở tường/mép nền) → `Chase` (phát hiện player trong phạm vi ~5 units `[ASSUMPTION]`) → `Attack` (ở gần ~1.2 units, gây 1 sát thương, cooldown 1s) → `Hurt` (khi trúng đòn) → `Dead` (khi HP ≤ 0, tắt collider/script rồi destroy).
+  - **Ném đá (M22)**: khi đang `Chase` và Player ở khoảng cách 2–6 units cùng tầm cao, Orc có windup ngắn rồi ném đá theo quỹ đạo parabol; đá gây 1 sát thương và biến mất khi chạm Player/đất. Cooldown 2.5s, không ném khi pause/Victory.
   - Hiện có **3 con Orc**: 1 giới thiệu combat ở nửa đầu, 1 canh plateau/chìa khóa, 1 canh cửa thoát.
 - **Slime** (loại quái thứ 2, M11):
   - Máu: 2. Placeholder dùng `Enemy.png` tint xanh lá, thân thấp/rộng.
   - Hành vi: nhảy từng đợt (hop) tuần tra; khi phát hiện Player trong ~5 units cùng tầm cao thì nhảy về phía Player với nhịp nhanh hơn; kiểm tra mép nền/tường nên không rơi khỏi platform; chạm vào Player gây 1 sát thương (cooldown 1s); trúng đòn bị khựng + knockback; HP ≤ 0 thì biến mất.
   - Hiện có **2 con Slime** trong màn (nửa đầu và đoạn cuối).
 - **Thanh máu trên đầu enemy (M20)**: mỗi Orc/Slime có thanh máu nhỏ ngay trên collider; đầy → rỗng và xanh lá → đỏ theo HP, tự ẩn khi quái chết.
-- Chưa có projectile/boss trong bản hiện tại.
+- Chưa có boss trong bản hiện tại.
 
 ### 5.4 Level & bẫy
 
@@ -112,7 +113,7 @@
 
 - **Trạng thái game**: `Playing` ↔ `Paused` (Esc, M8) → `Victory`.
 - **HUD tối thiểu**: HP hiện tại / tối đa, điểm (số xu), trạng thái chìa khóa (đã có/chưa có), skill bar 3 kỹ năng với cooldown.
-- **Victory**: hiện chữ "You Win"/"Victory" + hướng dẫn bấm `R` để chơi lại (reload scene); trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
+- **Victory (M23)**: panel phủ toàn màn với tiêu đề "CHIẾN THẮNG!", thống kê (xu, số lần chết, thời gian) + hướng dẫn bấm `R` để chơi lại (reload scene); trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
 - **Death/Respawn**: tự động hồi sinh tại checkpoint (không cần bấm gì); HUD cập nhật lại máu đầy.
 - Không có Main Menu/Settings/Save trong MVP.
 

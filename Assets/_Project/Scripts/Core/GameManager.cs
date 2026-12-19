@@ -25,8 +25,10 @@ public class GameManager : MonoBehaviour
     public GameState CurrentState { get; private set; } = GameState.Playing;
     public bool IsPaused => CurrentState == GameState.Paused;
     public int Score { get; private set; }
+    public int DeathCount { get; private set; }
     public bool HasKey { get; private set; }
     public Vector3 CurrentRespawnPoint { get; private set; }
+    public float LevelElapsedTime => Time.timeSinceLevelLoad;
 
     public event Action<int> OnScoreChanged;
     public event Action<bool> OnKeyChanged;
@@ -54,6 +56,7 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
         CurrentState = GameState.Playing;
         Score = 0;
+        DeathCount = 0;
         HasKey = false;
 
         if (_playerHealth == null)
@@ -88,6 +91,7 @@ public class GameManager : MonoBehaviour
         {
             CurrentRespawnPoint = _playerHealth.transform.position;
             _playerHealth.SetRespawnPoint(CurrentRespawnPoint);
+            _playerHealth.OnDied += HandlePlayerDied;
         }
 
         SubscribeRestartAction();
@@ -96,6 +100,11 @@ public class GameManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (_playerHealth != null)
+        {
+            _playerHealth.OnDied -= HandlePlayerDied;
+        }
+
         if (_restartAction != null)
         {
             _restartAction.performed -= OnRestartPerformed;
@@ -112,6 +121,11 @@ public class GameManager : MonoBehaviour
         {
             Instance = null;
         }
+    }
+
+    private void HandlePlayerDied()
+    {
+        DeathCount++;
     }
 
     public void AddScore(int amount)

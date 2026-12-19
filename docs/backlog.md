@@ -41,6 +41,8 @@ Cập nhật: 2026-12-20. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F23 | Skill HUD kiểu LoL (ô kỹ năng + cooldown radial) | P1 | M18 | Xong — Skill Bar 3 slot có icon, viền, overlay radial, phím/cấp; smoke test 12 pass / 0 fail |
 | F24 | Moving platform cho Level 1 | P2 | M19 | Xong — `MovingPlatform` ping-pong, mang Player cả 2 trục; 2 instance ở hố 1/hố 2; smoke test 18 pass / 0 fail |
 | F25 | Thanh máu trên đầu enemy | P1 | M20 | Xong — `EnemyHealthBar` world-space cho Orc/Slime, fill + màu theo HP, ẩn khi chết; smoke test 83 pass / 0 fail (gộp M19+M20) |
+| F26 | Orc ném đá (quái tầm xa) | P2 | M22 | Xong — `OrcThrower` windup + `RockProjectile` parabol gây 1 damage; cooldown 2.5s; smoke test 20 pass / 0 fail (gộp M22+M23) |
+| F27 | Victory screen (stats + replay) | P1 | M23 | Xong — `Victory Panel` với tiêu đề, xu/số lần chết/thời gian, hint R; `GameManager.DeathCount` |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 

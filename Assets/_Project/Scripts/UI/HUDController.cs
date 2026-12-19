@@ -20,6 +20,8 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Text[] _skillEntryTexts = new Text[3];
     [SerializeField] private GameObject _skillPanel;
     [SerializeField] private GameObject _pausePanel;
+    [SerializeField] private GameObject _victoryPanel;
+    [SerializeField] private Text _victoryStatsText;
 
     [Header("Messages")]
     [SerializeField] private string _lockedDoorMessage = "Cần chìa khóa!";
@@ -234,7 +236,36 @@ public class HUDController : MonoBehaviour
 
     private void HandleVictory()
     {
-        ShowMessage(_victoryMessage, 0f);
+        if (_victoryPanel == null)
+        {
+            ShowMessage(_victoryMessage, 0f);
+            return;
+        }
+
+        ClearMessage();
+        UpdateVictoryStats();
+        SetVictoryPanelVisible(true);
+        SetHint(string.Empty);
+    }
+
+    private void UpdateVictoryStats()
+    {
+        if (_victoryStatsText == null || _gameManager == null)
+        {
+            return;
+        }
+
+        int totalSeconds = Mathf.FloorToInt(_gameManager.LevelElapsedTime);
+        _victoryStatsText.text =
+            $"Xu: {_gameManager.Score}\nSố lần chết: {_gameManager.DeathCount}\nThời gian: {totalSeconds / 60:00}:{totalSeconds % 60:00}";
+    }
+
+    private void SetVictoryPanelVisible(bool visible)
+    {
+        if (_victoryPanel != null && _victoryPanel.activeSelf != visible)
+        {
+            _victoryPanel.SetActive(visible);
+        }
     }
 
     private void HandleStateChanged(GameManager.GameState state)
@@ -250,9 +281,15 @@ public class HUDController : MonoBehaviour
         {
             HandleVictory();
         }
-        else if (state == GameManager.GameState.Playing)
+        else
         {
-            ClearMessage();
+            SetVictoryPanelVisible(false);
+
+            if (state == GameManager.GameState.Playing)
+            {
+                ClearMessage();
+                SetHint(_restartHint);
+            }
         }
     }
 
