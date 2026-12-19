@@ -1,8 +1,62 @@
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider2D))]
 public class ExitDoor : MonoBehaviour
 {
+    [SerializeField] private SpriteRenderer _spriteRenderer;
+    [SerializeField] private Color _unlockedColor = new Color(0.4f, 1f, 0.5f, 1f);
+    [SerializeField] private Color _lockedFlashColor = new Color(1f, 0.3f, 0.3f, 1f);
+    [SerializeField] private float _flashDuration = 0.15f;
+    [SerializeField] private float _openPulseDuration = 0.5f;
+
+    private Color _baseColor;
+    private bool _victoryTriggered;
+    private Coroutine _feedbackRoutine;
+
+    private void Awake()
+    {
+        if (_spriteRenderer == null)
+        {
+            _spriteRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        if (_spriteRenderer != null)
+        {
+            _baseColor = _spriteRenderer.color;
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.OnKeyChanged += HandleKeyChanged;
+        }
+    }
+
+    private void Start()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.HasKey)
+        {
+            SetColor(_unlockedColor);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.OnKeyChanged -= HandleKeyChanged;
+        }
+
+        if (_feedbackRoutine != null)
+        {
+            StopCoroutine(_feedbackRoutine);
+            _feedbackRoutine = null;
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag("Player"))
@@ -23,11 +77,76 @@ public class ExitDoor : MonoBehaviour
 
         if (GameManager.Instance.HasKey)
         {
+            if (_victoryTriggered)
+            {
+                return;
+            }
+
+            _victoryTriggered = true;
+            StartFeedback(OpenFeedbackRoutine());
             GameManager.Instance.Win();
         }
         else
         {
+            StartFeedback(LockedFeedbackRoutine());
             GameManager.Instance.NotifyLockedDoorAttempt();
+        }
+    }
+
+    private void HandleKeyChanged(bool hasKey)
+    {
+        if (hasKey)
+        {
+            SetColor(_unlockedColor);
+        }
+    }
+
+    private void StartFeedback(IEnumerator routine)
+    {
+        if (_feedbackRoutine != null)
+        {
+            StopCoroutine(_feedbackRoutine);
+        }
+
+        _feedbackRoutine = StartCoroutine(routine);
+    }
+
+    private IEnumerator LockedFeedbackRoutine()
+    {
+        SetColor(_lockedFlashColor);
+        yield return new WaitForSeconds(Mathf.Max(0.01f, _flashDuration));
+
+        Color current = GameManager.Instance != null && GameManager.Instance.HasKey ? _unlockedColor : _baseColor;
+        SetColor(current);
+        _feedbackRoutine = null;
+    }
+
+    private IEnumerator OpenFeedbackRoutine()
+    {
+        Vector3 baseScale = transform.localScale;
+        float elapsed = 0f;
+        float duration = Mathf.Max(0.01f, _openPulseDuration);
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            float scale = 1f + 0.3f * Mathf.Sin(t * Mathf.PI);
+            transform.localScale = baseScale * scale;
+            SetColor(Color.Lerp(_unlockedColor, Color.white, Mathf.Sin(t * Mathf.PI)));
+            yield return null;
+        }
+
+        transform.localScale = baseScale;
+        SetColor(_unlockedColor);
+        _feedbackRoutine = null;
+    }
+
+    private void SetColor(Color color)
+    {
+        if (_spriteRenderer != null)
+        {
+            _spriteRenderer.color = color;
         }
     }
 }

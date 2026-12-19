@@ -64,13 +64,17 @@
   - `L` — Mưa kiếm (ultimate): 6 nhát kiếm rơi quanh người trong ~0.7s, mỗi nhát gây damage 1 trong bán kính 1.1; cooldown 8s.
 - **Cây kỹ năng**: cả 3 kỹ năng mở sẵn từ đầu; panel xem bằng `Tab`; HUD hiển thị trạng thái/cooldown từng kỹ năng.
 
-### 5.3 Kẻ địch (1 loại duy nhất trong MVP)
+### 5.3 Kẻ địch
 
-- Tên tạm: **Orc** (placeholder hình khối màu).
-- Máu: 3 `[ASSUMPTION]`.
-- Hành vi (FSM): `Patrol` (tuần tra qua lại, quay đầu ở tường/mép nền) → `Chase` (phát hiện player trong phạm vi ~5 units `[ASSUMPTION]`) → `Attack` (ở gần ~1.2 units, gây 1 sát thương, cooldown 1s) → `Hurt` (khi trúng đòn) → `Dead` (khi HP ≤ 0, tắt collider/script rồi destroy).
-- MVP đặt **2 con Orc** trong màn `[ASSUMPTION]`.
-- Không có projectile, boss, nhiều loại quái trong MVP.
+- **Orc** (placeholder hình khối màu):
+  - Máu: 3 `[ASSUMPTION]`.
+  - Hành vi (FSM): `Patrol` (tuần tra qua lại, quay đầu ở tường/mép nền) → `Chase` (phát hiện player trong phạm vi ~5 units `[ASSUMPTION]`) → `Attack` (ở gần ~1.2 units, gây 1 sát thương, cooldown 1s) → `Hurt` (khi trúng đòn) → `Dead` (khi HP ≤ 0, tắt collider/script rồi destroy).
+  - Hiện có **3 con Orc**: 1 giới thiệu combat ở nửa đầu, 1 canh plateau/chìa khóa, 1 canh cửa thoát.
+- **Slime** (loại quái thứ 2, M11):
+  - Máu: 2. Placeholder dùng `Enemy.png` tint xanh lá, thân thấp/rộng.
+  - Hành vi: nhảy từng đợt (hop) tuần tra; khi phát hiện Player trong ~5 units cùng tầm cao thì nhảy về phía Player với nhịp nhanh hơn; kiểm tra mép nền/tường nên không rơi khỏi platform; chạm vào Player gây 1 sát thương (cooldown 1s); trúng đòn bị khựng + knockback; HP ≤ 0 thì biến mất.
+  - Hiện có **2 con Slime** trong màn (nửa đầu và đoạn cuối).
+- Chưa có projectile/boss trong bản hiện tại.
 
 ### 5.4 Level & bẫy
 
@@ -79,14 +83,15 @@
 - Thành phần bắt buộc trong màn:
   - Điểm xuất phát (start).
   - Ít nhất 1 cái hố/kill zone (rơi xuống → chết → hồi sinh).
-  - Bẫy gai (Hazard) gây 1 sát thương khi chạm `[ASSUMPTION]`.
-  - 2 Orc (1 con tuần tra tuyến chính, 1 con canh khu vực chìa khóa).
-  - 8–10 đồng xu (score +1 mỗi đồng) `[ASSUMPTION]`.
-  - 1 bình máu (hồi +1 HP, tối đa bằng max HP) `[ASSUMPTION]`.
-  - 1 checkpoint ở giữa màn (tự kích hoạt khi chạm, đổi màu để báo đã kích hoạt).
+  - Bẫy gai (Hazard) gây 1 sát thương khi chạm `[ASSUMPTION]` — có ở nửa đầu và đoạn cuối trước cửa thoát.
+  - 3 Orc (giới thiệu combat, canh plateau/chìa khóa, canh cửa thoát).
+  - 10 đồng xu (score +1 mỗi đồng) `[ASSUMPTION]`, trong đó 2 đồng ở khu bí mật.
+  - 2 bình máu (hồi +1 HP, tối đa bằng max HP): 1 trên đường chính, 1 ở khu bí mật.
+  - 1 checkpoint ở giữa màn (tự kích hoạt khi chạm, đổi màu + pulse để báo đã kích hoạt).
   - 1 chìa khóa (bắt buộc để mở cửa thoát).
-  - 1 cửa thoát (Exit Door): nếu có chìa khóa, chạm vào → Victory; nếu chưa có → hiện thông báo "Cần chìa khóa" và không thắng.
-- Ngoài phạm vi MVP: one-way platform, moving platform, cửa khóa nhiều loại, khu vực bí mật (đưa vào Should/Could).
+  - 1 cửa thoát (Exit Door): nếu có chìa khóa, chạm vào → Victory; nếu chưa có → hiện thông báo "Cần chìa khóa" và không thắng. Cửa đổi màu khi có chìa khóa, nháy đỏ khi chạm lúc còn khóa, pulse khi mở.
+- **Địa hình & nhịp độ**: one-way platform (nhảy xuyên từ dưới lên) ở khu gai/hố/khu bí mật; khu bí mật trên checkpoint (chuỗi platform dẫn lên ledge có thưởng); tutorial hint theo khu vực (di chuyển → nhảy → combat → kỹ năng/pause → đoạn cuối).
+- Ngoài phạm vi hiện tại: moving platform, cửa khóa nhiều loại, loại quái thứ 2 (đưa vào Should/Could).
 
 ### 5.5 Camera
 

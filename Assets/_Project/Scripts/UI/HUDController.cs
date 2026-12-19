@@ -211,6 +211,16 @@ public class HUDController : MonoBehaviour
         }
     }
 
+    public void ShowTutorialMessage(string message, float duration)
+    {
+        if (_gameManager != null && _gameManager.CurrentState == GameManager.GameState.Victory)
+        {
+            return;
+        }
+
+        ShowMessage(message, duration);
+    }
+
     private void HandleLockedDoorAttempt()
     {
         ShowMessage(_lockedDoorMessage, _messageDuration);

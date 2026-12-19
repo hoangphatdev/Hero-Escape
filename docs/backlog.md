@@ -20,6 +20,8 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F12 | Playtest, tune số liệu, sửa edge case | P0 | M7 | Xong — bot full màn + 68 check edge case pass (Unity 6000.6.12f1 batchmode); giữ nguyên số liệu, sửa dính tường khi nhảy / trượt cooldown sau respawn / Hazard khi rb ngủ |
 | F13 | Pause game (`Esc`) + UI pause/resume | P1 | M8 | Xong — `GameManager` state `Paused`, `Time.timeScale = 0`, khóa Player/Enemy, `Pause Panel` trên HUD; smoke test 27 pass / 0 fail |
 | F14 | Bộ 3 kỹ năng combat + cây kỹ năng | P1 | M9 | Xong — `J` đánh tay, `K` dash xuyên quái, `L` mưa kiếm ultimate; panel cây kỹ năng (`Tab`) + HUD cooldown; smoke test 26 pass / 0 fail |
+| F15 | Polish màn 1 (nhóm 2a): nhịp độ, địa hình, tutorial, feedback | P1 | M10 | Xong 2a — thêm Orc_3, one-way platform, khu bí mật, tutorial hint, checkpoint/cửa phản hồi; 18 check pass + bot full màn 18.3s |
+| F16 | Loại quái thứ 2: Slime nhảy (nhóm 2b) | P1 | M11 | Xong 2b — `SlimeController` (hop/chase, không rơi mép, contact damage), `Slime.prefab` + 2 instance; smoke test 11 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -180,7 +182,8 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 - Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).
 - Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.
 - Gamepad support (bind thêm trong `PlayerInput.inputactions`).
-- One-way platform + moving platform.
+- One-way platform (**đã làm ở F15**) + moving platform (chưa làm).
+- ~~Loại quái thứ 2~~ **Xong 2b (F16/M11): Slime nhảy**; còn Orc ném đá (tùy chọn) và nâng cấp kỹ năng bằng xu (nhóm 2c).
 - Screen shake/hit stop/particle hit feedback.
 - Main Menu + chuyển scene nhiều màn.
 - Thêm loại quái thứ 2 (tầm xa hoặc nhảy).

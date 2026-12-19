@@ -95,20 +95,30 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Components trên Enemy prefab**: `SpriteRenderer` (Enemy.png, Sprites-Default material như Player), `Rigidbody2D`, `BoxCollider2D` (0.7x1.4), `EnemyHealth`, `EnemyController`. Layer Enemy, tag Enemy.
 - **Config (`EnemyController`)**: `_patrolSpeed=2`, `_chaseSpeed=3`, `_edgeLookAhead=0.15`, `_groundCheckDepth=0.3`, `_wallCheckDistance=0.08`, `_detectionRange=5`, `_verticalDetectionTolerance=1.5`, `_attackRange=1.2`, `_attackDamage=1`, `_attackCooldown=1`, `_hurtDuration=0.2`, `_hurtKnockbackSpeed=2.5`, `_deadDestroyDelay=0.3`, `_player`, `_enemyHealth`, `_rigidbody`, `_bodyCollider`, `_spriteRenderer`, `_groundLayer`.
 - **Tìm Player**: ưu tiên `_player` gán trong Inspector; nếu null thì tìm `GameObject.FindGameObjectWithTag("Player")` **một lần** trong `Awake` và cache `PlayerHealth` (không Find mỗi frame).
-- **Prefab & scene**: `Assets/_Project/Prefabs/Enemy.prefab` (guid `d87b0f6e8a5189c8e982afd7f5f7f37a`); 2 instance dưới root `Enemies` trong `Level01`: `Orc_1` tại `(14, 0.8, 0)` trên nền B, `Orc_2` tại `(34, 2.8, 0)` trên plateau. `_player` trong prefab để null (fallback tag).
+- **Prefab & scene**: `Assets/_Project/Prefabs/Enemy.prefab` (guid `d87b0f6e8a5189c8e982afd7f5f7f37a`); 3 instance dưới root `Enemies` trong `Level01`: `Orc_1` tại `(14, 0.8, 0)` trên nền B, `Orc_2` tại `(34, 2.8, 0)` trên plateau, `Orc_3` tại `(49, 0.8, 0)` canh cửa thoát. `_player` trong prefab để null (fallback tag).
+
+### 3.4b SlimeController (`Gameplay/Enemy/SlimeController.cs`, nhóm 2b)
+
+- **Mục đích**: loại quái thứ 2 — slime nhảy, khác Orc ở hình dáng và cách di chuyển.
+- **Components trên `Slime.prefab`**: `SpriteRenderer` (Enemy.png tint xanh lá `(0.4, 0.9, 0.5)`, scale `(1, 0.8)`), `Rigidbody2D` Dynamic (gravity 2.5, Freeze Rotation, Interpolate, Continuous), `BoxCollider2D` (0.9x0.6), `EnemyHealth` (`_maxHealth=2`), `SlimeController`. Layer Enemy, tag Enemy.
+- **Hành vi**: `Idle/Hurt/Dead`; mỗi chu kỳ khi đang chạm đất thì hop `linearVelocity = (dir * _hopSpeed=2.2, _hopForce=7)`. Nếu phát hiện Player (≤ `_detectionRange=5`, `|Δy| ≤ 1.5`) thì nhảy về phía Player với `_chaseHopInterval=0.5s` (thường `_hopInterval=0.9s`); kiểm tra tường/mép nền trước khi hop (`_edgeLookAhead=0.15`, `_groundCheckDepth=0.12`, `_wallCheckDistance=0.08`) nên không rơi khỏi platform; contact với Player gây `_contactDamage=1` mỗi `_contactDamageCooldown=1s`.
+- **Hurt/Death**: subscribe `EnemyHealth.OnDamaged/OnDied`; Hurt 0.2s + knockback 2; Dead tắt collider, `simulated=false`, destroy sau 0.3s.
+- **Scene**: `Slime_1` tại `(6.5, 0.6, 0)`, `Slime_2` tại `(44.5, 0.6, 0)` dưới root `Enemies`.
 
 ### 3.5 Level & interactables (`Gameplay/Level/`)
 
 - **Tilemap**: `Grid` → `Tilemap_Ground` (TilemapRenderer sortingOrder -10 + TilemapCollider2D compositeOperation Merge + CompositeCollider2D Polygons + Rigidbody2D Static), layer Ground, tag Ground. Placeholder tile asset `Assets/_Project/Tilemaps/GroundTile.asset` (Tile, ColliderType Grid) tạo từ `GroundTile.png`.
-- **Hazard.cs** (hoặc `SpikeHazard`): trigger/collider layer Hazard; trong `Update` quét `Physics2D.OverlapBox` theo `bounds` của collider (ContactFilter layer `Player`, `useTriggers=true`, list reuse) → với mỗi Player không chết gọi `PlayerHealth.TakeDamage(1, transform.position)` (PlayerHealth tự xử lý invulnerability 1s nên đứng trên gai không mất máu liên tục; quét trong Update để vẫn hoạt động khi Rigidbody2D Player ngủ).
+- **Hazard.cs** (hoặc `SpikeHazard`): trigger/collider layer Hazard; trong `Update` quét `Physics2D.OverlapBox` theo `bounds` của collider (ContactFilter layer `Player`, `useTriggers=true`, list reuse) → với mỗi Player không chết gọi `PlayerHealth.TakeDamage(1, transform.position)` (PlayerHealth tự xử lý invulnerability 1s nên đứng trên gai không mất máu liên tục; quét trong Update để vẫn hoạt động khi Rigidbody2D Player ngủ). Có 2 cụm: nửa đầu `(8.5, 9.5)` và đoạn cuối `(46.5, 47.5)`.
 - **KillZone.cs**: `BoxCollider2D` trigger dưới đáy màn (hoặc so sánh `player.position.y < killY` trong `PlayerHealth`/`GameManager`) → `PlayerHealth.Kill()` → respawn. Chọn cách `KillZone` trigger đơn giản, layer mặc định, chỉ check `CompareTag("Player")` hoặc `PlayerHealth` component.
-- **Checkpoint.cs** (đã làm M5): `BoxCollider2D` trigger 1x2; `OnTriggerEnter2D` với Player → `GameManager.SetCheckpoint(transform.position)` và đổi `SpriteRenderer.color` sang `_activatedColor` (0.35, 1, 0.45); chỉ kích hoạt lần đầu, chạm lại không lỗi. Đặt tại `(24, 1)` trong `Level01`.
-- **Coin.cs** (đã làm M5): prefab `Coin.prefab`, layer 10 `Collectible`, `CircleCollider2D` trigger radius 0.35; `OnTriggerEnter2D` Player → `GameManager.AddScore(_scoreValue=1)` → `Destroy`; cờ `_collected` chống cộng 2 lần. Scene có 10 instance dưới root `Pickups`.
-- **HealthPickup.cs** (đã làm M5): prefab `HealthPickup.prefab`, layer 10, trigger radius 0.35; `OnTriggerEnter2D`/`OnTriggerStay2D` Player → nếu `!IsDead && CurrentHealth < MaxHealth` thì `Heal(_healAmount=1)` và `Destroy`; nếu đã đầy máu thì giữ nguyên `[ASSUMPTION]`. Đặt tại `(16, 1)` trong `Level01`.
-- **KeyPickup.cs** (đã làm M5): prefab `KeyPickup.prefab`, layer 10, trigger radius 0.35; `OnTriggerEnter2D` Player → `GameManager.CollectKey()` → `Destroy`. Đặt tại `(37.2, 2.8)` trên plateau.
-- **ExitDoor.cs** (đã làm M5): `BoxCollider2D` trigger 1x2 tại `(50, 1)`; `OnTriggerEnter2D` với Player:
-  - Nếu `GameManager.HasKey` → `GameManager.Win()`.
-  - Nếu chưa có key → `GameManager.NotifyLockedDoorAttempt()` (invoke event `OnLockedDoorAttempt` để HUD M6 hiện "Cần chìa khóa!"); player vẫn đi qua được, không chặn `[ASSUMPTION]`.
+- **OneWayPlatform / SecretLedge (M10)**: `OneWayPlatform_Spikes` tại `(9, 2)`, `OneWayPlatform_Pit2` tại `(19.5, 1.6)`, `OneWayPlatform_Secret` tại `(22, 2.8)` — mỗi object layer Ground, `BoxCollider2D.usedByEffector = true` + `PlatformEffector2D.useOneWay` (nhảy xuyên từ dưới lên). `SecretLedge` tại `(26, 3.8)` (mặt trên y=4) là platform collider thường dẫn tới khu bí mật trên checkpoint.
+- **TutorialHint.cs (M10)**: `BoxCollider2D` trigger 1x3; `OnTriggerEnter2D` Player lần đầu → `HUDController.ShowTutorialMessage(_message, _duration)`. 5 zone: `Tutorial_Start` (di chuyển/nhảy), `Tutorial_Jump` (giữ Space), `Tutorial_Combat` (J/K/L), `Tutorial_SkillPanel` (Tab/Esc), `Tutorial_Final` (Orc canh cửa).
+- **Checkpoint.cs**: `BoxCollider2D` trigger 1x2; `OnTriggerEnter2D` với Player → `GameManager.SetCheckpoint(transform.position)` và đổi `SpriteRenderer.color` sang `_activatedColor` (0.35, 1, 0.45) + coroutine pulse scale (`_pulseDuration=0.4`, `_pulseScale=0.25`); chỉ kích hoạt lần đầu, chạm lại không lỗi. Đặt tại `(24, 1)` trong `Level01`.
+- **Coin.cs**: prefab `Coin.prefab`, layer 10 `Collectible`, `CircleCollider2D` trigger radius 0.35; `OnTriggerEnter2D` Player → `GameManager.AddScore(_scoreValue=1)` → `Destroy`; cờ `_collected` chống cộng 2 lần. Scene có 10 instance dưới root `Pickups` (2 ở khu bí mật).
+- **HealthPickup.cs**: prefab `HealthPickup.prefab`, layer 10, trigger radius 0.35; `OnTriggerEnter2D`/`OnTriggerStay2D` Player → nếu `!IsDead && CurrentHealth < MaxHealth` thì `Heal(_healAmount=1)` và `Destroy`; nếu đã đầy máu thì giữ nguyên `[ASSUMPTION]`. 2 instance: `(16, 1)` và `HealthPickup_Secret` `(24.8, 4.8)`.
+- **KeyPickup.cs**: prefab `KeyPickup.prefab`, layer 10, trigger radius 0.35; `OnTriggerEnter2D` Player → `GameManager.CollectKey()` → `Destroy`. Đặt tại `(37.2, 2.8)` trên plateau.
+- **ExitDoor.cs**: `BoxCollider2D` trigger 1x2 tại `(54, 1)`; đổi màu xanh khi có key (`OnKeyChanged`), `OnTriggerEnter2D` với Player:
+  - Nếu `GameManager.HasKey` → pulse mở cửa + `GameManager.Win()`.
+  - Nếu chưa có key → nháy đỏ + `GameManager.NotifyLockedDoorAttempt()` (HUD hiện "Cần chìa khóa!"); player vẫn đi qua được, không chặn `[ASSUMPTION]`.
 
 ### 3.6 GameManager (`Core/GameManager.cs`)
 
@@ -134,6 +144,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Reference serialize**: `_playerHealth`, `_playerCombat`, `_playerInput`, `_gameManager`, các text trên, `_skillText`, `_skillPanel`, `_pausePanel`; `_lockedDoorMessage`, `_victoryMessage`, `_restartHint`, `_messageDuration=2`.
 - **Vòng đời**: `Awake` fallback tìm `PlayerHealth`/`PlayerCombat`/`PlayerInput`/`GameManager.Instance`; `OnEnable` subscribe event + action `SkillPanel` (cờ `_subscribed` chống trùng); `Start` subscribe lại nếu cần + `RefreshAll()` + set hint; `OnDisable` unsubscribe toàn bộ; `Update` tự ẩn message hết hạn + cập nhật skill text.
 - **Event**: `PlayerHealth.OnHealthChanged`; `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt`. `OnStateChanged(Victory)`/`OnVictory` đều gọi hiển thị `VICTORY!` (idempotent); `OnStateChanged(Paused)` bật `Pause Panel`, `OnStateChanged(Playing)` tắt panel và xoá message; `OnLockedDoorAttempt` hiện thông báo khóa 2s.
+- **Tutorial (M10)**: `TutorialHint` gọi `ShowTutorialMessage(message, duration)` (public) → hiện trong `Message Text` 2.5s, bỏ qua khi đã Victory.
 - **Không** dùng button/click trong MVP → chưa cần EventSystem; nếu thêm UI click sau này phải dùng `InputSystemUIInputModule`.
 
 ### 3.8 Camera
@@ -160,7 +171,8 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 | Player (movement) | đứng/chạy, bay lên, rơi | input Move; grounded; Space; hết coyote/buffer | Không Animator trong MVP |
 | Player (health) | Sống, Bất tử tạm thời, Chết→Respawn | nhận damage; hết invuln; HP=0/kill | Invuln 1s sau hit |
 | Player (combat) | Sẵn sàng / cooldown từng kỹ năng, đang dash, đang ultimate | J/K/L; hết cooldown; dash/ultimate kết thúc | 3 kỹ năng; panel cây kỹ năng Tab |
-| Enemy Orc | Patrol, Chase, Attack, Hurt, Dead | thấy player trong range; ở gần; nhận damage; HP=0 | 2 instance trong màn |
+| Enemy Orc | Patrol, Chase, Attack, Hurt, Dead | thấy player trong range; ở gần; nhận damage; HP=0 | 3 instance trong màn |
+| Enemy Slime | Idle/hop, Hurt, Dead | hop theo nhịp; thấy player → nhảy về phía player; contact damage; HP=0 | 2 instance; HP 2; không rơi mép nền |
 | GameManager | Playing, Paused, Victory | Esc toggle pause; ExitDoor + có key; R reload | Victory khóa player + enemy; Pause đặt timeScale 0 và khóa player + enemy; R reload luôn được phép |
 
 ## 5. Layer / Tag / Physics
@@ -194,18 +206,22 @@ Level01.unity
 │   ├── Grid
 │   │   ├── Tilemap_Ground         (TilemapRenderer, TilemapCollider2D, CompositeCollider2D, Rigidbody2D Static)
 │   │   └── (tùy chọn) Tilemap_Decor
-│   ├── Hazards                    (Spike objects - Hazard)
+│   ├── Hazards                    (Spike_1..4 - Hazard)
 │   ├── KillZone                   (BoxCollider2D trigger dưới map - KillZone)
+│   ├── OneWayPlatform_*           (3 platform + PlatformEffector2D)
+│   ├── SecretLedge                (platform collider thường, mặt trên y=4)
+│   ├── Tutorial_*                 (5 trigger zone + TutorialHint)
 │   ├── Checkpoint                 (Checkpoint + SpriteRenderer + BoxCollider2D trigger 1x2, tại 24,1)
-│   └── ExitDoor                   (ExitDoor + SpriteRenderer + BoxCollider2D trigger 1x2, tại 50,1)
+│   └── ExitDoor                   (ExitDoor + SpriteRenderer + BoxCollider2D trigger 1x2, tại 54,1)
 ├── --- ACTORS ---
 │   ├── Player  (prefab instance)  (SpriteRenderer, Rigidbody2D, BoxCollider2D, PlayerInput, PlayerController, PlayerCombat, PlayerHealth)
 │   │   ├── GroundCheck
 │   │   └── AttackPoint
-│   └── Enemies (2 Enemy prefab instances)
-└── Pickups                      (root chứa 12 prefab instance)
-    ├── Coin_1..Coin_10          (Coin.prefab)
+│   └── Enemies (3 Orc + 2 Slime prefab instances)
+└── Pickups                      (root chứa 13 prefab instance)
+    ├── Coin_1..Coin_10          (Coin.prefab; 2 coin ở khu bí mật)
     ├── HealthPickup             (HealthPickup.prefab, tại 16,1)
+    ├── HealthPickup_Secret      (HealthPickup.prefab, tại 24.8,4.8)
     └── KeyPickup                (KeyPickup.prefab, tại 37.2,2.8)
 ```
 

@@ -16,20 +16,21 @@
 | M7 | Playtest, tune, sửa edge case (F12) | Xong | Full playthrough bot + 68 check edge case pass, 0 fail; không đổi số liệu gameplay |
 | M8 | Pause game (Esc) + UI pause/resume (Should) | Xong | `GameManager` state `Paused` + `Pause Panel`; smoke test 27 pass / 0 fail |
 | M9 | Bộ 3 kỹ năng combat + cây kỹ năng (F14, Should) | Xong | J đánh tay, K dash xuyên quái, L mưa kiếm; HUD cooldown + panel Tab; smoke test 26 pass / 0 fail |
+| M10 | Polish màn 1 nhóm 2a (F15): nhịp độ, địa hình, tutorial, feedback | Xong | 3 Orc, one-way platform, khu bí mật, tutorial hint; 18 check + bot full màn 18.3s |
+| M11 | Loại quái thứ 2: Slime nhảy (F16, nhóm 2b) | Xong | `SlimeController` + `Slime.prefab` + 2 instance; smoke test 11 pass / 0 fail |
 
-## Phase gần nhất: M9 — Bộ 3 kỹ năng combat (Should)
+## Phase gần nhất: M11 — Slime nhảy (nhóm 2b)
 
-- Trạng thái: Xong; compile + Play mode smoke test bằng Unity batchmode `6000.6.12f1` (26 pass / 0 fail).
+- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (11 pass / 0 fail).
 - File đã sửa:
-  - `Assets/_Project/Input/PlayerInput.inputactions` — thêm `Dash` (K), `Ultimate` (L), `SkillPanel` (Tab).
-  - `Assets/_Project/Scripts/Gameplay/Player/PlayerCombat.cs` — 3 kỹ năng: đánh tay (J), dash xuyên quái (K, tạm loại collision layer Enemy), mưa kiếm ultimate (L, 6 nhát AoE); property cooldown cho HUD.
-  - `Assets/_Project/Scripts/Gameplay/Player/PlayerController.cs` — `StartDash`/`EndDash` (gravity 0, khóa điều khiển, clamp tốc độ khi kết thúc).
-  - `Assets/_Project/Scripts/UI/HUDController.cs` — `Skill Text` hiện cooldown J/K/L, `Skill Panel` (cây kỹ năng) toggle bằng Tab.
-  - `Assets/_Project/Scenes/Level01.unity` — `Skill Text`, `Skill Panel` trong HUD Canvas, gán reference.
+  - `Assets/_Project/Scripts/Gameplay/Enemy/SlimeController.cs` (mới) — hop tuần tra, đuổi Player, kiểm tra mép nền, contact damage, Hurt/Dead.
+  - `Assets/_Project/Prefabs/Slime.prefab` (mới) — `EnemyHealth` max HP 2, sprite Enemy.png tint xanh, Rigidbody2D gravity 2.5.
+  - `Assets/_Project/Scenes/Level01.unity` — thêm `Slime_1` (6.5, 0.6) và `Slime_2` (44.5, 0.6) dưới root `Enemies`.
   - `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
-- Kết quả test: J damage + cooldown; K xuyên qua quái, damage đúng 1 lần, khôi phục collision, cooldown; HUD cooldown K/L; L trúng quái giữa/bên cạnh; cooldown đóng băng khi pause, skill bị chặn khi Victory; Tab mở/đóng panel. Harness tạm đã xoá, repo sạch.
+- Kết quả test: đủ component + HP 2; hop khi tuần tra; nhảy về phía Player; không rơi hố khi đuổi qua mép nền; contact gây 1 damage và gây lại sau cooldown; chết sau 2 đòn + destroy. Harness tạm đã xoá, repo sạch.
+- Nhóm 2 còn: 2c (nâng cấp kỹ năng bằng xu).
 
 ## Bước tiếp theo
 
-1. Chọn mục Should/Could còn lại trong `docs/backlog.md` (animation, audio, gamepad, one-way/moving platform, main menu, màn thứ 2…).
-2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.
+1. Hoàn tất nhóm 2 (2c: nâng cấp kỹ năng bằng xu) hoặc chọn mục Should/Could khác trong `docs/backlog.md` (animation, audio, gamepad, moving platform, main menu, màn thứ 2…).
+2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.
