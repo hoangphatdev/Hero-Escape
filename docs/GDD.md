@@ -112,10 +112,14 @@
 ### 5.6 Game flow & UI
 
 - **Trạng thái game**: `Playing` ↔ `Paused` (Esc, M8) → `Victory`.
-- **HUD tối thiểu**: HP hiện tại / tối đa, điểm (số xu), trạng thái chìa khóa (đã có/chưa có), skill bar 3 kỹ năng với cooldown.
-- **Victory (M23)**: panel phủ toàn màn với tiêu đề "CHIẾN THẮNG!", thống kê (xu, số lần chết, thời gian) + hướng dẫn bấm `R` để chơi lại (reload scene); trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
+- **HUD (M24)**: tim máu ♥/♡ + HP hiện tại/tối đa (đỏ và nhấp nháy khi HP thấp), điểm (số xu, màu vàng), trạng thái chìa khóa (đổi màu khi có), skill bar 3 kỹ năng với cooldown.
+- **Victory (M23)**: panel phủ toàn màn với tiêu đề "CHIẾN THẮNG!", thống kê (xu, số lần chết, thời gian) + hướng dẫn `R` chơi lại / `M` về Menu; trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
+- **Main Menu (M25)**: scene `MainMenu` với tiêu đề, 3 lựa chọn bàn phím `Chơi / Cài đặt / Thoát` (W/S hoặc ↑/↓, Enter/Space).
+- **Pause menu (M25)**: `Pause Panel` có 4 nút `Tiếp tục / Chơi lại / Cài đặt / Về Menu` (W/S + Enter, có EventSystem cho chuột).
+- **Settings (M25)**: âm lượng SFX, âm lượng nhạc, fullscreen; lưu PlayerPrefs và áp dụng ngay.
+- **Scene flow**: Menu → Level01 → Victory (`R` chơi lại / `M` về Menu), fade đen ngắn khi chuyển scene (`SceneFader`).
 - **Death/Respawn**: tự động hồi sinh tại checkpoint (không cần bấm gì); HUD cập nhật lại máu đầy.
-- Không có Main Menu/Settings/Save trong MVP.
+- Chưa có Save/Load tiến trình trong MVP.
 
 ### 5.7 Art & Audio
 

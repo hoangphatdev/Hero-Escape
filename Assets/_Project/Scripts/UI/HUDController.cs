@@ -29,12 +29,22 @@ public class HUDController : MonoBehaviour
     [SerializeField] private string _restartHint = "Nhấn R để chơi lại";
     [SerializeField] private float _messageDuration = 2f;
 
+    [Header("Polish")]
+    [SerializeField] private int _lowHealthThreshold = 2;
+    [SerializeField] private Color _healthColor = new Color(1f, 0.95f, 0.85f);
+    [SerializeField] private Color _lowHealthColor = new Color(1f, 0.25f, 0.2f);
+    [SerializeField] private Color _scoreColor = new Color(1f, 0.85f, 0.3f);
+    [SerializeField] private Color _keyIdleColor = new Color(0.75f, 0.75f, 0.75f);
+    [SerializeField] private Color _keyOwnedColor = new Color(0.4f, 1f, 0.55f);
+
     private const string SkillPanelActionName = "SkillPanel";
     private const string UpgradeSkill1ActionName = "UpgradeSkill1";
     private const string UpgradeSkill2ActionName = "UpgradeSkill2";
     private const string UpgradeSkill3ActionName = "UpgradeSkill3";
 
     private float _messageHideTime;
+    private int _currentHealth;
+    private int _maxHealth;
     private bool _subscribed;
     private bool _skillPanelVisible;
     private InputAction _skillPanelAction;
@@ -86,6 +96,7 @@ public class HUDController : MonoBehaviour
     private void Update()
     {
         UpdateMessage();
+        UpdateHealthPulse();
         UpdateSkillBar();
         UpdateSkillPanel();
     }
@@ -197,10 +208,32 @@ public class HUDController : MonoBehaviour
 
     private void HandleHealthChanged(int current, int max)
     {
-        if (_healthText != null)
+        _currentHealth = current;
+        _maxHealth = max;
+
+        if (_healthText == null)
         {
-            _healthText.text = $"HP: {current}/{max}";
+            return;
         }
+
+        int filled = Mathf.Clamp(current, 0, max);
+        string hearts = new string('♥', filled) + new string('♡', Mathf.Max(0, max - filled));
+        _healthText.text = $"{hearts}  {current}/{max}";
+        _healthText.color = IsLowHealth ? _lowHealthColor : _healthColor;
+    }
+
+    private bool IsLowHealth => _maxHealth > 0 && _currentHealth <= _lowHealthThreshold;
+
+    private void UpdateHealthPulse()
+    {
+        if (_healthText == null || !IsLowHealth)
+        {
+            return;
+        }
+
+        Color color = _lowHealthColor;
+        color.a = Mathf.Lerp(0.5f, 1f, (Mathf.Sin(Time.unscaledTime * 9f) + 1f) * 0.5f);
+        _healthText.color = color;
     }
 
     private void HandleScoreChanged(int score)
@@ -208,6 +241,7 @@ public class HUDController : MonoBehaviour
         if (_scoreText != null)
         {
             _scoreText.text = $"Coins: {score}";
+            _scoreText.color = _scoreColor;
         }
     }
 
@@ -216,6 +250,7 @@ public class HUDController : MonoBehaviour
         if (_keyText != null)
         {
             _keyText.text = hasKey ? "Key: Yes" : "Key: No";
+            _keyText.color = hasKey ? _keyOwnedColor : _keyIdleColor;
         }
     }
 

@@ -30,18 +30,19 @@
 | M21 | Sprite samurai cho Player (Idle/Run/Attack/Hurt) | Xong | `PlayerSpriteAnimation` + 4 sheet; smoke test Play mode 8 pass / 0 fail |
 | M22 | Orc ném đá (F26) | Xong | `OrcThrower` windup + `RockProjectile` parabol; cooldown 2.5s; smoke test gộp 20 pass / 0 fail |
 | M23 | Victory screen + stats (F27) | Xong | `Victory Panel` (xu/số lần chết/thời gian + hint R); `GameManager.DeathCount` |
+| M24 | HUD polish + bot playtest Level 1 (F28) | Xong | Tim máu ♥/♡, màu trạng thái, pulse HP thấp; bot 13.7s/0 deaths/maxX 53.19; 12 check pass |
+| M25 | Main Menu + scene flow + fade + settings + pause menu nút (F29) | Xong | `MainMenu.unity`, `SceneFader`, `GameSettings` (PlayerPrefs), pause 4 nút, Victory `M` về Menu; smoke test 29 pass / 0 fail |
 
-## Phase gần nhất: M23 — Victory screen (kèm M22 Orc ném đá)
+## Phase gần nhất: M25 — Main Menu + scene flow + P1 UI (kèm M24 HUD polish/playtest)
 
-- Trạng thái: Xong; smoke test Play mode gộp M22+M23 bằng Unity batchmode `6000.6.12f1` (20 pass / 0 fail, EXIT=0).
-- File đã sửa:
-  - `Assets/_Project/Scripts/Gameplay/Enemy/OrcThrower.cs`, `RockProjectile.cs` (mới) + `Enemy.prefab` gắn `OrcThrower`.
-  - `Assets/_Project/Scripts/UI/HUDController.cs`, `Assets/_Project/Scripts/Core/GameManager.cs` (DeathCount/LevelElapsedTime), `Assets/_Project/Scenes/Level01.unity` (Victory Panel + refs).
-  - Docs: `GDD.md`, `backlog.md`, `architecture.md`, `decisions.md`, `roadmap.md`, `references/project-state.md`.
-- Ghi chú: harness tạm đã xoá; scene hiện có 8 enemy instance (Orc_3 đặt 4 lần).
-- Hướng tiếp theo: playtest/tune Level 1, HUD polish còn lại; sau đó Main Menu (P0) + màn 2.
+- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (M24: 12 pass / 0 fail; M25: 29 pass / 0 fail, EXIT=0).
+- M24: HUD dùng tim unicode, màu HP/xu/key theo trạng thái, nhấp nháy khi HP thấp; bot full màn 13.7s, 0 deaths, maxX 53.19, 7 xu → giữ nguyên số liệu tune.
+- M25: Main Menu (Chơi/Cài đặt/Thoát), `SceneFader` fade chuyển scene, `GameSettings` lưu âm lượng/fullscreen bằng PlayerPrefs, pause menu 4 nút, Victory thêm `M` về Menu; Build Settings `MainMenu=0`, `Level01=1`.
+- File chính: `MainMenuController.cs`, `SettingsPanel.cs`, `PauseMenuController.cs`, `SceneFader.cs`, `GameSettings.cs`, `HUDController.cs`, `GameManager.cs`, `AudioManager.cs`, `PlayerInput.inputactions`, `MainMenu.unity`, `Level01.unity`.
+- Ghi chú: harness tạm đã xoá; mouse click dùng EventSystem tạo runtime khi mở pause menu.
+- Hướng tiếp theo: bug bash toàn game, build PC, README/video/slide, playtest người thật.
 
 ## Bước tiếp theo
 
-1. Playtest/tune Level 1, rồi làm Main Menu + scene flow (P0) và các mục P1 (fade transition, settings, pause menu có nút). Chi tiết: `docs/roadmap.md` mục 10.
-2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.
+1. Bug bash toàn game (chết/pause/victory/menu/spam input), build PC, README + video demo + slide; playtest 3–5 người ngoài rồi tune. Danh sách P0/P1 đầy đủ ở `docs/roadmap.md` mục 10.
+2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~14s nên người mới có thể lâu hơn do học/hồi sinh.

@@ -20529,6 +20529,7 @@ GameObject:
   - component: {fileID: 1791171243}
   - component: {fileID: 1791171242}
   - component: {fileID: 1791171241}
+  - component: {fileID: 1791171244}
   m_Layer: 0
   m_Name: Pause Panel
   m_TagString: Untagged
@@ -20574,6 +20575,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1791171240}
   m_CullTransparentMesh: 1
+--- !u!114 &1791171244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791171240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9d411290204b10bc413edac667b180, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PauseMenuController
 --- !u!224 &1791171243
 RectTransform:
   m_ObjectHideFlags: 0
@@ -24863,7 +24876,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Nh\u1EA5n R \u0111\u1EC3 ch\u01A1i l\u1EA1i"
+  m_Text: "R: ch\u01A1i l\u1EA1i \xB7 M: v\u1EC1 Menu"
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -57,8 +57,29 @@ public class AudioManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        _sfxVolume = GameSettings.SfxVolume;
+        _musicVolume = GameSettings.MusicVolume;
+        GameSettings.Apply();
         EnsureSources();
         GenerateClips();
+    }
+
+    public void SetSfxVolume(float volume)
+    {
+        _sfxVolume = Mathf.Clamp01(volume);
+        if (_sfxSource != null)
+        {
+            _sfxSource.volume = _sfxVolume;
+        }
+    }
+
+    public void SetMusicVolume(float volume)
+    {
+        _musicVolume = Mathf.Clamp01(volume);
+        if (_musicSource != null)
+        {
+            _musicSource.volume = _musicVolume;
+        }
     }
 
     private void Start()

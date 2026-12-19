@@ -50,17 +50,18 @@ Số liệu này để định hướng, có thể chỉnh sau playtest.
 - [x] Skill HUD kiểu LoL (M18): 3 ô kỹ năng, cooldown radial, phím J/K/L, cấp Lv/MAX.
 - [x] Moving platform (M19), thanh máu trên đầu enemy (M20).
 - [x] Orc ném đá (M22), Victory screen (M23).
+- [x] HUD polish + bot playtest Level 1 (M24), Main Menu + fade + settings + pause menu nút (M25).
 
 ### Đang làm / tiếp theo
 
-- [ ] Playtest/tune Level 1 → `QA-03`.
-- [ ] HUD polish còn lại (icon trái tim/font pixel) → `UX-05`, `UX-15`.
+- [ ] Playtest với người thật + tune Level 1 → `QA-03`.
+- [ ] Bug bash, build PC, README/video/slide → `QA-05`, `QA-06`.
 
 ## 4. Các mốc lớn R0–R5
 
 | Mốc | Tên | Mục tiêu | Definition of Done |
 |---|---|---|---|
-| R0 | Vertical slice | 1 màn chơi trọn vòng | **Xong** (M0–M23) |
+| R0 | Vertical slice | 1 màn chơi trọn vòng | **Xong** (M0–M25) |
 | R1 | Feel & Combat depth | Điều khiển và combat đủ chiều sâu để "giống game thật" | Pogo, đánh 4 hướng, wall jump, cancel đòn; enemy framework + 2 loại quái mới (tầm xa, bay); boss framework + boss 1; soul/mana + heal; projectile pooling; post-processing; pixel-perfect camera; gamepad |
 | R2 | World & Progression | Cấu trúc metroidvania đầu tiên | 3 khu liên thông, bench/save 3 slot, world map, shop, charm/relic, fast travel, ability gate, NPC/dialogue cơ bản |
 | R3 | Content complete | Đủ nội dung chính | 3 biome, 8–10 loại quái, 3 boss, final boss, intro/ending, nhạc mỗi khu, collectible đủ |
@@ -174,7 +175,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | SV-02 | Persistent ID cho pickup/boss/door/NPC | Chung | P1 | Chưa | Không save được "object nào đã chết" nếu thiếu ID |
 | SV-03 | Save tại bench + autosave | Chung | P1 | Chưa | |
 | SV-04 | Lưu tiến trình (ability, relic, max HP, currency, vị trí, map) | Chung | P1 | Chưa | |
-| SV-05 | Save settings + version migration | Chung | P1 | Chưa | PlayerPrefs cho settings |
+| SV-05 | Save settings + version migration | Chung | P1 | Một phần | M25 lưu âm lượng SFX/nhạc + fullscreen bằng PlayerPrefs; chưa migration |
 | SV-06 | ScriptableObject data-driven (Item/Enemy/Dialogue/Level) | Chung | P1 | Chưa | Thay quyết định "không dùng SO" của MVP |
 | SV-07 | Stats (số lần chết, thời gian, % hoàn thành) | Chung | P2 | Một phần | `GameManager` đếm số lần chết + thời gian cho Victory; chưa lưu |
 | SV-08 | Backup + xử lý file hỏng | Chung | P2 | Chưa | |
@@ -183,18 +184,18 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 
 | ID | Thành phần / tính năng | Tham chiếu | Ưu tiên | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|
-| UX-01 | Main Menu + nền động | Chung | P0 | Chưa | Cần cho đồ án |
+| UX-01 | Main Menu + nền động | Chung | P0 | Một phần | M25 có Main Menu (Chơi/Cài đặt/Thoát) dựng runtime; nền động chưa |
 | UX-02 | Save file select | Chung | P1 | Chưa | |
-| UX-03 | Pause menu dạng tab (Map/Charms/Skills/Options) + gamepad nav | HK | P1 | Chưa | Nâng cấp `Pause Panel` hiện tại |
-| UX-04 | Settings: Audio, Video, Controls, Accessibility, Language | Chung | P1 | Chưa | |
-| UX-05 | HUD cuối: masks, soul orb, currency, relic, boss bar | HK/SK | P1 | Một phần | Đã có HP/coin/key/skill bar |
+| UX-03 | Pause menu dạng tab (Map/Charms/Skills/Options) + gamepad nav | HK | P1 | Một phần | M25 có 4 nút Tiếp tục/Chơi lại/Cài đặt/Về Menu + phím; chưa có tab/gamepad |
+| UX-04 | Settings: Audio, Video, Controls, Accessibility, Language | Chung | P1 | Một phần | M25 có âm lượng SFX/nhạc + fullscreen lưu PlayerPrefs; chưa controls/accessibility/language |
+| UX-05 | HUD cuối: masks, soul orb, currency, relic, boss bar | HK/SK | P1 | Một phần | M24 thêm tim máu ♥/♡, màu HP/xu/key, pulse HP thấp; vẫn chưa có icon art/soul orb |
 | UX-06 | Dialogue box typewriter + portrait + lựa chọn | Chung | P1 | Chưa | |
 | UX-07 | Shop UI | SK | P1 | Chưa | |
 | UX-08 | Inventory/Charm UI | HK | P2 | Chưa | |
 | UX-09 | Map UI | HK | P2 | Chưa | |
 | UX-10 | Victory/Defeat/Results screen | Chung | P0 | Một phần | M23 có Victory panel (stats + replay); chưa có Defeat/Results |
-| UX-11 | Fade transition + loading screen | Chung | P0 | Chưa | |
-| UX-12 | EventSystem + `InputSystemUIInputModule` | Chung | P1 | Chưa | Cần khi menu có nút |
+| UX-11 | Fade transition + loading screen | Chung | P0 | Một phần | M25 có `SceneFader` fade đen khi chuyển scene; chưa có loading screen |
+| UX-12 | EventSystem + `InputSystemUIInputModule` | Chung | P1 | Một phần | M25 tạo runtime khi mở pause menu (AssignDefaultActions); menu chính vẫn điều khiển bằng bàn phím |
 | UX-13 | Tutorial/hint mở rộng | Chung | P1 | Một phần | 5 zone hiện tại |
 | UX-14 | Combo display | Chung | P2 | Chưa | |
 | UX-15 | Font pixel + icon set | Chung | P2 | Chưa | |
@@ -328,7 +329,7 @@ Lý do: làm nền dữ liệu/save sớm để không phải refactor khi đã 
 
 ### P0 — Bắt buộc trước khi nộp
 
-- [ ] Main Menu (Play / Settings / Quit) + scene flow Menu → Level01 → Victory → Menu/Replay (`UX-01`, `UX-12`).
+- [x] Main Menu (Play / Settings / Quit) + scene flow Menu → Level01 → Victory → Menu/Replay (`UX-01`, `UX-12`) (M25).
 - [ ] Bug bash toàn game (chết/pause/victory/spam input).
 - [ ] Build PC chạy được (`TC-09`, `QA-05`).
 - [ ] README + video demo + slide/báo cáo (`QA-06`).
@@ -337,9 +338,9 @@ Lý do: làm nền dữ liệu/save sớm để không phải refactor khi đã 
 
 ### P1 — Nên có để điểm cao
 
-- [ ] Fade transition giữa scene (`UX-11`).
-- [ ] Pause menu có nút (Resume / Restart / Settings / Menu) (`UX-03`).
-- [ ] Settings âm lượng + fullscreen (PlayerPrefs) (`UX-04`).
+- [x] Fade transition giữa scene (`UX-11`) (M25).
+- [x] Pause menu có nút (Resume / Restart / Settings / Menu) (`UX-03`) (M25).
+- [x] Settings âm lượng + fullscreen (PlayerPrefs) (`UX-04`) (M25).
 - [x] Victory screen (stats, Replay) (M23) (`UX-10`); nút Menu gắn khi có Main Menu.
 - [ ] Audio Mixer + thanh âm lượng (`AU-01`).
 - [ ] Dọn code/log rác, cập nhật docs (`TC-11`).

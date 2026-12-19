@@ -38,9 +38,11 @@ public class GameManager : MonoBehaviour
 
     private const string RestartActionName = "RestartLevel";
     private const string PauseActionName = "Pause";
+    private const string ReturnToMenuActionName = "ReturnToMenu";
 
     private InputAction _restartAction;
     private InputAction _pauseAction;
+    private InputAction _returnToMenuAction;
     private readonly List<EnemyController> _pausedEnemies = new List<EnemyController>();
     private Coroutine _hitStopRoutine;
 
@@ -96,6 +98,7 @@ public class GameManager : MonoBehaviour
 
         SubscribeRestartAction();
         SubscribePauseAction();
+        SubscribeReturnToMenuAction();
     }
 
     private void OnDestroy()
@@ -115,6 +118,12 @@ public class GameManager : MonoBehaviour
         {
             _pauseAction.performed -= OnPausePerformed;
             _pauseAction = null;
+        }
+
+        if (_returnToMenuAction != null)
+        {
+            _returnToMenuAction.performed -= OnReturnToMenuPerformed;
+            _returnToMenuAction = null;
         }
 
         if (Instance == this)
@@ -438,5 +447,40 @@ public class GameManager : MonoBehaviour
     private void OnPausePerformed(InputAction.CallbackContext context)
     {
         TogglePause();
+    }
+
+    private void SubscribeReturnToMenuAction()
+    {
+        if (_returnToMenuAction != null || _playerInput == null || _playerInput.actions == null)
+        {
+            return;
+        }
+
+        _returnToMenuAction = _playerInput.actions.FindAction(ReturnToMenuActionName, false);
+        if (_returnToMenuAction == null)
+        {
+            Debug.LogWarning("GameManager: thiếu action ReturnToMenu trong PlayerInput actions.", this);
+            return;
+        }
+
+        _returnToMenuAction.performed += OnReturnToMenuPerformed;
+    }
+
+    private void OnReturnToMenuPerformed(InputAction.CallbackContext context)
+    {
+        if (CurrentState != GameState.Victory)
+        {
+            return;
+        }
+
+        Time.timeScale = 1f;
+        if (SceneFader.Instance != null)
+        {
+            SceneFader.Instance.LoadScene("MainMenu");
+        }
+        else
+        {
+            SceneManager.LoadScene("MainMenu");
+        }
     }
 }

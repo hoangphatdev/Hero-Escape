@@ -149,13 +149,14 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Victory (M5)**: `Win()` chuyển state `Victory`, zero velocity + disable `PlayerController`/`PlayerCombat`, zero velocity ngang + disable toàn bộ `EnemyController`, rồi invoke `OnStateChanged`/`OnVictory`.
 - **Pause (M8)**: subscribe action `Pause` (Esc) trong `Start` (unsubscribe trong `OnDestroy`). `TogglePause()`: `Playing ↔ Paused` (bỏ qua khi `Victory`). `PauseGame()` đặt `Time.timeScale = 0`, disable `PlayerController`/`PlayerCombat` và mọi `EnemyController` (lưu list để bật lại), invoke `OnStateChanged(Paused)`. `ResumeGame()` đặt `Time.timeScale = 1`, bật lại các component đã tắt, invoke `OnStateChanged(Playing)`. `Hazard` bỏ qua quét damage khi `GameManager.Instance.IsPaused` (vì `Update` vẫn chạy khi timeScale = 0).
 - **Restart**: `GameManager` subscribe action `RestartLevel` (R) từ `PlayerInput` của Player trong `Start` (unsubscribe trong `OnDestroy`); reload scene, luôn cho phép kể cả chưa Victory hoặc đang pause (đặt `Time.timeScale = 1` trước khi load) để tiện test `[ASSUMPTION]`. Reload reset toàn bộ state (HP, score, key, checkpoint, enemy, coin).
+- **Về Menu (M25)**: subscribe action `ReturnToMenu` (M); chỉ khi `CurrentState == Victory` mới đặt `Time.timeScale = 1` và gọi `SceneFader.Instance.LoadScene("MainMenu")` (fallback `SceneManager.LoadScene`).
 
 ### 3.7 HUDController (`UI/HUDController.cs`)
 
 - **UI** (`HUD Canvas` trong `Level01`, Screen Space - Overlay, `CanvasScaler` Scale With Screen Size 1920x1080 match 0.5): 5 `UnityEngine.UI.Text` (font built-in `LegacyRuntime.ttf`, thêm `Shadow`; không dùng TMP vì project chưa import TMP Essentials):
-  - `Health Text` (góc trên trái): `HP: current/max` (ban đầu `HP: 5/5`).
-  - `Score Text`: `Coins: n` (ban đầu `Coins: 0`).
-  - `Key Text`: `Key: No/Yes`.
+  - `Health Text` (góc trên trái, M24): `♥♥♥♥♥  5/5` (tim đầy/rỗng theo HP); màu kem bình thường, đỏ + nhấp nháy alpha khi HP ≤ `_lowHealthThreshold=2`.
+  - `Score Text`: `Coins: n` (ban đầu `Coins: 0`, màu vàng).
+  - `Key Text`: `Key: No/Yes` (xám khi chưa có, xanh lá khi có).
   - `Message Text` (giữa màn): rỗng lúc đầu; hiện "Cần chìa khóa!" trong 2s rồi tự ẩn; hiện `VICTORY!` vĩnh viễn khi Victory (không tự ẩn).
   - `Hint Text` (góc dưới phải): `Nhấn R để chơi lại` (luôn hiển thị).
 - **Skill Bar (`SkillSlotUI`, M18)**: thanh 3 ô ở giữa dưới màn (`Skill Slot J/K/L`, mỗi ô 84x84, viền `Outline` vàng). Mỗi slot gồm: `Icon` (màu theo kỹ năng + số 1/2/3), `Cooldown Overlay` (`Image` Filled Radial360, đen alpha 0.72), `Cooldown Text` (số giây), `Key Label` (J/K/L), `Level Text` (`Lv.n` hoặc `MAX`), `Name Text`. `HUDController._skillSlots[3]` cập nhật mỗi frame từ `PlayerCombat.GetSkillLevel/GetSkillCooldownRemaining/GetSkillCooldownFraction`; viền chuyển xám khi đang cooldown, vàng khi sẵn sàng.
@@ -184,6 +185,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `Pause` (Button): Esc (M8).
   - `Dash` (Button): K, `Ultimate` (Button): L, `SkillPanel` (Button): Tab (M9).
   - `UpgradeSkill1/2/3` (Button): 1/2/3 — chỉ dùng khi `Skill Panel` đang mở (M12).
+  - `ReturnToMenu` (Button): M — chỉ xử lý khi Victory (M25).
 - `PlayerInput` trên Player: Actions = asset trên, Default Map = `Player`, Behavior = **Invoke C# Events**.
 
 ### 3.10 Game feel & feedback (`Utilities/`, M13)
@@ -227,6 +229,15 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - Material `Universal Render Pipeline/2D/Sprite-Lit-Default` (từ package URP) gán cho `TilemapRenderer` của `Tilemap_Ground` và toàn bộ `SpriteRenderer` trong `Decor` (36 object). Flame/glow của đuốc, actor và background giữ unlit.
 - 4 đuốc có `Light2D` point trên `Torch_Flame`: màu ấm `(1, 0.72, 0.35)`, intensity `1.3`, inner `0.3`, outer `5`, falloff `0.5`, `blendStyleIndex = 0`. `TorchFlicker._light` điều chỉnh intensity bằng Perlin noise.
 - `Global Light 2D` vẫn giữ để tilemap/decor không bị tối; actor unlit luôn sáng rõ.
+
+### 3.15 Menu, settings & scene flow (M24/M25)
+
+- **`MainMenuController`** (`UI/`, trên object `Main Menu` trong `MainMenu.unity`): dựng Canvas overlay + background + title "HERO ESCAPE" + 3 option text (`Chơi/Cài đặt/Thoát`) + hint bằng code trong `Awake`; tự tạo thêm Camera nếu scene chưa có. Điều hướng `Keyboard.current` W/S/↑/↓, xác nhận Enter/Space. `Chơi` → `SceneFader.LoadScene("Level01")`; `Cài đặt` → mở `SettingsPanel`; `Thoát` → `Application.Quit` (trong Editor dừng Play).
+- **`SettingsPanel`** (`UI/`): UI dựng runtime (Image phủ màn, title, 4 dòng `Âm lượng SFX / Âm lượng nhạc / Toàn màn hình / Quay lại`, hint). `SettingsPanel.Show(parent, onClosed)` tạo panel dưới Canvas truyền vào và đặt lên trên cùng. Phím W/S chọn dòng, A/D chỉnh (âm lượng ±0.1, fullscreen bật/tắt), Enter xác nhận, Esc đóng. Dùng chung cho Main Menu và Pause menu. Nếu `GameManager` tồn tại và không còn `Paused` thì panel tự đóng.
+- **`PauseMenuController`** (`UI/`, gắn trên `Pause Panel`): khi panel được bật lần đầu, dời `Pause Hint` xuống `y=-330`, dựng 4 nút `Tiếp tục / Chơi lại / Cài đặt / Về Menu` (Button + Text runtime), tạo `EventSystem` + `InputSystemUIInputModule` (gọi `AssignDefaultActions`) nếu chưa có. Điều hướng W/S + Enter; các nút gọi `ResumeGame`, `RestartLevel`, mở `SettingsPanel`, hoặc `SceneFader.LoadScene("MainMenu")`.
+- **`SceneFader`** (`Core/`): singleton `DontDestroyOnLoad`, tự bootstrap bằng `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]`; dựng Canvas sorting 1000 + Image đen phủ màn. `LoadScene(name)`: fade đen `0.35s` (unscaled time) → `Time.timeScale = 1` → `SceneManager.LoadScene` → fade trong. `FadeIn()` cho đầu scene.
+- **`GameSettings`** (`Core/`, static): PlayerPrefs keys `settings.sfxVolume`, `settings.musicVolume`, `settings.fullscreen` (mặc định 0.7 / 0.18 / trạng thái hiện tại). Setter áp dụng ngay (`AudioManager.SetSfxVolume/SetMusicVolume`, `Screen.fullScreen`) và `Save()`. `Apply()` gọi khi `AudioManager` khởi tạo.
+- **Build Settings**: `MainMenu` index 0, `Level01` index 1.
 
 ## 4. Entity & state
 

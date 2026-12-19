@@ -43,6 +43,8 @@ Cập nhật: 2026-12-20. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F25 | Thanh máu trên đầu enemy | P1 | M20 | Xong — `EnemyHealthBar` world-space cho Orc/Slime, fill + màu theo HP, ẩn khi chết; smoke test 83 pass / 0 fail (gộp M19+M20) |
 | F26 | Orc ném đá (quái tầm xa) | P2 | M22 | Xong — `OrcThrower` windup + `RockProjectile` parabol gây 1 damage; cooldown 2.5s; smoke test 20 pass / 0 fail (gộp M22+M23) |
 | F27 | Victory screen (stats + replay) | P1 | M23 | Xong — `Victory Panel` với tiêu đề, xu/số lần chết/thời gian, hint R; `GameManager.DeathCount` |
+| F28 | HUD polish (tim máu, màu trạng thái, pulse HP thấp) + bot playtest Level 1 | P1 | M24 | Xong — 12 check pass; bot full màn 13.7s, 0 deaths, maxX 53.19, 7 xu → giữ nguyên số liệu tune |
+| F29 | Main Menu + scene flow + fade + settings + pause menu nút | P0/P1 | M25 | Xong — `MainMenu.unity`, `SceneFader`, `GameSettings` (PlayerPrefs), pause 4 nút, Victory `M` về Menu; smoke test 29 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
