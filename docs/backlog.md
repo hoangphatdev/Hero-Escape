@@ -4,6 +4,14 @@ Cập nhật: 2026-12-20. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 
 > Vai trò: backlog này là danh sách việc **đã commit** cho đồ án (F-ID). Master plan dài hơi cho bản "professional" nằm ở `docs/roadmap.md` với ID riêng (`PM/CB/EB/WP/SV/UX/AU/AR/CM/IN/TC/QA`); không copy roadmap vào đây để tránh 2 nguồn sự thật.
 
+> **Liên kết chéo F-ID ↔ roadmap ID** (tương đối, nhiều-nhiều; ID roadmap định nghĩa ở `docs/roadmap.md` mục 6):
+> - Player/camera: F02→PM-09 · F04→CM-02 · F14→PM-06/CB-04
+> - Combat: F05→CB-01 · F06→CB-07 · F17→CB-10 · F18→CB-09/AR-06/CM-05
+> - Enemy: F07/F16→EB-01 · F25→EB-08
+> - World/level: F03→WP-11 · F08→WP-13 · F09→WP-06 · F10→WP-09 · F15→WP-08/UX-13 · F24→WP-12
+> - UI/audio/art: F11/F23→UX-05 · F13→UX-03 · F19→AU-02/AU-05/AU-06 · F20→AR-10/WP-19 · F21→AR-02/AR-03 · F22→AR-07
+> - QA: F12→QA-03/QA-04 · Chưa có F-ID: Orc ném đá→EB-02, Victory screen→UX-10
+
 ## Tổng quan ưu tiên
 
 | ID | Tính năng | Ưu tiên | Milestone | Trạng thái |

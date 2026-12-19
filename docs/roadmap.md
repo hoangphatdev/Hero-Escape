@@ -7,6 +7,8 @@ Tài liệu có 2 lớp:
 - **Roadmap "game chuyên nghiệp"** (mục 1–9): toàn bộ tính năng, hệ thống, thành phần để game đạt chất lượng cảm giác như Hollow Knight / Shovel Knight.
 - **Roadmap đồ án** (mục 10): các việc cần xong để nộp bài đúng hạn.
 
+> Liên kết chéo: map F-ID ↔ roadmap ID ở đầu `docs/backlog.md` (F-ID = phạm vi đã commit cho đồ án, roadmap ID = hạng mục master plan; một mục có thể ứng nhiều ID và ngược lại).
+
 ## 1. Mục tiêu hiện tại
 
 Dồn toàn bộ polish vào **Level 1** trước, sau đó mới làm Main Menu / màn 2 / đóng gói đồ án.
