@@ -73,10 +73,14 @@ public class RockProjectile : MonoBehaviour
         }
 
         PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
-        if (player != null && !player.IsDead)
+        if (player != null)
         {
             _hasHit = true;
-            player.TakeDamage(_damage, transform.position);
+            if (!player.IsDead && (GameManager.Instance == null || GameManager.Instance.CurrentState == GameManager.GameState.Playing))
+            {
+                player.TakeDamage(_damage, transform.position);
+            }
+
             Destroy(gameObject);
             return;
         }

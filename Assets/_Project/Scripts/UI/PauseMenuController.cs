@@ -190,7 +190,14 @@ public class PauseMenuController : MonoBehaviour
 
         Canvas canvas = GetComponentInParent<Canvas>();
         Transform parent = canvas != null ? canvas.transform : transform;
-        _settings = SettingsPanel.Show(parent, () => _settings = null);
+        _settings = SettingsPanel.Show(parent, HandleSettingsClosed);
+        GameManager.Instance?.SetPauseInputEnabled(false);
+    }
+
+    private void HandleSettingsClosed()
+    {
+        _settings = null;
+        GameManager.Instance?.SetPauseInputEnabled(true);
     }
 
     private void CloseSettings()
@@ -200,6 +207,8 @@ public class PauseMenuController : MonoBehaviour
             Destroy(_settings.gameObject);
             _settings = null;
         }
+
+        GameManager.Instance?.SetPauseInputEnabled(true);
     }
 
     private void MovePauseHint()

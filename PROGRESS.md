@@ -32,17 +32,17 @@
 | M23 | Victory screen + stats (F27) | Xong | `Victory Panel` (xu/số lần chết/thời gian + hint R); `GameManager.DeathCount` |
 | M24 | HUD polish + bot playtest Level 1 (F28) | Xong | Tim máu ♥/♡, màu trạng thái, pulse HP thấp; bot 13.7s/0 deaths/maxX 53.19; 12 check pass |
 | M25 | Main Menu + scene flow + fade + settings + pause menu nút (F29) | Xong | `MainMenu.unity`, `SceneFader`, `GameSettings` (PlayerPrefs), pause 4 nút, Victory `M` về Menu; smoke test 29 pass / 0 fail |
+| M26 | Bug bash toàn game + sửa bug (F30) | Xong | Harness Play mode 62 check pass / 0 fail; sửa 4 bug Victory/Pause; báo cáo `docs/bugbash-report.md` |
 
-## Phase gần nhất: M25 — Main Menu + scene flow + P1 UI (kèm M24 HUD polish/playtest)
+## Phase gần nhất: M26 — Bug bash toàn game
 
-- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (M24: 12 pass / 0 fail; M25: 29 pass / 0 fail, EXIT=0).
-- M24: HUD dùng tim unicode, màu HP/xu/key theo trạng thái, nhấp nháy khi HP thấp; bot full màn 13.7s, 0 deaths, maxX 53.19, 7 xu → giữ nguyên số liệu tune.
-- M25: Main Menu (Chơi/Cài đặt/Thoát), `SceneFader` fade chuyển scene, `GameSettings` lưu âm lượng/fullscreen bằng PlayerPrefs, pause menu 4 nút, Victory thêm `M` về Menu; Build Settings `MainMenu=0`, `Level01=1`.
-- File chính: `MainMenuController.cs`, `SettingsPanel.cs`, `PauseMenuController.cs`, `SceneFader.cs`, `GameSettings.cs`, `HUDController.cs`, `GameManager.cs`, `AudioManager.cs`, `PlayerInput.inputactions`, `MainMenu.unity`, `Level01.unity`.
-- Ghi chú: harness tạm đã xoá; mouse click dùng EventSystem tạo runtime khi mở pause menu.
-- Hướng tiếp theo: bug bash toàn game, build PC, README/video/slide, playtest người thật.
+- Trạng thái: Xong; harness Play mode tạm trong Unity batchmode `6000.6.12f1`: **62 pass / 0 fail**, EXIT=0, không Error/Exception từ game.
+- Đã sửa 4 bug: Slime chạy/damage sau Pause–Victory; đá bay damage sau Victory; Hazard damage sau Victory; Esc trong Settings resume ngoài ý muốn.
+- File sửa: `GameManager.cs`, `PlayerHealth.cs`, `RockProjectile.cs`, `Hazard.cs`, `PauseMenuController.cs`; báo cáo `docs/bugbash-report.md`.
+- Ghi chú: batchmode không inject được phím Esc thật nên nhánh Esc kiểm tra gián tiếp qua state/API; harness tạm đã xoá.
+- Hướng tiếp theo: build PC, README/video/slide, playtest người thật.
 
 ## Bước tiếp theo
 
-1. Bug bash toàn game (chết/pause/victory/menu/spam input), build PC, README + video demo + slide; playtest 3–5 người ngoài rồi tune. Danh sách P0/P1 đầy đủ ở `docs/roadmap.md` mục 10.
+1. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune. Danh sách P0/P1 đầy đủ ở `docs/roadmap.md` mục 10.
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~14s nên người mới có thể lâu hơn do học/hồi sinh.

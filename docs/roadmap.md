@@ -55,7 +55,8 @@ Số liệu này để định hướng, có thể chỉnh sau playtest.
 ### Đang làm / tiếp theo
 
 - [ ] Playtest với người thật + tune Level 1 → `QA-03`.
-- [ ] Bug bash, build PC, README/video/slide → `QA-05`, `QA-06`.
+- [x] Bug bash toàn game (M26) — báo cáo `docs/bugbash-report.md`.
+- [ ] Build PC, README/video/slide → `QA-05`, `QA-06`.
 
 ## 4. Các mốc lớn R0–R5
 
@@ -330,7 +331,7 @@ Lý do: làm nền dữ liệu/save sớm để không phải refactor khi đã 
 ### P0 — Bắt buộc trước khi nộp
 
 - [x] Main Menu (Play / Settings / Quit) + scene flow Menu → Level01 → Victory → Menu/Replay (`UX-01`, `UX-12`) (M25).
-- [ ] Bug bash toàn game (chết/pause/victory/spam input).
+- [x] Bug bash toàn game (chết/pause/victory/spam input) (M26).
 - [ ] Build PC chạy được (`TC-09`, `QA-05`).
 - [ ] README + video demo + slide/báo cáo (`QA-06`).
 - [ ] Playtest 3–5 người ngoài, ghi bug/metrics (`QA-03`).

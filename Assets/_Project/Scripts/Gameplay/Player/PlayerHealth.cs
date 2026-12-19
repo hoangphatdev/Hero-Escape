@@ -76,7 +76,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void TakeDamage(int damageAmount, Vector2 sourcePosition)
     {
-        if (IsDead || damageAmount <= 0 || Time.time < _invulnerableUntil)
+        if (IsGameplayBlocked() || IsDead || damageAmount <= 0 || Time.time < _invulnerableUntil)
         {
             return;
         }
@@ -115,7 +115,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     public void Kill()
     {
-        if (IsDead)
+        if (IsGameplayBlocked() || IsDead)
         {
             return;
         }
@@ -175,6 +175,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         IsDead = true;
         OnDied?.Invoke();
         Respawn(_respawnPosition);
+    }
+
+    // Không nhận damage/chết khi game đang pause hoặc đã Victory.
+    private static bool IsGameplayBlocked()
+    {
+        return GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Playing;
     }
 
     private void ApplyKnockback(Vector2 sourcePosition)

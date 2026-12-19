@@ -43,7 +43,7 @@ public class GameManager : MonoBehaviour
     private InputAction _restartAction;
     private InputAction _pauseAction;
     private InputAction _returnToMenuAction;
-    private readonly List<EnemyController> _pausedEnemies = new List<EnemyController>();
+    private readonly List<MonoBehaviour> _pausedEnemies = new List<MonoBehaviour>();
     private Coroutine _hitStopRoutine;
 
     private void Awake()
@@ -238,6 +238,21 @@ public class GameManager : MonoBehaviour
         _hitStopRoutine = null;
     }
 
+    // Dùng khi mở modal (Settings) từ pause menu để Esc chỉ đóng modal, không resume game.
+    public void SetPauseInputEnabled(bool inputEnabled)
+    {
+        if (_pauseAction == null)
+        {
+            return;
+        }
+
+        _pauseAction.performed -= OnPausePerformed;
+        if (inputEnabled)
+        {
+            _pauseAction.performed += OnPausePerformed;
+        }
+    }
+
     public void TogglePause()
     {
         if (CurrentState == GameState.Playing)
@@ -342,17 +357,25 @@ public class GameManager : MonoBehaviour
     private void FreezeEnemiesForPause()
     {
         _pausedEnemies.Clear();
-        EnemyController[] enemies = FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude);
-        for (int i = 0; i < enemies.Length; i++)
-        {
-            EnemyController enemy = enemies[i];
-            if (enemy == null || !enemy.enabled)
-            {
-                continue;
-            }
 
-            _pausedEnemies.Add(enemy);
-            enemy.enabled = false;
+        EnemyController[] orcs = FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < orcs.Length; i++)
+        {
+            if (orcs[i] != null && orcs[i].enabled)
+            {
+                _pausedEnemies.Add(orcs[i]);
+                orcs[i].enabled = false;
+            }
+        }
+
+        SlimeController[] slimes = FindObjectsByType<SlimeController>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < slimes.Length; i++)
+        {
+            if (slimes[i] != null && slimes[i].enabled)
+            {
+                _pausedEnemies.Add(slimes[i]);
+                slimes[i].enabled = false;
+            }
         }
     }
 
@@ -360,10 +383,9 @@ public class GameManager : MonoBehaviour
     {
         for (int i = 0; i < _pausedEnemies.Count; i++)
         {
-            EnemyController enemy = _pausedEnemies[i];
-            if (enemy != null)
+            if (_pausedEnemies[i] != null)
             {
-                enemy.enabled = true;
+                _pausedEnemies[i].enabled = true;
             }
         }
 
@@ -372,25 +394,41 @@ public class GameManager : MonoBehaviour
 
     private void StopEnemiesForVictory()
     {
-        EnemyController[] enemies = FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude);
-        for (int i = 0; i < enemies.Length; i++)
+        EnemyController[] orcs = FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < orcs.Length; i++)
         {
-            EnemyController enemy = enemies[i];
-            if (enemy == null)
+            if (orcs[i] == null)
             {
                 continue;
             }
 
-            Rigidbody2D body = enemy.GetComponent<Rigidbody2D>();
-            if (body != null)
+            StopEnemyBody(orcs[i].GetComponent<Rigidbody2D>());
+            orcs[i].enabled = false;
+        }
+
+        SlimeController[] slimes = FindObjectsByType<SlimeController>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < slimes.Length; i++)
+        {
+            if (slimes[i] == null)
             {
-                Vector2 velocity = body.linearVelocity;
-                velocity.x = 0f;
-                body.linearVelocity = velocity;
+                continue;
             }
 
-            enemy.enabled = false;
+            StopEnemyBody(slimes[i].GetComponent<Rigidbody2D>());
+            slimes[i].enabled = false;
         }
+    }
+
+    private static void StopEnemyBody(Rigidbody2D body)
+    {
+        if (body == null)
+        {
+            return;
+        }
+
+        body.linearVelocity = Vector2.zero;
+        body.angularVelocity = 0f;
+        body.simulated = false;
     }
 
     private void SubscribeRestartAction()

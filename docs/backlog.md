@@ -45,6 +45,7 @@ Cập nhật: 2026-12-20. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F27 | Victory screen (stats + replay) | P1 | M23 | Xong — `Victory Panel` với tiêu đề, xu/số lần chết/thời gian, hint R; `GameManager.DeathCount` |
 | F28 | HUD polish (tim máu, màu trạng thái, pulse HP thấp) + bot playtest Level 1 | P1 | M24 | Xong — 12 check pass; bot full màn 13.7s, 0 deaths, maxX 53.19, 7 xu → giữ nguyên số liệu tune |
 | F29 | Main Menu + scene flow + fade + settings + pause menu nút | P0/P1 | M25 | Xong — `MainMenu.unity`, `SceneFader`, `GameSettings` (PlayerPrefs), pause 4 nút, Victory `M` về Menu; smoke test 29 pass / 0 fail |
+| F30 | Bug bash toàn game + sửa bug | P0 | M26 | Xong — harness Play mode 62 check pass / 0 fail; sửa 4 bug (Slime sau Victory, damage sau Victory, Hazard sau Victory, Esc trong Settings); báo cáo `docs/bugbash-report.md` |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 

@@ -25,7 +25,7 @@ public class Hazard : MonoBehaviour
             return;
         }
 
-        if (GameManager.Instance != null && GameManager.Instance.IsPaused)
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Playing)
         {
             return;
         }
