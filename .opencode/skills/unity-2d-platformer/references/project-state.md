@@ -1,57 +1,73 @@
 # Trạng thái project Hero-Escape (snapshot)
 
-Cập nhật lần cuối: 2026-12-19 (sau khi hoàn thành **M1 — F02 Player movement & jump feel**).
+Cập nhật lần cuối: 2026-12-19 (sau khi hoàn thành **M2 — F03/F04**, kèm một phần **F06**).
 
 ## 1. Trạng thái tổng quan
 
-Project đã được dọn sạch (bỏ toàn bộ code/asset học tập cũ) và đã dựng nền **M0 + M1** cho game mới theo `docs/GDD.md`, `docs/architecture.md`, `docs/backlog.md`.
+Project đã dựng nền **M0 + M1 + M2** theo `docs/GDD.md`, `docs/architecture.md`, `docs/backlog.md`. Đã compile và **Play mode smoke test** thành công bằng Unity `6000.6.12f1` batchmode (di chuyển/nhảy, hazard, kill zone respawn, camera follow + confiner).
 
 `Assets/` hiện có:
 
 - `Assets/Settings/` (giữ lại): URP 2D assets, Input System settings, project-wide actions, scene template. **Không xoá** `InputSystem.inputsettings.asset` và `InputSystem_Actions.inputactions` vì `EditorBuildSettings.m_configObjects` tham chiếu tới.
 - `Assets/_Project/`:
-  - `Animations/`, `Audio/`, `Materials/`, `Prefabs/`, `Tilemaps/` — thư mục trống (có `.gitkeep` + `.meta`).
+  - `Animations/`, `Audio/`, `Materials/`, `Prefabs/` — thư mục trống (có `.gitkeep` + `.meta`).
   - `Input/PlayerInput.inputactions` (guid `aad25503fe9c42a084a8878c9466ee20`) — action map `Player`: `Move` (WASD/Arrows, Vector2), `Jump` (Space), `Attack` (J), `RestartLevel` (R); keyboard-only; control scheme `Keyboard&Mouse`.
-  - `Scenes/Level01.unity` (guid `3e1b1f90c5d34b91971efd331b9f21dc`) — scene chính (đã thêm vào Build Settings), hiện có:
+  - `Tilemaps/GroundTile.asset` (+ `.meta`, guid `f80cb0d7744cc5c2fba614e622447dc8`) — `Tile` asset dùng sprite `GroundTile.png`, color trắng, `colliderType = Grid`.
+  - `Scenes/Level01.unity` (guid `3e1b1f90c5d34b91971efd331b9f21dc`) — scene chính (đã có trong Build Settings), hiện có:
     - `Main Camera` (ortho size 5, URP Additional Camera Data, CinemachineBrain, AudioListener).
     - `Global Light 2D`.
-    - `CameraBounds` (PolygonCollider2D trigger hình chữ nhật x[-8..58], y[-4..12]).
-    - `CinemachineCamera` (ortho size 5, `CinemachinePositionComposer` damping 0.6, `CinemachineConfiner2D` dùng `CameraBounds`; **TrackingTarget = Player** transform).
-    - `Player` (layer 7, tag `Player`, position (-4, 0.8, 0)): `SpriteRenderer` (Player.png, flipX), `Rigidbody2D` (Dynamic, gravityScale 3, Freeze Rotation Z, Interpolate, Continuous), `BoxCollider2D` (size 0.7x1.4), `PlayerInput` (actions asset trên, Default Map `Player`, Default Scheme `Keyboard&Mouse`, Behavior `Invoke C# Events`), `PlayerController` (groundCheck = child `GroundCheck`, groundLayer = Ground bit 64, tham chiếu PlayerInput + SpriteRenderer).
-      - Child `GroundCheck` local (0, -0.72, 0).
-    - `TestGround` (layer 6, tag `Ground`, position (25, -0.5, 0), scale (66, 1, 1), GroundTile.png + BoxCollider2D 1x1) — **sàn tạm cho M1**, mặt trên y=0, phủ x[-8..58]; sẽ thay bằng Tilemap ở M2.
-    - `TestWall` (layer 6, tag `Ground`, position (2, 0.5, 0), 1x1) — bậc/vật cản tạm để test va chạm tường & nhảy lên.
-    - `TestCeiling` (layer 6, tag `Ground`, position (7, 3.5, 0), scale (3, 1, 1)) — trần tạm (đáy y=3) để test đụng đầu khi nhảy.
-    - `TestGround`, `TestWall`, `TestCeiling` đều là object tạm, xoá khi dựng Tilemap ở M2.
-  - `Scripts/Gameplay/Player/PlayerController.cs` (+ `.cs.meta`, guid `f21d67b515b34ba4bdfbaf719303810e`) — `Move`/`Jump` qua PlayerInput events, move ngang `linearVelocity`, ground check `Physics2D.OverlapBox`, flip `SpriteRenderer.flipX`, coyote 0.1s, jump buffer 0.1s, variable jump (cut 0.5 khi nhả Space lúc đang lên), gravity scale 3 khi lên / 4.5 khi rơi, không double jump. Public: `IsGrounded`, `IsFacingRight`, `FacingDirection`.
-  - `Scripts/{Core,Gameplay/{Enemy,Level},UI,Utilities}/` — trống, chưa có script.
-  - `Sprites/Placeholder/` — placeholder PNG 16 PPU, spriteMode Single: `Player.png` (16x24), `Enemy.png` (16x24), `Coin.png` (16x16), `Key.png` (16x16), `HealthPickup.png` (16x16), `GroundTile.png` (16x16), `HazardSpikes.png` (16x16), `ExitDoor.png` (16x32), `Checkpoint.png` (16x32). Mỗi file có `.meta` riêng (GUID mới).
+    - `CameraBounds` (PolygonCollider2D trigger, path `(-8,-5) (58,-5) (58,8) (-8,8)`).
+    - `CinemachineCamera` (ortho size 5, target = Player; `CinemachinePositionComposer` Damping 0.6, DeadZone/HardLimits/Lookahead **tắt**; `CinemachineConfiner2D` dùng `CameraBounds`).
+    - `Grid` (cellSize 1x1x0) → child `Tilemap_Ground` (layer 6, tag `Ground`): `Tilemap` (315 tile), `TilemapRenderer` (sortingOrder -10), `TilemapCollider2D` (`compositeOperation = Merge`), `CompositeCollider2D` (geometryType Polygons, generationType Synchronous, 4 paths), `Rigidbody2D` (Static).
+      - Layout (cell x phủ world `[x, x+1]`, cell y phủ `[y, y+1]`; terrain đặc từ y=-5 lên mặt trên):
+        - Start: cols -8..1, mặt trên y=0 (tường trái col -8 cao tới y=5).
+        - Hố 1: cols 2..4 (world x[2..5]), rộng 3.
+        - Nền B: cols 5..17, mặt trên y=0 (gai ở world x[8..10]; chỗ đặt Orc 1 sau này quanh x≈14).
+        - Hố 2: cols 18..20 (x[18..21]), rộng 3.
+        - Nền C: cols 21..27 mặt trên y=0 (chỗ checkpoint giữa màn sau này quanh x≈24); bậc cols 28..29 mặt trên y=1; plateau cols 30..38 mặt trên y=2 (khu chìa khóa + Orc 2 sau này).
+        - Hố 3: cols 39..41 (x[39..42]), rộng 3 (rơi từ plateau xuống nền D).
+        - Nền D: cols 42..57 mặt trên y=0 (tường phải col 57 cao tới y=5; chỗ Exit Door sau này quanh x≈50–52).
+    - `Hazards` (root) → `Spike_1` world (8.5, 0.25), `Spike_2` world (9.5, 0.25): layer 9 Hazard, scale (1, 0.5, 1), `SpriteRenderer` HazardSpikes.png sortingOrder 1, `BoxCollider2D` size 1x1 **trigger**, `Hazard` (`_damage = 1`). Phủ world x[8..10], y[0..0.5].
+    - `KillZone` world (25, -6.5), layer 0: `BoxCollider2D` size (70, 2) **trigger** (world x[-10..60], y[-7.5..-5.5]), script `KillZone`.
+    - `Player` (layer 7, tag `Player`, position (-4, 0.8, 0)): `SpriteRenderer` (Player.png, flipX), `Rigidbody2D` (Dynamic, gravityScale 3, Freeze Rotation Z, Interpolate, Continuous), `BoxCollider2D` (0.7x1.4), `PlayerInput` (Invoke C# Events, Default Map `Player`, Default Scheme `Keyboard&Mouse`), `PlayerController` (groundCheck = `GroundCheck`, groundLayer = Ground bit 64, tham chiếu PlayerInput + SpriteRenderer), `PlayerHealth` (`_maxHealth=5`, invuln 1s, respawn invuln 1s, flash 0.1s, knockback ngang 6/dọc 4, control lock 0.15s, `_spriteRenderer` đã gán). Child `GroundCheck` local (0,-0.72,0).
+    - Không còn object tạm `TestGround`/`TestWall`/`TestCeiling`.
+  - `Scripts/`:
+    - `Core/IDamageable.cs` (guid `353e86ffc49b42b2b3b360b66566768a`): `void TakeDamage(int damageAmount, Vector2 sourcePosition)`.
+    - `Gameplay/Player/PlayerController.cs` (guid `f21d67b515b34ba4bdfbaf719303810e`): `Move`/`Jump` qua PlayerInput events, move ngang `linearVelocity`, ground check `OverlapBox`, flip, coyote 0.1s, jump buffer 0.1s, variable jump (cut 0.5), gravity 3 lên / 4.5 rơi, không double jump; public `IsGrounded`, `IsFacingRight`, `FacingDirection`, `ResetMovementState()`, `ApplyKnockback(Vector2 velocity, float horizontalControlLockDuration)` (khóa điều khiển ngang tạm thời).
+    - `Gameplay/Player/PlayerHealth.cs` (guid `24724ddf15d0409cb6b75d2d0ad34042`): `IDamageable`, event `OnHealthChanged(int current, int max)` / `OnDied`, `CurrentHealth`, `MaxHealth`, `IsDead`, `IsInvulnerable`, `TakeDamage` (invuln 1s, blink sprite mỗi 0.1s, knockback), `Heal`, `Kill`, `SetRespawnPoint(Vector3)`, `Respawn(Vector3)` (hiện respawn ngay lập tức, reset velocity + movement state + đầy máu + invuln 1s). Hiện `_respawnPosition` khởi tạo = vị trí start Player; checkpoint/GameManager sẽ nối ở M5.
+    - `Gameplay/Level/Hazard.cs` (guid `6d3b12f9a2be490a8642f5a14f5406a4`): `OnTriggerStay2D` với collider tag `Player` → `PlayerHealth.TakeDamage(_damage, transform.position)`.
+    - `Gameplay/Level/KillZone.cs` (guid `85585ff10c924dccb9b74d0d19cc2c0c`): `OnTriggerEnter2D` với Player → `PlayerHealth.Kill()`.
+    - `Gameplay/Enemy/`, `UI/`, `Utilities/` — trống (chưa có script).
+  - `Sprites/Placeholder/` — placeholder PNG 16 PPU, spriteMode Single: `Player.png` (16x24), `Enemy.png` (16x24), `Coin.png`, `Key.png`, `HealthPickup.png`, `GroundTile.png`, `HazardSpikes.png` (16x16), `ExitDoor.png`, `Checkpoint.png` (16x32).
 - `EditorBuildSettings.asset`: `m_Scenes` chứa `Assets/_Project/Scenes/Level01.unity`.
 
-Chưa có: Enemy, prefab (Player.prefab chưa tạo), Tilemap/Tile asset, Hazard/KillZone/Checkpoint/ExitDoor, pickup, HUD/Canvas, audio, tests.
+Chưa có: `PlayerCombat`, `EnemyHealth`, `EnemyController`, prefab (chưa có `Player.prefab`), Checkpoint/ExitDoor/Coin/HealthPickup/KeyPickup, GameManager, HUD/Canvas, audio, tests cố định trong repo.
 
 ## 2. Project settings hiện tại
 
-- Unity: `6000.6.11f1`; packages: URP 2D 17.6.0, Input System 1.20.1, Cinemachine 6.6.0, 2D Tilemap + Extras, 2D Animation/Aseprite, UGUI 2.6.0, Test Framework 1.8.0, Timeline, Visual Scripting…
-- `TagManager.asset` layers: 0 Default, 1 TransparentFX, 2 Ignore Raycast, **3 Enemy**, 4 Water, **5 UI**, **6 Ground**, **7 Player**, 8 trống, **9 Hazard**, **10 Collectible**; còn lại trống. Tags: `Enemy`, `Ground` (tag `Player` là built-in). Sorting layer chỉ có `Default`.
+- Unity: `6000.6.12f1` (Unity local nâng `ProjectVersion.txt` từ 6000.6.11f1 khi mở/verify); packages: URP 2D 17.6.0, Input System 1.20.1, Cinemachine 6.6.0, 2D Tilemap + Extras, 2D Animation/Aseprite, UGUI 2.6.0, Test Framework 1.8.0, Timeline, Visual Scripting…
+- `TagManager.asset` layers: 0 Default, 1 TransparentFX, 2 Ignore Raycast, **3 Enemy**, 4 Water, **5 UI**, **6 Ground**, **7 Player**, 8 trống, **9 Hazard**, **10 Collectible**; còn lại trống. Tags: `Enemy`, `Ground` (tag `Player` built-in). Sorting layer chỉ có `Default`.
 - `Physics2DSettings.asset`: gravity `(0, -9.81)`, Simulation Mode FixedUpdate, `QueriesHitTriggers = 1`, `QueriesStartInColliders = 1`, `AutoSyncTransforms = 0`.
-- `EditorSettings.asset`: `m_SerializationMode: 2` (Force Text); **Enter Play Mode Options đã tắt** (`m_EnterPlayModeOptionsEnabled: 0`, `m_EnterPlayModeOptions: 0`) → domain reload bình thường khi bấm Play.
-- C#: không namespace, **không có asmdef** → script runtime vào `Assembly-CSharp`; script dùng `UnityEditor` phải đặt trong `Assets/Editor/` hoặc bọc `#if UNITY_EDITOR`.
-- Git: nhánh `main`, remote `origin` (`hoangphatdev/Hero-Escape`). `.gitattributes` có cấu hình Git LFS cho file nhị phân (trong đó có `*.png`); môi trường agent không có `git-lfs`. Không tự commit/push khi user chưa yêu cầu.
+- `EditorSettings.asset`: `m_SerializationMode: 2` (Force Text); **Enter Play Mode Options đã tắt** (`m_EnterPlayModeOptionsEnabled: 0`) → domain reload bình thường khi bấm Play.
+- `InputSystem.inputsettings.asset`: `m_UpdateMode: 1`, `m_EditorInputBehaviorInPlayMode: 0` (PointersAndKeyboardsRespectGameViewFocus — bình thường khi chơi trong Editor có focus Game view; khi test batchmode phải tạm override trong bộ test rồi khôi phục).
+- C#: không namespace, **không có asmdef** → script runtime vào `Assembly-CSharp`; script dùng `UnityEditor` phải đặt trong thư mục `Editor/` (không để lại script tạm).
+- Git: nhánh `main`, remote `origin`. `.gitattributes` có Git LFS cho file nhị phân (trong đó `*.png`); môi trường agent không có `git-lfs`. Không tự commit/push khi user chưa yêu cầu.
+- Máy local có Unity Editor tại `/home/phatlatruong/Unity/Hub/Editor/6000.6.12f1/Editor/Unity`; có thể chạy batchmode `-executeMethod` để compile/validate/playmode smoke test (nhớ xoá script tạm sau khi dùng).
 
 ## 3. Việc cần làm tiếp theo (theo `docs/backlog.md`)
 
-1. **M2 — F03/F04**: thay `TestGround` bằng Tilemap placeholder (GroundTile.png) + Hazard/KillZone; kiểm tra camera follow + confiner với level thật. Có thể tạo hazard/KillZone object; F06 (health/respawn) chưa có nên KillZone/Hazard chưa gây chết được cho tới M3 — cân nhắc thứ tự.
-2. **M3 — F05/F06**: `IDamageable`, `PlayerCombat` (AttackPoint child + J), `PlayerHealth` + respawn, `EnemyHealth`.
-3. **M4 — F07**: `EnemyController` FSM, `Enemy.prefab`, 2 Orc trong `Level01`.
-4. **M5–M6**: pickups/checkpoint/door, GameManager, HUD/Victory flow.
-5. **M7**: playtest & tune.
+1. **M3 — F05/F06**: `PlayerCombat` (child `AttackPoint`, action `Attack` J, cooldown 0.35s, `OverlapBox` layer Enemy, gọi `IDamageable.TakeDamage(1, playerPos)`, mỗi enemy tối đa 1 lần/đòn); `EnemyHealth` (HP 3, event `OnDamaged`/`OnDied`, flash, không tự destroy). `PlayerHealth` đã xong phần chính; sẽ nối `SetRespawnPoint` với Checkpoint/GameManager ở M5.
+2. **M4 — F07**: `EnemyController` FSM (Patrol/Chase/Attack/Hurt/Dead), `Enemy.prefab`, đặt 2 Orc trong `Level01` (Orc 1 quanh x≈14 trên nền B; Orc 2 trên plateau khu chìa khóa).
+3. **M5 — F08–F10**: Coin/HealthPickup/KeyPickup/Checkpoint/ExitDoor, `GameManager` (score, key, checkpoint, respawn, state, R restart). Vị trí dự kiến: checkpoint quanh x≈24 (nền C), key trên plateau x≈34–36, exit door quanh x≈50–52 (nền D), 8–10 coin rải dọc đường, 1 health pickup, kill zone/checkpoint start đã sẵn.
+4. **M6 — F11**: HUD Canvas + `HUDController`, Victory/Restart flow.
+5. **M7 — F12**: playtest & tune.
 
 Lưu ý khi làm tiếp:
 
-- Scene `Level01` hiện có `TestGround`, `TestWall`, `TestCeiling` — dùng để test M1; nhớ xoá cả ba khi dựng Tilemap ở M2.
-- Camera đã target Player; khi thay đổi level nhớ cập nhật `CameraBounds`.
-- `PlayerController` lấy input qua `_playerInput.actions.FindAction("Move"/"Jump", false)`; không gọi Enable/Disable trùng với PlayerInput. Nếu đổi tên action phải sửa cả code.
-- PlayerController đọc `Move.x` (bỏ qua trục Y), nên binding W/S trong composite hiện không ảnh hưởng gameplay.
-- Các sprite placeholder dùng PPU 16, pivot center (0.5, 0.5), filter Point; scene tham chiếu sprite single bằng `fileID: 21300000`.
+- `Player` chưa có prefab; khi thêm `PlayerCombat`/`AttackPoint` nhớ gán `PlayerInput` action `Attack` qua C# events (subscribe/unsubscribe đúng vòng đời như `PlayerController`).
+- Camera đã target Player + confiner khít `CameraBounds` `x[-8..58], y[-5..8]`; nếu thay đổi kích thước level phải cập nhật cả tilemap và `CameraBounds` + `KillZone`.
+- `PlayerController` khóa ghi đè vận tốc ngang khi `ApplyKnockback`; knockback từ enemy cũng nên gọi `PlayerHealth.TakeDamage` (tự gọi `ApplyKnockback`).
+- `PlayerHealth.Respawn` hiện về `_respawnPosition` (mặc định = start); `SetCheckpoint`/`GameManager` cần gọi `SetRespawnPoint` khi checkpoint kích hoạt và khi start.
+- `Hazard` dùng trigger + `OnTriggerStay2D`; đứng trên gai liên tục sẽ mất 1 HP mỗi lần hết bất tử 1s (đúng acceptance F03).
+- Các sprite placeholder dùng PPU 16, pivot center (0.5, 0.5), filter Point.
 - `references/platformer-blueprint.md` chỉ là gợi ý thiết kế; nguồn sự thật cho yêu cầu là `docs/GDD.md`, `docs/architecture.md`, `docs/backlog.md`.

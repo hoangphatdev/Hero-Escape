@@ -4,11 +4,11 @@ Tài liệu phân tích hệ thống cho bản MVP. Tham chiếu yêu cầu: `do
 
 ## 1. Bối cảnh kỹ thuật
 
-- **Unity**: 6000.6.11f1, URP 2D 17.6.0 (đã cấu hình trong `Assets/Settings/`, giữ nguyên).
+- **Unity**: 6000.6.12f1, URP 2D 17.6.0 (đã cấu hình trong `Assets/Settings/`, giữ nguyên).
 - **Packages dùng trong MVP**: New Input System 1.20.1, Cinemachine 6.6.0, 2D Tilemap + Tilemap Extras, 2D Sprite, UGUI (HUD); không cần thêm package mới.
 - **Scene**: 1 scene `Assets/_Project/Scenes/Level01.unity` (đưa vào Build Settings).
 - **C#**: không namespace, không asmdef (giữ đơn giản, script vào `Assembly-CSharp`); script runtime đặt trong `Assets/_Project/Scripts/...`.
-- **Domain Reload**: `ProjectSettings/EditorSettings.asset` hiện đang bật `Enter Play Mode Options` (Disable Domain Reload). Đề nghị **tắt** khi học để tránh lỗi static không reset; nếu vẫn bật, mọi static/singleton (GameManager) phải tự reset trong `Awake`/`OnDestroy`.
+- **Domain Reload**: `ProjectSettings/EditorSettings.asset` đã **tắt** `Enter Play Mode Options` từ M0 → domain reload bình thường khi bấm Play. Dù vậy `GameManager` vẫn tự reset static trong `Awake`/`OnDestroy` cho an toàn.
 - **Art placeholder**: sprite hình khối màu tạo bằng texture nhỏ/`SpriteRenderer` + `color`; 1 tile = 1 unit; PPU nhất quán (đề xuất 16 hoặc 32 tùy kích thước texture placeholder).
 - **Không dùng**: Animator/Animation, Audio, ScriptableObject phức tạp, object pool (số lượng object nhỏ) trong MVP.
 
@@ -38,7 +38,7 @@ GameManager (singleton, trạng thái Playing/Victory, score, hasKey)
         ├──► ExitDoor (kiểm tra key → Victory)
         └──► Coin / HealthPickup / KeyPickup (cập nhật score/key/heal)
 
-CinemachineCamera (target Player) + Follow + Confiner2D (bounds level)
+CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 ```
 
 ## 3. Hệ thống chi tiết
@@ -75,7 +75,7 @@ CinemachineCamera (target Player) + Follow + Confiner2D (bounds level)
   - `Kill()` (dùng cho kill zone/fall): nếu chưa chết → đặt máu về 0 và invoke `OnDied` (không cần knockback).
 - **Event**: `event Action<int, int> OnHealthChanged` (current, max), `event Action OnDied`.
 - **Ai gọi**: `Hazard`, `EnemyController` (attack), `KillZone` (hoặc PlayerHealth tự check `transform.position.y < killY`), `HealthPickup`.
-- **Respawn**: `GameManager` hoặc `PlayerRespawn` lắng nghe `OnDied`, chờ ngắn (0.2–0.5s, tùy `[ASSUMPTION]` hoặc ngay lập tức nếu đơn giản) rồi gọi `PlayerHealth.Respawn(GameManager.CurrentRespawnPoint)`. MVP có thể respawn ngay lập tức (không chờ) để đơn giản.
+- **Respawn**: MVP respawn **ngay lập tức** (không chờ) tại `_respawnPosition` (hiện mặc định = vị trí start của Player; `Checkpoint`/`GameManager` ở M5 sẽ gọi `SetRespawnPoint`). `Respawn` reset vị trí, `linearVelocity = 0`, hồi đầy máu, bất tử 1s, reset trạng thái movement. Knockback gọi `PlayerController.ApplyKnockback(velocity, lockDuration)` (khóa điều khiển ngang 0.15s để không bị `FixedUpdate` ghi đè vận tốc ngang).
 
 ### 3.4 EnemyController + EnemyHealth (`Gameplay/Enemy/`)
 
@@ -93,7 +93,7 @@ CinemachineCamera (target Player) + Follow + Confiner2D (bounds level)
 
 ### 3.5 Level & interactables (`Gameplay/Level/`)
 
-- **Tilemap**: `Grid` → `Tilemap_Ground` (TilemapRenderer + TilemapCollider2D + CompositeCollider2D + Rigidbody2D Static), layer Ground. Placeholder tile asset tạo từ sprite vuông.
+- **Tilemap**: `Grid` → `Tilemap_Ground` (TilemapRenderer sortingOrder -10 + TilemapCollider2D compositeOperation Merge + CompositeCollider2D Polygons + Rigidbody2D Static), layer Ground, tag Ground. Placeholder tile asset `Assets/_Project/Tilemaps/GroundTile.asset` (Tile, ColliderType Grid) tạo từ `GroundTile.png`.
 - **Hazard.cs** (hoặc `SpikeHazard`): trigger/collider layer Hazard; khi va chạm Player → `PlayerHealth.TakeDamage(1, transform.position)` (PlayerHealth tự xử lý invulnerability nên đứng trên gai không mất máu liên tục).
 - **KillZone.cs**: `BoxCollider2D` trigger dưới đáy màn (hoặc so sánh `player.position.y < killY` trong `PlayerHealth`/`GameManager`) → `PlayerHealth.Kill()` → respawn. Chọn cách `KillZone` trigger đơn giản, layer mặc định, chỉ check `CompareTag("Player")` hoặc `PlayerHealth` component.
 - **Checkpoint.cs**: trigger với Player → `GameManager.SetCheckpoint(transform.position)`; đổi màu sprite để báo kích hoạt; chỉ kích hoạt lần đầu (hoặc lần cuối cùng chạm).
@@ -121,7 +121,7 @@ CinemachineCamera (target Player) + Follow + Confiner2D (bounds level)
 
 ### 3.8 Camera
 
-- Object `CinemachineCamera` target = Player; `CinemachineFollow` với damping nhẹ; `CinemachineConfiner2D` dùng PolygonCollider2D/BoxCollider2D bao quanh level (object `CameraBounds`, layer mặc định).
+- Object `CinemachineCamera` target = Player; `CinemachinePositionComposer` (Damping 0.6, tắt DeadZone/HardLimits/Lookahead để camera bám tâm Player) + `CinemachineConfiner2D` dùng PolygonCollider2D bao quanh level (object `CameraBounds`, layer mặc định, hiện `x[-8..58], y[-5..8]`).
 - Ortho size = 5 `[ASSUMPTION]`; `Main Camera` có `CinemachineBrain`.
 
 ### 3.9 Input Asset
@@ -167,7 +167,7 @@ Level01.unity
 ├── --- SYSTEMS ---
 │   ├── GameManager                (GameManager)
 │   ├── Main Camera                (Camera + CinemachineBrain)
-│   ├── CinemachineCamera          (target Player, Follow, Confiner2D)
+│   ├── CinemachineCamera          (target Player, PositionComposer, Confiner2D)
 │   ├── CameraBounds               (BoxCollider2D/PolygonCollider2D)
 │   └── HUD Canvas                 (HUDController + Text/TMP)
 ├── --- LEVEL ---

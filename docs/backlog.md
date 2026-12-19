@@ -6,12 +6,12 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 
 | ID | Tính năng | Ưu tiên | Milestone | Trạng thái |
 |---|---|---|---|---|
-| F01 | Scaffold project & cấu hình nền | P0 | M0 | Code xong — chờ kiểm tra trong Unity |
-| F02 | Player movement & jump feel | P0 | M1 | Code xong — chờ kiểm tra trong Unity |
-| F03 | Level placeholder + bẫy + kill zone | P0 | M2 | Todo |
-| F04 | Camera follow & confiner | P0 | M2 | Một phần — đã gán target Player, chờ test/confiner ở M2 |
+| F01 | Scaffold project & cấu hình nền | P0 | M0 | Xong — đã kiểm tra trong Unity 6000.6.12f1 |
+| F02 | Player movement & jump feel | P0 | M1 | Xong — đã test di chuyển/nhảy trong Play mode |
+| F03 | Level placeholder + bẫy + kill zone | P0 | M2 | Xong — Tilemap + Hazard + KillZone đã test Play mode |
+| F04 | Camera follow & confiner | P0 | M2 | Xong — follow + confiner đã test Play mode |
 | F05 | Player combat (cận chiến) | P0 | M3 | Todo |
-| F06 | Player health, damage & respawn | P0 | M3 | Todo |
+| F06 | Player health, damage & respawn | P0 | M3 | Một phần — `PlayerHealth` xong (damage, invuln, flash, knockback, Heal, Kill/Respawn); còn `EnemyHealth`, nối checkpoint/GameManager |
 | F07 | Enemy Orc (FSM) | P0 | M4 | Todo |
 | F08 | Coin, Health Pickup, Key Pickup | P0 | M5 | Todo |
 | F09 | Checkpoint | P0 | M5 | Todo |

@@ -8,7 +8,7 @@
 - **Thể loại**: 2D Action Platformer (tinh gọn theo hướng Shovel Knight)
 - **Pitch 1 câu**: Một anh hùng vượt màn ngắn tuyến tính bằng cách nhảy qua bẫy, chiến đấu cận chiến với quái, thu thập tiền/bình máu/chìa khóa để mở cửa thoát.
 - **Nền tảng mục tiêu**: PC — **chỉ Keyboard** (MVP)
-- **Engine**: Unity 6000.6.11f1, URP 2D, New Input System (PlayerInput dùng Invoke C# Events)
+- **Engine**: Unity 6000.6.12f1, URP 2D, New Input System (PlayerInput dùng Invoke C# Events)
 - **Art/audio MVP**: Placeholder hình khối màu (không làm animation/audio ở bản đầu; thay art sau)
 - **Mục tiêu**: Học Unity và hoàn thành nhanh một vertical slice chơi trọn vòng từ đầu đến cuối.
 

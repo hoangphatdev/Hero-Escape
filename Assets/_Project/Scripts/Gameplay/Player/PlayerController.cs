@@ -40,10 +40,38 @@ public class PlayerController : MonoBehaviour
     private bool _canCutJump;
     private float _lastGroundedTime = float.NegativeInfinity;
     private float _lastJumpPressedTime = float.NegativeInfinity;
+    private float _horizontalControlLockedUntil = float.NegativeInfinity;
 
     public bool IsGrounded => _isGrounded;
     public bool IsFacingRight => _isFacingRight;
     public int FacingDirection => _isFacingRight ? 1 : -1;
+
+    public void ResetMovementState()
+    {
+        _moveInput = Vector2.zero;
+        _jumpHeld = false;
+        _jumpRequested = false;
+        _canCutJump = false;
+        _isGrounded = false;
+        _lastGroundedTime = float.NegativeInfinity;
+        _lastJumpPressedTime = float.NegativeInfinity;
+        _horizontalControlLockedUntil = float.NegativeInfinity;
+
+        if (_rigidbody != null)
+        {
+            _rigidbody.gravityScale = _gravityScaleNormal;
+        }
+    }
+
+    public void ApplyKnockback(Vector2 velocity, float horizontalControlLockDuration)
+    {
+        _horizontalControlLockedUntil = Time.time + Mathf.Max(0f, horizontalControlLockDuration);
+
+        if (_rigidbody != null)
+        {
+            _rigidbody.linearVelocity = velocity;
+        }
+    }
 
     private void Awake()
     {
@@ -142,7 +170,10 @@ public class PlayerController : MonoBehaviour
             _canCutJump = true;
         }
 
-        velocity.x = _moveInput.x * _moveSpeed;
+        if (Time.time >= _horizontalControlLockedUntil)
+        {
+            velocity.x = _moveInput.x * _moveSpeed;
+        }
 
         if (_canCutJump)
         {

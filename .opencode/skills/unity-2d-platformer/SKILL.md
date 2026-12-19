@@ -51,6 +51,7 @@ Lưu ý môi trường:
 6. **Không bịa API**: dùng API Unity 6 hiện hành (xem mục 5). Không dùng API đã bỏ/legacy nếu có thay thế.
 7. **Không để lại rác debug**: `Debug.Log` dày đặc, code chết, biến thừa phải dọn hoặc bọc `#if UNITY_EDITOR`. Giữ log hữu ích nếu user cần debug.
 8. **Giao tiếp bằng tiếng Việt** (trừ thuật ngữ/code/tên file), ngắn gọn, có file path cụ thể.
+9. **Tracking tiến trình**: đầu mỗi session đọc `PROGRESS.md` ở repo root trước khi khảo sát/sửa code; sau khi hoàn thành mỗi phase hoặc bước lớn cập nhật trạng thái, danh sách file đã sửa và ghi chú việc còn dở; giữ `PROGRESS.md` tối đa 50 dòng.
 
 ---
 
@@ -106,7 +107,7 @@ Quy tắc đặt script:
 ## 4. Quy trình làm việc cho mỗi task
 
 1. **Làm rõ yêu cầu** nếu mơ hồ (mục tiêu, hành vi mong muốn, ràng buộc). Nếu đủ rõ, chọn giải pháp đơn giản nhất khớp kiến trúc hiện có, không hỏi thừa.
-2. **Khảo sát**: đọc `references/project-state.md`, các script và phần scene/asset liên quan (`grep` GUID/tên object nếu cần). Xác định cái gì đã có, cái gì còn thiếu.
+2. **Khảo sát**: đọc `PROGRESS.md`, `references/project-state.md`, các script và phần scene/asset liên quan (`grep` GUID/tên object nếu cần). Xác định cái gì đã có, cái gì còn thiếu.
 3. **Thiết kế ngắn gọn**: nêu rõ component mới/sửa, field serialize mới cần gán trong Inspector, ảnh hưởng lên scene/prefab/animator/input. Nếu task lớn, chia bước nhỏ để user test được từng bước.
 4. **Triển khai**:
    - Ưu tiên mở rộng script hiện có hơn tạo hệ thống song song.

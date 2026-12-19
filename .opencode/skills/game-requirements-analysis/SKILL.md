@@ -42,6 +42,7 @@ Tài liệu tham chiếu (đường dẫn tính từ thư mục skill):
 8. **Không tự bịa quyết định lớn** (thể loại, nền tảng, scope, art style) khi chưa hỏi. Nếu bí, ghi vào câu hỏi mở.
 9. **Trả lời bằng tiếng Việt**, giữ thuật ngữ kỹ thuật/code bằng tiếng Anh.
 10. Trước khi ghi/ghi đè tài liệu vào `docs/`, kiểm tra file đã tồn tại chưa; nếu đã có nội dung của user thì đọc và cập nhật, không ghi đè mù quáng.
+11. **Tracking tiến trình**: đầu mỗi session đọc `PROGRESS.md` ở repo root; sau khi hoàn thành mỗi phase/bước lớn (kể cả bước chốt tài liệu) cập nhật trạng thái, file đã sửa và ghi chú còn dở; giữ `PROGRESS.md` tối đa 50 dòng.
 
 ---
 
