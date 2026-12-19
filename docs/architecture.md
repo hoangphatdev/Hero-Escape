@@ -177,6 +177,14 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **`GameManager.TriggerHitStop(duration)`**: coroutine `Time.timeScale = 0` trong `duration` realtime rồi trả `1` (trừ khi đang Paused); bỏ qua khi không ở state `Playing`.
 - **Hook**: `EnemyHealth.TakeDamage` → `PlayEnemyHit`; `PlayerHealth.TakeDamage` → `PlayPlayerHit`; `PlayerCombat.TryAttack` → `PlaySlash`; `PlayerCombat` dash coroutine → `PlayDashTrail`; `PlayerController` khi tiếp đất → `PlayLandingDust`.
 
+### 3.11 Audio (`Core/AudioManager.cs`, M14)
+
+- **`AudioManager`** singleton trên object `GameManager`; 2 `AudioSource` (SFX, Music) tự tạo trong `Awake` nếu chưa gán; volume serialize (`_sfxVolume=0.7`, `_musicVolume=0.18`).
+- **Tổng hợp clip bằng code** (44.1kHz mono, không cần file ngoài): 13 SFX (`Jump`, `Attack`, `Hit`, `Hurt`, `Dash`, `Ultimate`, `Coin`, `Health`, `Key`, `Checkpoint`, `Locked`, `Victory`, `Landing`) bằng sóng vuông/sine/tam giác/saw/noise + envelope; nhạc nền loop ~17s (8 bar, 112 BPM, bass triangle + lead square + hat noise + kick).
+- **API**: `PlayJump/PlayAttack/.../PlayVictory`; `LastPlayedSfx`, `GetPlayCount(name)` (phục vụ test); `MusicClip`, `SfxClipCount`, `MusicPaused`.
+- **Vòng đời**: `Start` phát nhạc; subscribe `GameManager.OnStateChanged` (Pause/UnPause/Stop theo `Paused`/`Playing`/`Victory`) và `OnVictory` (fanfare); hủy toàn bộ `AudioClip` trong `OnDestroy`.
+- **Hook**: `PlayerController` (jump/landing), `PlayerCombat` (attack/dash/ultimate), `EnemyHealth` (hit), `PlayerHealth` (hurt/kill), `Coin`/`HealthPickup`/`KeyPickup`/`Checkpoint`/`ExitDoor`.
+
 ## 4. Entity & state
 
 | Entity | States | Chuyển state chính | Ghi chú |
@@ -210,7 +218,7 @@ Giữ layer hiện có: 3 `Enemy`, 5 `UI`, 6 `Ground`. **Thêm layer mới** tro
 ```text
 Level01.unity
 ├── --- SYSTEMS ---
-│   ├── GameManager                (GameManager + CombatFeedback, refs Player/PlayerInput)
+│   ├── GameManager                (GameManager + CombatFeedback + AudioManager, refs Player/PlayerInput)
 │   ├── Main Camera                (Camera + CinemachineBrain + CameraShake)
 │   ├── CinemachineCamera          (target Player, PositionComposer, Confiner2D)
 │   ├── CameraBounds               (BoxCollider2D/PolygonCollider2D)

@@ -267,6 +267,7 @@ public class PlayerCombat : MonoBehaviour
         }
 
         _nextAttackTime = Time.time + Mathf.Max(0f, BasicCooldown);
+        AudioManager.Instance?.PlayAttack();
 
         _damagedTargets.Clear();
         Vector2 attackCenter = GetAttackCenter();
@@ -282,6 +283,7 @@ public class PlayerCombat : MonoBehaviour
         }
 
         _nextDashTime = Time.time + Mathf.Max(0f, DashCooldownValue);
+        AudioManager.Instance?.PlayDash();
         _dashTargets.Clear();
 
         float direction = _playerController.FacingDirection;
@@ -303,6 +305,7 @@ public class PlayerCombat : MonoBehaviour
         }
 
         _nextUltimateTime = Time.time + Mathf.Max(0f, _ultimateCooldown);
+        AudioManager.Instance?.PlayUltimate();
 
         if (_ultimateRoutine != null)
         {

@@ -8125,6 +8125,7 @@ GameObject:
   - component: {fileID: 1279539810}
   - component: {fileID: 1279539809}
   - component: {fileID: 1279539811}
+  - component: {fileID: 1279539812}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -8182,6 +8183,22 @@ MonoBehaviour:
   _slashLifetime: 0.12
   _dashTrailInterval: 0.03
   _dashTrailLifetime: 0.2
+--- !u!114 &1279539812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1279539808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed9ccad497566f6938bbb4b11cb71a21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  _sfxSource: {fileID: 0}
+  _musicSource: {fileID: 0}
+  _sfxVolume: 0.7
+  _musicVolume: 0.18
 --- !u!1 &1282423689
 GameObject:
   m_ObjectHideFlags: 0

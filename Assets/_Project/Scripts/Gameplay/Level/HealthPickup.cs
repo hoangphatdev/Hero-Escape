@@ -32,6 +32,7 @@ public class HealthPickup : MonoBehaviour
 
         _collected = true;
         playerHealth.Heal(_healAmount);
+        AudioManager.Instance?.PlayHealth();
         Destroy(gameObject);
     }
 }

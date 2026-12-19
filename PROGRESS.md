@@ -20,21 +20,20 @@
 | M11 | Loại quái thứ 2: Slime nhảy (F16, nhóm 2b) | Xong | `SlimeController` + `Slime.prefab` + 2 instance; smoke test 11 pass / 0 fail |
 | M12 | Nâng cấp kỹ năng bằng xu (F17, nhóm 2c) | Xong | Panel Tab + phím 1/2/3, Lv.3, giá 3/6 xu; smoke test 20 pass / 0 fail |
 | M13 | Game feel/juice nhóm 1a (F18): hit stop, shake, particle, damage number | Xong | `CameraShake` + `CombatFeedback`; smoke test 16 pass / 0 fail |
+| M14 | SFX + nhạc nền nhóm 1b (F19) | Xong | `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code; smoke test 21 pass / 0 fail |
 
-## Phase gần nhất: M13 — Game feel/juice (nhóm 1a)
+## Phase gần nhất: M14 — SFX + nhạc nền (nhóm 1b)
 
-- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (16 pass / 0 fail).
+- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (21 pass / 0 fail).
 - File đã sửa:
-  - `Assets/_Project/Scripts/Utilities/CameraShake.cs` (mới) — trauma shake trên Main Camera, chạy sau Cinemachine.
-  - `Assets/_Project/Scripts/Utilities/CombatFeedback.cs` (mới) — particle, damage number, slash, dash trail, landing dust; điều phối hit stop + shake.
-  - `Assets/_Project/Scripts/Core/GameManager.cs` — `TriggerHitStop(duration)` bằng coroutine realtime.
-  - `EnemyHealth.cs`, `PlayerHealth.cs`, `PlayerCombat.cs`, `PlayerController.cs` — hook feedback khi trúng đòn/đánh/dash/tiếp đất.
-  - `Assets/_Project/Scenes/Level01.unity` — `CameraShake` trên Main Camera, `CombatFeedback` trên GameManager.
+  - `Assets/_Project/Scripts/Core/AudioManager.cs` (mới) — tổng hợp 13 SFX + nhạc loop procedural, 2 AudioSource, pause/resume theo state, fanfare khi Victory.
+  - Hook audio: `PlayerController`, `PlayerCombat`, `EnemyHealth`, `PlayerHealth`, `Coin`, `HealthPickup`, `KeyPickup`, `Checkpoint`, `ExitDoor`.
+  - `Assets/_Project/Scenes/Level01.unity` — `AudioManager` trên GameManager.
   - `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
-- Kết quả test: hit stop bật/tắt đúng, shake tăng/giảm trauma, particle + damage text + slash + dash trail spawn và tự cleanup. Harness tạm đã xoá, repo sạch.
-- Nhóm 1 còn: 1b (audio), 1c (art/parallax).
+- Kết quả test: nhạc >10s không im lặng, đủ 13 SFX, mọi hook phát đúng âm, pause/resume nhạc theo state. Harness tạm đã xoá, repo sạch.
+- Nhóm 1 còn: 1c (art/parallax/ánh sáng).
 
 ## Bước tiếp theo
 
-1. Làm tiếp nhóm 1b (SFX + nhạc nền) và 1c (tileset/parallax/ánh sáng), hoặc chọn mục Should/Could khác trong `docs/backlog.md` (animation, gamepad, moving platform, main menu, màn thứ 2, Orc ném đá…).
+1. Làm tiếp nhóm 1c (tileset/parallax/ánh sáng), hoặc chọn mục Should/Could khác trong `docs/backlog.md` (animation, gamepad, moving platform, main menu, màn thứ 2, Orc ném đá…).
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.

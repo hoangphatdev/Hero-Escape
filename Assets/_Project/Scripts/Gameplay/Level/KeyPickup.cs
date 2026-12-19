@@ -19,6 +19,7 @@ public class KeyPickup : MonoBehaviour
 
         _collected = true;
         GameManager.Instance.CollectKey();
+        AudioManager.Instance?.PlayKey();
         Destroy(gameObject);
     }
 }

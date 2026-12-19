@@ -24,6 +24,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F16 | Loại quái thứ 2: Slime nhảy (nhóm 2b) | P1 | M11 | Xong 2b — `SlimeController` (hop/chase, không rơi mép, contact damage), `Slime.prefab` + 2 instance; smoke test 11 pass / 0 fail |
 | F17 | Nâng cấp kỹ năng bằng xu (nhóm 2c) | P1 | M12 | Xong 2c — panel `Tab`, phím `1/2/3`, tối đa Lv.3, giá 3/6 xu, `GameManager.SpendScore`; smoke test 20 pass / 0 fail |
 | F18 | Game feel/juice: hit stop, screen shake, particle, damage number (nhóm 1a) | P1 | M13 | Xong 1a — `CameraShake` + `CombatFeedback`, hook vào hit/attack/dash/landing; smoke test 16 pass / 0 fail |
+| F19 | SFX + nhạc nền (nhóm 1b) | P1 | M14 | Xong 1b — `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code, hook toàn bộ sự kiện; smoke test 21 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -182,7 +183,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 - ~~Pause game (`Esc`) + UI pause/resume.~~ **Xong (F13/M8)** — `GameManager.TogglePause()`, `Pause Panel` hiện "TẠM DỪNG / Nhấn Esc để tiếp tục"; `R` trong lúc pause vẫn reload và reset `Time.timeScale`.
 - ~~Bộ 3 kỹ năng combat + cây kỹ năng.~~ **Xong (F14/M9)** — `J` đánh tay, `K` dash xuyên quái, `L` mưa kiếm ultimate; `Skill Panel` mở bằng `Tab`, HUD hiện cooldown.
 - Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).
-- Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.
+- ~~Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.~~ **Xong (F19/M14)** — `AudioManager` tổng hợp procedural 13 SFX + nhạc loop; pause/resume theo game state.
 - Gamepad support (bind thêm trong `PlayerInput.inputactions`).
 - One-way platform (**đã làm ở F15**) + moving platform (chưa làm).
 - ~~Loại quái thứ 2~~ **Xong 2b (F16/M11): Slime nhảy**; ~~nâng cấp kỹ năng bằng xu~~ **Xong 2c (F17/M12)**: panel Tab + phím 1/2/3, Lv.3, giá 3/6 xu. Còn Orc ném đá (tùy chọn).

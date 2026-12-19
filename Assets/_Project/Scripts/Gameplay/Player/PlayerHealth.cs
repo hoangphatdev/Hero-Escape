@@ -84,6 +84,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         CurrentHealth = Mathf.Max(0, CurrentHealth - damageAmount);
         OnHealthChanged?.Invoke(CurrentHealth, _maxHealth);
         CombatFeedback.Instance?.PlayPlayerHit(transform.position);
+        AudioManager.Instance?.PlayHurt();
 
         if (CurrentHealth <= 0)
         {
@@ -121,6 +122,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
         IsDead = true;
         CurrentHealth = 0;
+        AudioManager.Instance?.PlayHurt();
         OnHealthChanged?.Invoke(CurrentHealth, _maxHealth);
         OnDied?.Invoke();
         Respawn(_respawnPosition);

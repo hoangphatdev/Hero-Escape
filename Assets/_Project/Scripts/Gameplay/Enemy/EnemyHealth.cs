@@ -89,6 +89,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
         StartFlash();
         OnDamaged?.Invoke(CurrentHealth, _maxHealth);
         CombatFeedback.Instance?.PlayEnemyHit(transform.position, _flashColor, damageAmount);
+        AudioManager.Instance?.PlayHit();
 
         if (died)
         {

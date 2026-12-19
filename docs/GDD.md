@@ -112,7 +112,8 @@
 ### 5.7 Art & Audio
 
 - Placeholder: sprite vuông/chữ nhật màu (`Player` xanh, `Enemy` đỏ, `Coin` vàng, `Key` vàng cam, `Health` xanh lá, `Ground` xám, `Hazard` đỏ sẫm, `ExitDoor` tím…).
-- Không làm animation/Animator, không làm âm thanh trong MVP (thay bằng hiệu ứng đổi màu/nhấp nháy đơn giản nếu cần).
+- Chưa dùng animation/Animator (thay bằng hiệu ứng đổi màu/nhấp nháy/pulse đơn giản).
+- **Audio (M14)**: SFX + nhạc nền chiptune được tổng hợp procedurally bằng code (không cần file âm thanh ngoài): nhảy, tiếp đất, đánh, dash, ultimate, trúng đòn, nhận sát thương, nhặt xu/máu/chìa khóa, checkpoint, cửa khóa, thắng. Nhạc nền loop; tự pause khi tạm dừng và dừng khi thắng. Có thể thay bằng audio asset thật sau.
 - PPU/tỉ lệ: 1 tile = 1 unit, màn hình mục tiêu 16:9 `[ASSUMPTION]`.
 
 ## 6. Vertical slice (MVP)

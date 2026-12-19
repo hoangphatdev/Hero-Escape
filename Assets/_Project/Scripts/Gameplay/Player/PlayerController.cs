@@ -244,6 +244,7 @@ public class PlayerController : MonoBehaviour
             _jumpRequested = false;
             velocity.y = _jumpForce;
             _canCutJump = true;
+            AudioManager.Instance?.PlayJump();
         }
 
         if (Time.time >= _horizontalControlLockedUntil)
@@ -287,6 +288,7 @@ public class PlayerController : MonoBehaviour
             if (!wasGrounded && _rigidbody != null && _rigidbody.linearVelocity.y < -0.5f)
             {
                 CombatFeedback.Instance?.PlayLandingDust(_groundCheck.position);
+                AudioManager.Instance?.PlayLanding();
             }
         }
     }

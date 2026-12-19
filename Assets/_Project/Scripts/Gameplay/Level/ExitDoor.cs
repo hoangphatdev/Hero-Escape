@@ -90,6 +90,7 @@ public class ExitDoor : MonoBehaviour
         {
             StartFeedback(LockedFeedbackRoutine());
             GameManager.Instance.NotifyLockedDoorAttempt();
+            AudioManager.Instance?.PlayLocked();
         }
     }
 

@@ -34,6 +34,7 @@ public class Checkpoint : MonoBehaviour
 
         _activated = true;
         GameManager.Instance.SetCheckpoint(transform.position);
+        AudioManager.Instance?.PlayCheckpoint();
 
         if (_spriteRenderer != null)
         {

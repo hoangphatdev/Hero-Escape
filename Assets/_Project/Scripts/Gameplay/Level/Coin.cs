@@ -21,6 +21,7 @@ public class Coin : MonoBehaviour
 
         _collected = true;
         GameManager.Instance.AddScore(_scoreValue);
+        AudioManager.Instance?.PlayCoin();
         Destroy(gameObject);
     }
 }
