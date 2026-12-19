@@ -17,11 +17,12 @@ Dồn toàn bộ polish vào **Level 1** trước, sau đó mới làm Main Menu
 - [x] Art/parallax (M15): terrain shading, 3 lớp parallax, decor, đuốc flicker, camera dusk.
 - [x] Animation procedural (M16): squash/stretch/bob/attack punch trên child `Visual`.
 - [x] 2D lighting thật (M17): `Sprite-Lit-Default` cho tilemap/decor, 4 point light ở đuốc, flicker cường độ.
+- [x] Skill HUD kiểu LoL (M18): 3 ô kỹ năng, icon, viền, cooldown radial, phím J/K/L, cấp Lv/MAX.
 
 ## Đang làm / tiếp theo
 
 - [ ] **Moving platform** và **Orc ném đá** (mechanic mới cho Level 1).
-- [ ] HUD/Victory polish trong Level 1.
+- [ ] Victory screen / HUD polish còn lại trong Level 1.
 - [ ] Playtest/tune Level 1.
 
 ## P0 — Bắt buộc trước khi nộp

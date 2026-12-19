@@ -63,7 +63,7 @@
   - `J` — Đánh tay: đòn cận chiến cơ bản, cooldown 0.35s, damage 1.
   - `K` — Dash xuyên quái: lướt nhanh về hướng mặt, bỏ qua va chạm với quái trong lúc lướt, gây damage 1 cho mỗi quái trúng tối đa 1 lần; cooldown 2.5s.
   - `L` — Mưa kiếm (ultimate): 6 nhát kiếm rơi quanh người trong ~0.7s, mỗi nhát gây damage 1 trong bán kính 1.1; cooldown 8s.
-- **Cây kỹ năng**: cả 3 kỹ năng mở sẵn từ đầu; panel xem bằng `Tab`; HUD hiển thị trạng thái/cooldown từng kỹ năng.
+- **Cây kỹ năng**: cả 3 kỹ năng mở sẵn từ đầu; panel xem/nâng cấp bằng `Tab`; HUD có **skill bar kiểu LoL**: 3 ô vuông icon (1/2/3) với viền vàng, overlay cooldown hình quạt + số giây, nhãn phím `J/K/L` và cấp kỹ năng (`Lv.n`/`MAX`).
 - **Nâng cấp kỹ năng bằng xu (M12)**: trong panel `Tab`, bấm `1/2/3` để nâng cấp kỹ năng tương ứng, tối đa Lv.3; Lv.2 giá 3 xu, Lv.3 giá 6 xu. Hiệu ứng: Đánh tay Lv.2 +1 damage, Lv.3 giảm cooldown 30%; Dash Lv.2 +1 damage, Lv.3 giảm cooldown 20%; Mưa kiếm Lv.2 +2 nhát, Lv.3 +1 damage/nhát.
 
 ### 5.3 Kẻ địch
@@ -104,7 +104,7 @@
 ### 5.6 Game flow & UI
 
 - **Trạng thái game**: `Playing` → `Victory` (có thể thêm `Paused` ở Should).
-- **HUD tối thiểu**: HP hiện tại / tối đa, điểm (số xu), trạng thái chìa khóa (đã có/chưa có).
+- **HUD tối thiểu**: HP hiện tại / tối đa, điểm (số xu), trạng thái chìa khóa (đã có/chưa có), skill bar 3 kỹ năng với cooldown.
 - **Victory**: hiện chữ "You Win"/"Victory" + hướng dẫn bấm `R` để chơi lại (reload scene); trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
 - **Death/Respawn**: tự động hồi sinh tại checkpoint (không cần bấm gì); HUD cập nhật lại máu đầy.
 - Không có Main Menu/Settings/Save trong MVP.

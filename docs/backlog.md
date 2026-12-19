@@ -28,6 +28,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F20 | Art/parallax/ánh sáng (nhóm 1c) | P1 | M15 | Xong 1c — terrain shading, 3 lớp parallax, decor + đuốc flicker, camera dusk; smoke test 14 pass / 0 fail |
 | F21 | Animation procedural cho actor | P1 | M16 | Xong — `ActorAnimation` (squash/stretch/bob/attack punch) trên child `Visual` cho Player/Orc/Slime; smoke test 16 pass / 0 fail |
 | F22 | 2D lighting thật cho Level 1 | P2 | M17 | Xong — `Sprite-Lit-Default` cho tilemap/decor, 4 point light ở đuốc, flicker cường độ; smoke test 11 pass / 0 fail |
+| F23 | Skill HUD kiểu LoL (ô kỹ năng + cooldown radial) | P1 | M18 | Xong — Skill Bar 3 slot có icon, viền, overlay radial, phím/cấp; smoke test 12 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -193,6 +194,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 - ~~Screen shake/hit stop/particle hit feedback.~~ **Xong (F18/M13)** — `CameraShake` + `CombatFeedback` (hit stop, shake, particle, damage number, slash, dash trail, landing dust).
 - Main Menu + chuyển scene nhiều màn.
 - Thêm loại quái thứ 2 (tầm xa hoặc nhảy).
+- ~~HUD trực quan~~ **Một phần (F23/M18)**: skill bar kiểu LoL (icon, viền, cooldown radial, phím, cấp); icon trái tim/font pixel vẫn để ngỏ.
 - Thiết kế màn đẹp hơn với pixel art/tileset thay placeholder.
 
 ## Could — nice-to-have

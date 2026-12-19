@@ -16,7 +16,7 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Text _keyText;
     [SerializeField] private Text _messageText;
     [SerializeField] private Text _hintText;
-    [SerializeField] private Text _skillText;
+    [SerializeField] private SkillSlotUI[] _skillSlots = new SkillSlotUI[3];
     [SerializeField] private Text[] _skillEntryTexts = new Text[3];
     [SerializeField] private GameObject _skillPanel;
     [SerializeField] private GameObject _pausePanel;
@@ -84,7 +84,7 @@ public class HUDController : MonoBehaviour
     private void Update()
     {
         UpdateMessage();
-        UpdateSkillText();
+        UpdateSkillBar();
         UpdateSkillPanel();
     }
 
@@ -107,29 +107,27 @@ public class HUDController : MonoBehaviour
         }
     }
 
-    private void UpdateSkillText()
+    private void UpdateSkillBar()
     {
-        if (_skillText == null || _playerCombat == null)
+        if (_skillSlots == null || _playerCombat == null)
         {
             return;
         }
 
-        string status =
-            $"J Đánh tay: {FormatCooldown(_playerCombat.AttackCooldownRemaining)}\n" +
-            $"K Dash: {FormatCooldown(_playerCombat.DashCooldownRemaining)}\n" +
-            $"L Ultimate: {FormatCooldown(_playerCombat.UltimateCooldownRemaining)}";
-
-        if (_skillText.text != status)
+        for (int i = 0; i < _skillSlots.Length; i++)
         {
-            _skillText.text = status;
-        }
-    }
+            SkillSlotUI slot = _skillSlots[i];
+            if (slot == null)
+            {
+                continue;
+            }
 
-    private static string FormatCooldown(float remaining)
-    {
-        return remaining <= 0f
-            ? "<color=#7CFC7C>Sẵn sàng</color>"
-            : $"<color=#FFD34D>{remaining:0.0}s</color>";
+            slot.Refresh(
+                _playerCombat.GetSkillLevel(i),
+                _playerCombat.MaxSkillLevel,
+                _playerCombat.GetSkillCooldownRemaining(i),
+                _playerCombat.GetSkillCooldownFraction(i));
+        }
     }
 
     private void Subscribe()

@@ -67,5 +67,8 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Hero-Escape.slnx"
+    "dotnet.defaultSolution": "Hero-Escape.slnx",
+    "workbench.colorCustomizations": {
+        "terminal.background": "#00000000"
+    }
 }

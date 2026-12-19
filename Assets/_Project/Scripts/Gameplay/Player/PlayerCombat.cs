@@ -124,6 +124,34 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
+    public float GetSkillCooldownRemaining(int slotIndex)
+    {
+        switch (slotIndex)
+        {
+            case 0: return AttackCooldownRemaining;
+            case 1: return DashCooldownRemaining;
+            case 2: return UltimateCooldownRemaining;
+            default: return 0f;
+        }
+    }
+
+    public float GetSkillCooldownDuration(int slotIndex)
+    {
+        switch (slotIndex)
+        {
+            case 0: return BasicCooldown;
+            case 1: return DashCooldownValue;
+            case 2: return _ultimateCooldown;
+            default: return 0f;
+        }
+    }
+
+    public float GetSkillCooldownFraction(int slotIndex)
+    {
+        float duration = GetSkillCooldownDuration(slotIndex);
+        return duration > 0f ? Mathf.Clamp01(GetSkillCooldownRemaining(slotIndex) / duration) : 0f;
+    }
+
     public bool TryUpgradeSkill(int slotIndex)
     {
         if (slotIndex < 0 || slotIndex > 2)
