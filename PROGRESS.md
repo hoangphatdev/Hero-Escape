@@ -21,19 +21,21 @@
 | M12 | Nâng cấp kỹ năng bằng xu (F17, nhóm 2c) | Xong | Panel Tab + phím 1/2/3, Lv.3, giá 3/6 xu; smoke test 20 pass / 0 fail |
 | M13 | Game feel/juice nhóm 1a (F18): hit stop, shake, particle, damage number | Xong | `CameraShake` + `CombatFeedback`; smoke test 16 pass / 0 fail |
 | M14 | SFX + nhạc nền nhóm 1b (F19) | Xong | `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code; smoke test 21 pass / 0 fail |
+| M15 | Art/parallax/ánh sáng nhóm 1c (F20) | Xong | Terrain shading, 3 lớp parallax, decor + đuốc flicker; smoke test 14 pass / 0 fail |
 
-## Phase gần nhất: M14 — SFX + nhạc nền (nhóm 1b)
+## Phase gần nhất: M15 — Art/parallax/ánh sáng (nhóm 1c)
 
-- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (21 pass / 0 fail).
+- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (14 pass / 0 fail).
 - File đã sửa:
-  - `Assets/_Project/Scripts/Core/AudioManager.cs` (mới) — tổng hợp 13 SFX + nhạc loop procedural, 2 AudioSource, pause/resume theo state, fanfare khi Victory.
-  - Hook audio: `PlayerController`, `PlayerCombat`, `EnemyHealth`, `PlayerHealth`, `Coin`, `HealthPickup`, `KeyPickup`, `Checkpoint`, `ExitDoor`.
-  - `Assets/_Project/Scenes/Level01.unity` — `AudioManager` trên GameManager.
+  - `Assets/_Project/Scenes/Level01.unity` — tô màu địa hình theo độ sâu; thêm `Background` (3 layer parallax), `Decor` (cây/đá/cỏ/đuốc); camera nền dusk.
+  - `Assets/_Project/Tilemaps/GroundTile.asset` — bỏ `LockColor` để per-cell color hoạt động.
+  - `Assets/_Project/Sprites/Placeholder/Background/BG_Far|Mid|Near.png` (mới) — sprite nền procedural.
+  - `Assets/_Project/Scripts/Utilities/ParallaxLayer.cs`, `TorchFlicker.cs` (mới).
   - `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
-- Kết quả test: nhạc >10s không im lặng, đủ 13 SFX, mọi hook phát đúng âm, pause/resume nhạc theo state. Harness tạm đã xoá, repo sạch.
-- Nhóm 1 còn: 1c (art/parallax/ánh sáng).
+- Kết quả test: màu cỏ/đất đúng; 3 layer parallax có segment và chạy chậm hơn camera đúng hệ số; decor + đuốc flicker hoạt động; camera nền dusk. Harness tạm đã xoá, repo sạch.
+- Nhóm 1 và nhóm 2 đã hoàn tất.
 
 ## Bước tiếp theo
 
-1. Làm tiếp nhóm 1c (tileset/parallax/ánh sáng), hoặc chọn mục Should/Could khác trong `docs/backlog.md` (animation, gamepad, moving platform, main menu, màn thứ 2, Orc ném đá…).
+1. Chọn mục Should/Could khác trong `docs/backlog.md` (animation, gamepad, moving platform, main menu, màn thứ 2, Orc ném đá, 2D lighting thật…).
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.

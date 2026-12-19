@@ -25,6 +25,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F17 | Nâng cấp kỹ năng bằng xu (nhóm 2c) | P1 | M12 | Xong 2c — panel `Tab`, phím `1/2/3`, tối đa Lv.3, giá 3/6 xu, `GameManager.SpendScore`; smoke test 20 pass / 0 fail |
 | F18 | Game feel/juice: hit stop, screen shake, particle, damage number (nhóm 1a) | P1 | M13 | Xong 1a — `CameraShake` + `CombatFeedback`, hook vào hit/attack/dash/landing; smoke test 16 pass / 0 fail |
 | F19 | SFX + nhạc nền (nhóm 1b) | P1 | M14 | Xong 1b — `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code, hook toàn bộ sự kiện; smoke test 21 pass / 0 fail |
+| F20 | Art/parallax/ánh sáng (nhóm 1c) | P1 | M15 | Xong 1c — terrain shading, 3 lớp parallax, decor + đuốc flicker, camera dusk; smoke test 14 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -197,7 +198,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 - Save/load tiến trình, high score.
 - Nhiều màn chơi, boss đơn giản.
 - Settings (âm lượng, phím), remapping.
-- Parallax background, 2D lighting đẹp hơn.
+- ~~Parallax background~~ **Xong (F20/M15)**; 2D lighting thực sự (đổi material sang Sprite-Lit + point light) vẫn để ngỏ.
 - Mobile touch controls.
 - Object pool cho projectile/particle.
 

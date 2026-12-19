@@ -185,6 +185,13 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Vòng đời**: `Start` phát nhạc; subscribe `GameManager.OnStateChanged` (Pause/UnPause/Stop theo `Paused`/`Playing`/`Victory`) và `OnVictory` (fanfare); hủy toàn bộ `AudioClip` trong `OnDestroy`.
 - **Hook**: `PlayerController` (jump/landing), `PlayerCombat` (attack/dash/ultimate), `EnemyHealth` (hit), `PlayerHealth` (hurt/kill), `Coin`/`HealthPickup`/`KeyPickup`/`Checkpoint`/`ExitDoor`.
 
+### 3.12 Visual presentation (`Utilities/ParallaxLayer.cs`, `Utilities/TorchFlicker.cs`, M15)
+
+- **Terrain shading**: `Tilemap.SetColor` từng ô — ô có mặt trên trống = cỏ xanh `(0.42, 0.75, 0.38)`, ô bên dưới = nâu nhạt → nâu tối theo độ sâu. `GroundTile.asset` đặt `m_Flags = 0` (bỏ `LockColor`) để per-cell color có hiệu lực; đánh dấu dirty Tilemap trước khi lưu scene.
+- **Background parallax**: root `Background` với 3 layer `Background_Far/Mid/Near` (`ParallaxLayer` factor 0.15/0.3/0.5, camera = Main Camera). Mỗi layer gồm các segment lặp sprite PNG procedural (`BG_Far` 64x32, `BG_Mid` 64x24, `BG_Near` 64x12; PPU 16, Point, Repeat) trải x[-48..128], sorting order -40/-35/-30. Main Camera dùng `SolidColor` nền dusk `(0.07, 0.09, 0.16)`.
+- **Decor**: root `Decor` với cây (trunk + 2 canopy), đá, cỏ, đuốc (pole + glow + flame) sorting -7..-4. `TorchFlicker` dùng `Mathf.PerlinNoise` để nhấp nháy scale/alpha của flame + glow theo `Time.time`.
+- Chưa dùng 2D lighting thực sự: sprite vẫn dùng material unlit; muốn có point light phải đổi material sang `Sprite-Lit-Default`.
+
 ## 4. Entity & state
 
 | Entity | States | Chuyển state chính | Ghi chú |
@@ -224,8 +231,10 @@ Level01.unity
 │   ├── CameraBounds               (BoxCollider2D/PolygonCollider2D)
 │   └── HUD Canvas                 (Canvas Overlay + CanvasScaler + GraphicRaycaster + HUDController; 6 Text con: Health/Score/Key/Message/Hint/Skill; Skill Panel; Pause Panel)
 ├── --- LEVEL ---
+│   ├── Background                (3 parallax layer Far/Mid/Near, sorting -40..-30)
+│   ├── Decor                     (cây/đá/cỏ/đuốc, sorting -7..-4)
 │   ├── Grid
-│   │   ├── Tilemap_Ground         (TilemapRenderer, TilemapCollider2D, CompositeCollider2D, Rigidbody2D Static)
+│   │   ├── Tilemap_Ground         (TilemapRenderer, TilemapCollider2D, CompositeCollider2D, Rigidbody2D Static; ô địa hình tô màu cỏ/đất)
 │   │   └── (tùy chọn) Tilemap_Decor
 │   ├── Hazards                    (Spike_1..4 - Hazard)
 │   ├── KillZone                   (BoxCollider2D trigger dưới map - KillZone)
