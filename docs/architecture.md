@@ -118,9 +118,16 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 
 ### 3.7 HUDController (`UI/HUDController.cs`)
 
-- **UI**: Canvas (Screen Space - Overlay) với 3 `Text`/`TMP_Text`: HP (`HP: 5/5` hoặc icon trái tim), Score (`Coins: 0`), Key (`Key: No/Yes`); thêm text thông báo (Victory / "Cần chìa khóa!") và hướng dẫn `Press R to restart`.
-- **Subscribe**: `PlayerHealth.OnHealthChanged`, `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt` trong `Start`/`OnEnable`, unsubscribe trong `OnDisable`/`OnDestroy`.
-- **Không** dùng button/click trong MVP → có thể chưa cần EventSystem; nếu thêm UI click sau này phải dùng `InputSystemUIInputModule`.
+- **UI** (`HUD Canvas` trong `Level01`, Screen Space - Overlay, `CanvasScaler` Scale With Screen Size 1920x1080 match 0.5): 5 `UnityEngine.UI.Text` (font built-in `LegacyRuntime.ttf`, thêm `Shadow`; không dùng TMP vì project chưa import TMP Essentials):
+  - `Health Text` (góc trên trái): `HP: current/max` (ban đầu `HP: 5/5`).
+  - `Score Text`: `Coins: n` (ban đầu `Coins: 0`).
+  - `Key Text`: `Key: No/Yes`.
+  - `Message Text` (giữa màn): rỗng lúc đầu; hiện "Cần chìa khóa!" trong 2s rồi tự ẩn; hiện `VICTORY!` vĩnh viễn khi Victory (không tự ẩn).
+  - `Hint Text` (dưới cùng): `Nhấn R để chơi lại` (luôn hiển thị).
+- **Reference serialize**: `_playerHealth`, `_gameManager`, 5 text trên; `_lockedDoorMessage`, `_victoryMessage`, `_restartHint`, `_messageDuration=2`.
+- **Vòng đời**: `Awake` fallback tìm `PlayerHealth`/`GameManager.Instance`; `OnEnable` subscribe (cờ `_subscribed` chống trùng); `Start` subscribe lại nếu cần + `RefreshAll()` + set hint; `OnDisable` unsubscribe toàn bộ; `Update` tự ẩn message hết hạn.
+- **Event**: `PlayerHealth.OnHealthChanged`; `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt`. `OnStateChanged(Victory)`/`OnVictory` đều gọi hiển thị `VICTORY!` (idempotent); `OnLockedDoorAttempt` hiện thông báo khóa 2s.
+- **Không** dùng button/click trong MVP → chưa cần EventSystem; nếu thêm UI click sau này phải dùng `InputSystemUIInputModule`.
 
 ### 3.8 Camera
 
@@ -172,7 +179,7 @@ Level01.unity
 │   ├── Main Camera                (Camera + CinemachineBrain)
 │   ├── CinemachineCamera          (target Player, PositionComposer, Confiner2D)
 │   ├── CameraBounds               (BoxCollider2D/PolygonCollider2D)
-│   └── HUD Canvas                 (HUDController + Text/TMP)
+│   └── HUD Canvas                 (Canvas Overlay + CanvasScaler + GraphicRaycaster + HUDController; 5 Text con: Health/Score/Key/Message/Hint)
 ├── --- LEVEL ---
 │   ├── Grid
 │   │   ├── Tilemap_Ground         (TilemapRenderer, TilemapCollider2D, CompositeCollider2D, Rigidbody2D Static)

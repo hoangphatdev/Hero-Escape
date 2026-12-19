@@ -12,22 +12,20 @@
 | M3 | Player combat + health/respawn (F05/F06) | Xong | `PlayerCombat` + `AttackPoint`, `EnemyHealth`; F06 hoàn tất ở M5 |
 | M4 | Enemy Orc FSM + 2 instance (F07) | Xong | `EnemyController` FSM, `Enemy.prefab`, 2 Orc trong `Level01`; smoke test Play mode pass |
 | M5 | Pickups, checkpoint, exit door, GameManager (F08–F10) | Xong | `GameManager` + 5 interactable script + 3 prefab pickup; smoke test Play mode pass |
-| M6 | HUD, Victory/Restart flow (F11) | Chưa làm (tiếp theo) | Nối `HUDController` với event của `GameManager`/`PlayerHealth` |
-| M7 | Playtest, tune, sửa edge case (F12) | Chưa làm | — |
+| M6 | HUD, Victory/Restart flow (F11) | Xong | `HUDController` + `HUD Canvas` (legacy Text); smoke test Play mode pass |
+| M7 | Playtest, tune, sửa edge case (F12) | Chưa làm (tiếp theo) | — |
 
-## Phase gần nhất: M5 — F08–F10
+## Phase gần nhất: M6 — F11
 
-- Trạng thái: Xong; đã compile + Play mode smoke test bằng Unity batchmode (pass toàn bộ luồng M5).
+- Trạng thái: Xong; đã compile + Play mode smoke test bằng Unity batchmode (pass toàn bộ HUD flow).
 - File đã tạo/sửa:
-  - `Assets/_Project/Scripts/Core/GameManager.cs` (guid `0e8869586b0e4cc0b207cdccb61929f8`) — singleton; state `Playing/Victory`, `Score`, `HasKey`, `CurrentRespawnPoint`; events `OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt`; `AddScore/CollectKey/SetCheckpoint/NotifyLockedDoorAttempt/Win/RestartLevel`; `Start` gán respawn start cho `PlayerHealth` và subscribe action `RestartLevel` (R); `Win()` khóa `PlayerController`/`PlayerCombat` và disable toàn bộ `EnemyController`.
-  - `Assets/_Project/Scripts/Gameplay/Level/Coin.cs` (`09abd667218540e191e8991329a1411b`), `HealthPickup.cs` (`6d8abf32c267479e871246a2a4d0368d`), `KeyPickup.cs` (`a83a56cd5c6d467ea3c90b23750e667c`), `Checkpoint.cs` (`eb3b9d2b2912415e9f25a9ac53cc8262`), `ExitDoor.cs` (`7a31e67c40944cc185210c85d665eb16`).
-  - `Assets/_Project/Prefabs/Coin.prefab` (`7daa85534a29273baa034b03ceabce93`), `HealthPickup.prefab` (`abd7d95043831605083d58340d97ec8c`), `KeyPickup.prefab` (`0a8d67f4298417c1faa8f9093d79055f`) — layer 10 Collectible, CircleCollider2D trigger radius 0.35, sprite placeholder.
-  - `Assets/_Project/Scenes/Level01.unity` — root `GameManager` (refs Player), `Checkpoint` (24,1) trigger 1x2, `ExitDoor` (50,1) trigger 1x2, `Pickups` gồm 10 Coin tại (-1,1), (3.5,2.2), (6.8,1), (11.2,1), (19.5,2.2), (22.2,1), (28.5,1.8), (31.8,2.8), (35.8,2.8), (45,1); `HealthPickup` (16,1); `KeyPickup` (37.2,2.8).
-  - `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
-- Smoke test đã pass: Coin cộng đúng 1 lần + biến mất; HealthPickup giữ nguyên khi HP đầy, hồi +1 và biến mất khi thiếu máu; Checkpoint đổi màu + cập nhật respawn, chết trước/sau checkpoint respawn đúng chỗ, giữ score/key, velocity = 0; ExitDoor không key không thắng + event `OnLockedDoorAttempt`, có key → Victory khóa player/enemy; phím R reload scene reset toàn bộ state (HP 5, score 0, key false, 12 pickup, checkpoint màu gốc, enemy active).
-- Ghi chú: HUD hiển thị "Cần chìa khóa!"/Victory sẽ dùng `GameManager.OnLockedDoorAttempt`/`OnVictory` (M6). Player vẫn chưa có prefab (đang nằm trực tiếp trong scene).
+  - `Assets/_Project/Scripts/UI/HUDController.cs` (guid `5c1e7a9b3d4f46a2b8c0d1e2f3a4b5c6`) — refs `_playerHealth`, `_gameManager`, 5 `Text` (`_healthText`, `_scoreText`, `_keyText`, `_messageText`, `_hintText`), config message/hint/duration; subscribe trong `OnEnable`, unsubscribe trong `OnDisable` (cờ `_subscribed`), `Start` refresh toàn bộ + set hint; `Update` tự ẩn message hết hạn; hiển thị `HP: current/max`, `Coins: n`, `Key: Yes/No`; `OnLockedDoorAttempt` → "Cần chìa khóa!" 2s; `OnVictory`/`OnStateChanged(Victory)` → "VICTORY!" vĩnh viễn; hint "Nhấn R để chơi lại".
+  - `Assets/_Project/Scenes/Level01.unity` — root `HUD Canvas` (Canvas Screen Space Overlay, CanvasScaler 1920x1080 match 0.5, GraphicRaycaster, `HUDController` đã gán refs) + 5 child Text legacy (`Health Text`, `Score Text`, `Key Text`, `Message Text`, `Hint Text`), font built-in `LegacyRuntime.ttf`, Shadow.
+  - `docs/architecture.md`, `docs/backlog.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
+- Smoke test đã pass: HUD ban đầu `HP: 5/5`/`Coins: 0`/`Key: No`/message rỗng/hint R; `AddScore(3)` → `Coins: 3`; `CollectKey()` → `Key: Yes`; `NotifyLockedDoorAttempt()` → "Cần chìa khóa!" rồi tự ẩn sau ~2s; `TakeDamage(1)` → `HP: 4/5`; `Heal(1)` → `HP: 5/5`; `Win()` → state Victory + "VICTORY!" không tự ẩn + PlayerController/PlayerCombat disabled; `RestartLevel()` → reload, HUD reset `HP: 5/5`/`Coins: 0`/`Key: No`/message rỗng, state Playing.
+- Ghi chú: HUD dùng legacy `UnityEngine.UI.Text` (project chưa import TMP Essentials), chưa có EventSystem/UI input module vì không có button. Text thông báo/hint dùng tiếng Việt + tiếng Anh đơn giản; có thể chỉnh lại trong Inspector.
 
 ## Bước tiếp theo
 
-1. **M6 — F11**: HUD Canvas + `HUDController`; subscribe `PlayerHealth.OnHealthChanged` và `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt`; hiển thị HP/Coins/Key + thông báo cần chìa khóa/Victory + hướng dẫn `R`.
-2. Sau đó: M7 (playtest/tune/edge case).
+1. **M7 — F12**: playtest/tune số liệu (movement, combat, enemy, level), rà edge case (spam Space/J/R, chết khi nhảy/đánh, chết sát mép, nhiều enemy, pickup khi HP đầy, cửa khóa), dọn log; không còn blocker.
+2. Sau M7: cân nhắc các mục Should/Could trong `docs/backlog.md`.

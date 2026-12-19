@@ -1,10 +1,10 @@
 # Trạng thái project Hero-Escape (snapshot)
 
-Cập nhật lần cuối: 2026-12-19 (sau khi hoàn thành **M5 — F08–F10**: `GameManager`, Coin/HealthPickup/KeyPickup, Checkpoint, ExitDoor, prefab pickup, Victory/R restart).
+Cập nhật lần cuối: 2026-12-19 (sau khi hoàn thành **M6 — F11**: `HUDController` + `HUD Canvas` trong `Level01`, smoke test Play mode pass).
 
 ## 1. Trạng thái tổng quan
 
-Project đã dựng nền **M0 + M1 + M2 + M3 + M4 + M5** theo `docs/GDD.md`, `docs/architecture.md`, `docs/backlog.md`. Đã compile và **Play mode smoke test** thành công bằng Unity `6000.6.12f1` batchmode (di chuyển/nhảy, hazard, kill zone respawn, camera follow + confiner, đánh J, cooldown, hướng đánh, dedup collider, EnemyHealth + flash/event, Orc patrol không rơi mép, Chase/Attack theo cooldown, Hurt/knockback, Dead + destroy, mất target về Patrol, M5: coin/health/key pickup, checkpoint đổi màu + respawn, ExitDoor khóa/cần key, Victory khóa player + enemy, R reload reset toàn bộ state).
+Project đã dựng nền **M0 + M1 + M2 + M3 + M4 + M5 + M6** theo `docs/GDD.md`, `docs/architecture.md`, `docs/backlog.md`. Đã compile và **Play mode smoke test** thành công bằng Unity `6000.6.12f1` batchmode (di chuyển/nhảy, hazard, kill zone respawn, camera follow + confiner, đánh J, cooldown, hướng đánh, dedup collider, EnemyHealth + flash/event, Orc patrol không rơi mép, Chase/Attack theo cooldown, Hurt/knockback, Dead + destroy, mất target về Patrol, M5: coin/health/key pickup, checkpoint đổi màu + respawn, ExitDoor khóa/cần key, Victory khóa player + enemy, R reload reset toàn bộ state, M6: HUD ban đầu HP 5/5/Coins 0/Key No, cập nhật score/key/HP khi có event, thông báo "Cần chìa khóa!" tự ẩn sau 2s, Victory hiện "VICTORY!" vĩnh viễn, hint R, reload HUD reset đúng).
 
 `Assets/` hiện có:
 
@@ -39,6 +39,7 @@ Project đã dựng nền **M0 + M1 + M2 + M3 + M4 + M5** theo `docs/GDD.md`, `d
     - `Checkpoint` (root, (24, 1, 0)): `SpriteRenderer` Checkpoint.png, `BoxCollider2D` size 1x2 trigger, `Checkpoint` (`_spriteRenderer` gán, `_activatedColor` 0.35/1/0.45).
     - `ExitDoor` (root, (50, 1, 0)): `SpriteRenderer` ExitDoor.png, `BoxCollider2D` size 1x2 trigger, `ExitDoor`.
     - `Pickups` (root, (0,0,0)) chứa 12 prefab instance: `Coin_1..Coin_10` (Coin.prefab) tại (-1,1), (3.5,2.2), (6.8,1), (11.2,1), (19.5,2.2), (22.2,1), (28.5,1.8), (31.8,2.8), (35.8,2.8), (45,1); `HealthPickup` tại (16,1); `KeyPickup` tại (37.2,2.8).
+    - `HUD Canvas` (root, (0,0,0)): `Canvas` Screen Space Overlay, `CanvasScaler` Scale With Screen Size 1920x1080 match 0.5, `GraphicRaycaster`, `HUDController` (đã gán `_playerHealth` → Player, `_gameManager` → GameManager, đủ 5 Text; message "Cần chìa khóa!"/`VICTORY!`, hint "Nhấn R để chơi lại", `_messageDuration=2`). 5 child `Text` (legacy `UnityEngine.UI.Text`, font built-in `LegacyRuntime.ttf`, `Shadow`, raycastTarget off): `Health Text` (góc trên trái, `HP: 5/5`), `Score Text` (`Coins: 0`), `Key Text` (`Key: No`), `Message Text` (giữa, rỗng), `Hint Text` (dưới cùng).
     - Không còn object tạm `TestGround`/`TestWall`/`TestCeiling`.
   - `Scripts/`:
     - `Core/IDamageable.cs` (guid `353e86ffc49b42b2b3b360b66566768a`): `void TakeDamage(int damageAmount, Vector2 sourcePosition)`.
@@ -55,11 +56,12 @@ Project đã dựng nền **M0 + M1 + M2 + M3 + M4 + M5** theo `docs/GDD.md`, `d
     - `Gameplay/Level/KeyPickup.cs` (guid `a83a56cd5c6d467ea3c90b23750e667c`): `OnTriggerEnter2D` Player → `GameManager.CollectKey()`, destroy.
     - `Gameplay/Level/Checkpoint.cs` (guid `eb3b9d2b2912415e9f25a9ac53cc8262`): `OnTriggerEnter2D` Player lần đầu → `GameManager.SetCheckpoint(transform.position)`, đổi màu sprite sang `_activatedColor`.
     - `Gameplay/Level/ExitDoor.cs` (guid `7a31e67c40944cc185210c85d665eb16`): `OnTriggerEnter2D` Player → nếu `HasKey` gọi `Win()`, nếu không gọi `NotifyLockedDoorAttempt()`.
-    - `UI/`, `Utilities/` — trống (chưa có script).
+    - `UI/HUDController.cs` (guid `5c1e7a9b3d4f46a2b8c0d1e2f3a4b5c6`): refs `_playerHealth`, `_gameManager`, 5 `Text` (`_healthText`, `_scoreText`, `_keyText`, `_messageText`, `_hintText`), cấu hình message/hint/duration; subscribe/unsubscribe trong `OnEnable`/`OnDisable` (cờ `_subscribed`), `Start` refresh toàn bộ + set hint; `Update` tự ẩn message hết hạn; `OnLockedDoorAttempt` hiện "Cần chìa khóa!" 2s; `OnVictory`/`OnStateChanged(Victory)` hiện "VICTORY!" vĩnh viễn.
+    - `Utilities/` — trống.
   - `Sprites/Placeholder/` — placeholder PNG 16 PPU, spriteMode Single: `Player.png` (16x24), `Enemy.png` (16x24), `Coin.png`, `Key.png`, `HealthPickup.png`, `GroundTile.png`, `HazardSpikes.png` (16x16), `ExitDoor.png`, `Checkpoint.png` (16x32).
 - `EditorBuildSettings.asset`: `m_Scenes` chứa `Assets/_Project/Scenes/Level01.unity`.
 
-Chưa có: `Player.prefab`, HUD/Canvas + `HUDController`, audio, tests cố định trong repo.
+Chưa có: `Player.prefab`, audio, tests cố định trong repo. Project chưa import TMP Essentials (HUD dùng legacy Text).
 
 ## 2. Project settings hiện tại
 
@@ -74,10 +76,11 @@ Chưa có: `Player.prefab`, HUD/Canvas + `HUDController`, audio, tests cố đ�
 
 ## 3. Việc cần làm tiếp theo (theo `docs/backlog.md`)
 
-1. **M6 — F11**: HUD Canvas (Screen Space Overlay) + `HUDController` subscribe `PlayerHealth.OnHealthChanged` và `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt`; hiển thị HP/Coins/Key, thông báo "Cần chìa khóa!" và Victory + hướng dẫn R. Victory freeze + R restart đã hoạt động từ M5.
-2. **M7 — F12**: playtest & tune.
+1. **M7 — F12**: playtest & tune (movement, combat, enemy, level), rà edge case (spam Space/J/R, chết khi đang nhảy/đánh, chết sát mép, nhiều enemy, pickup khi HP đầy, cửa khóa), dọn log; cập nhật số liệu nếu cần.
 
 Lưu ý khi làm tiếp:
+
+- HUD dùng `UnityEngine.UI.Text` (legacy) + font built-in `LegacyRuntime.ttf`, `HUD Canvas` Screen Space Overlay; nếu đổi sang TMP/TextMeshPro phải import TMP Essentials trước. Không có EventSystem/UI input module vì HUD không có button; thêm click UI sau này phải dùng `InputSystemUIInputModule`.
 
 - `Player` chưa có prefab; `PlayerCombat` đã có trong scene (không phải prefab). Khi tạo `Player.prefab` sau này nhớ giữ `AttackPoint` + các reference `PlayerCombat`.
 - Victory (M5) đã khóa Player/Enemy trong `GameManager.Win()`; Orc_1 vẫn tuần tra cả nền B (đi qua vùng gai vì Hazard chỉ ảnh hưởng Player).

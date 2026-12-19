@@ -16,7 +16,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F08 | Coin, Health Pickup, Key Pickup | P0 | M5 | Xong — `Coin`/`HealthPickup`/`KeyPickup` + prefab + 10 Coin/1 Health/1 Key; smoke test Play mode pass |
 | F09 | Checkpoint | P0 | M5 | Xong — `Checkpoint` đổi màu, respawn start/checkpoint; smoke test Play mode pass |
 | F10 | Exit Door & điều kiện thắng | P0 | M5 | Xong logic — `ExitDoor` + `GameManager.Win()`/`OnLockedDoorAttempt`; HUD thông báo làm ở M6 |
-| F11 | HUD & Victory/Restart flow | P0 | M6 | Todo |
+| F11 | HUD & Victory/Restart flow | P0 | M6 | Xong — `HUDController` + `HUD Canvas`; smoke test Play mode pass |
 | F12 | Playtest, tune số liệu, sửa edge case | P0 | M7 | Todo |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
