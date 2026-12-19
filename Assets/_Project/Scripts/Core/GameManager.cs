@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -39,6 +40,7 @@ public class GameManager : MonoBehaviour
     private InputAction _restartAction;
     private InputAction _pauseAction;
     private readonly List<EnemyController> _pausedEnemies = new List<EnemyController>();
+    private Coroutine _hitStopRoutine;
 
     private void Awake()
     {
@@ -183,6 +185,34 @@ public class GameManager : MonoBehaviour
         StopEnemiesForVictory();
         OnStateChanged?.Invoke(CurrentState);
         OnVictory?.Invoke();
+    }
+
+    public void TriggerHitStop(float duration)
+    {
+        if (CurrentState != GameState.Playing || duration <= 0f)
+        {
+            return;
+        }
+
+        if (_hitStopRoutine != null)
+        {
+            StopCoroutine(_hitStopRoutine);
+        }
+
+        _hitStopRoutine = StartCoroutine(HitStopRoutine(duration));
+    }
+
+    private IEnumerator HitStopRoutine(float duration)
+    {
+        Time.timeScale = 0f;
+        yield return new WaitForSecondsRealtime(duration);
+
+        if (CurrentState != GameState.Paused)
+        {
+            Time.timeScale = 1f;
+        }
+
+        _hitStopRoutine = null;
     }
 
     public void TogglePause()

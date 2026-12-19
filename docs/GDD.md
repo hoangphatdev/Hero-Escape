@@ -57,7 +57,8 @@
 - **Attack**: bấm `J` khi hết cooldown 0.35s `[ASSUMPTION]` → quét hitbox trước mặt (OverlapBox/OverlapCircle trên layer Enemy) → gây 1 sát thương `[ASSUMPTION]`.
 - Mỗi đòn đánh chỉ gây sát thương cho mỗi enemy tối đa 1 lần.
 - `PlayerHealth` và `EnemyHealth` cùng implement interface `IDamageable` (`TakeDamage(int damageAmount, Vector2 sourcePosition)`).
-- Có hit feedback cơ bản: flash màu sprite khi trúng đòn (không cần particle/screen shake trong MVP).
+- Có hit feedback cơ bản: flash màu sprite khi trúng đòn.
+- **Game feel (M13)**: hit stop rất ngắn khi trúng đòn, screen shake theo mức sát thương, particle khi hit, damage number nổi, effect chém, vệt dash và bụi khi tiếp đất.
 - **Bộ 3 kỹ năng (M9)**:
   - `J` — Đánh tay: đòn cận chiến cơ bản, cooldown 0.35s, damage 1.
   - `K` — Dash xuyên quái: lướt nhanh về hướng mặt, bỏ qua va chạm với quái trong lúc lướt, gây damage 1 cho mỗi quái trúng tối đa 1 lần; cooldown 2.5s.

@@ -83,6 +83,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damageAmount);
         OnHealthChanged?.Invoke(CurrentHealth, _maxHealth);
+        CombatFeedback.Instance?.PlayPlayerHit(transform.position);
 
         if (CurrentHealth <= 0)
         {

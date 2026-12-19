@@ -5269,6 +5269,7 @@ GameObject:
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
   - component: {fileID: 519420033}
+  - component: {fileID: 519420034}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -5426,6 +5427,20 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   CustomBlends: {fileID: 0}
+--- !u!114 &519420034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ddc2c8011605bd1e94d94a45ac50e59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShake
+  _maxOffset: 0.25
+  _decaySpeed: 2.2
 --- !u!1 &546778912
 GameObject:
   m_ObjectHideFlags: 0
@@ -8109,6 +8124,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1279539810}
   - component: {fileID: 1279539809}
+  - component: {fileID: 1279539811}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -8147,6 +8163,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1279539811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1279539808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d87a25b887db26e3e81798a3ec70b1da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatFeedback
+  _cameraShake: {fileID: 519420034}
+  _hitParticleCount: 6
+  _particleLifetime: 0.35
+  _damageTextLifetime: 0.6
+  _slashLifetime: 0.12
+  _dashTrailInterval: 0.03
+  _dashTrailLifetime: 0.2
 --- !u!1 &1282423689
 GameObject:
   m_ObjectHideFlags: 0

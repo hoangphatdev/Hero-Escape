@@ -276,12 +276,18 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        bool wasGrounded = _isGrounded;
         _isGrounded = Physics2D.OverlapBox(_groundCheck.position, _groundCheckSize, 0f, _groundLayer) != null;
 
         if (_isGrounded)
         {
             _lastGroundedTime = Time.time;
             _canCutJump = false;
+
+            if (!wasGrounded && _rigidbody != null && _rigidbody.linearVelocity.y < -0.5f)
+            {
+                CombatFeedback.Instance?.PlayLandingDust(_groundCheck.position);
+            }
         }
     }
 

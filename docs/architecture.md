@@ -166,6 +166,17 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `UpgradeSkill1/2/3` (Button): 1/2/3 — chỉ dùng khi `Skill Panel` đang mở (M12).
 - `PlayerInput` trên Player: Actions = asset trên, Default Map = `Player`, Behavior = **Invoke C# Events**.
 
+### 3.10 Game feel & feedback (`Utilities/`, M13)
+
+- **`CameraShake.cs`** (Main Camera, `[DefaultExecutionOrder(1000)]`): trauma-based shake, `Shake(amount)` cộng dồn clamp 0..1; `LateUpdate` giảm trauma theo `Time.unscaledDeltaTime` và cộng offset ngẫu nhiên vào transform sau khi CinemachineBrain cập nhật. `Instance` reset trong `Awake`/`OnDestroy`.
+- **`CombatFeedback.cs`** (trên `GameManager` object): singleton, tạo sprite vuông trắng runtime; API:
+  - `PlayEnemyHit(position, color, damage)`: `GameManager.TriggerHitStop(0.04s)` + shake 0.35 + particle + damage number.
+  - `PlayPlayerHit(position)`: hit stop 0.06s + shake 0.7 + particle đỏ.
+  - `PlaySlash(center, size)`, `PlayDashTrail(position, flipX)`, `PlayLandingDust(position)`.
+  - Effect dùng `Time.unscaledDeltaTime` nên vẫn chạy trong hit stop; tự destroy sau lifetime (particle 0.35s, damage text 0.6s, slash 0.12s, trail 0.2s).
+- **`GameManager.TriggerHitStop(duration)`**: coroutine `Time.timeScale = 0` trong `duration` realtime rồi trả `1` (trừ khi đang Paused); bỏ qua khi không ở state `Playing`.
+- **Hook**: `EnemyHealth.TakeDamage` → `PlayEnemyHit`; `PlayerHealth.TakeDamage` → `PlayPlayerHit`; `PlayerCombat.TryAttack` → `PlaySlash`; `PlayerCombat` dash coroutine → `PlayDashTrail`; `PlayerController` khi tiếp đất → `PlayLandingDust`.
+
 ## 4. Entity & state
 
 | Entity | States | Chuyển state chính | Ghi chú |
@@ -199,8 +210,8 @@ Giữ layer hiện có: 3 `Enemy`, 5 `UI`, 6 `Ground`. **Thêm layer mới** tro
 ```text
 Level01.unity
 ├── --- SYSTEMS ---
-│   ├── GameManager                (GameManager, refs Player/PlayerInput)
-│   ├── Main Camera                (Camera + CinemachineBrain)
+│   ├── GameManager                (GameManager + CombatFeedback, refs Player/PlayerInput)
+│   ├── Main Camera                (Camera + CinemachineBrain + CameraShake)
 │   ├── CinemachineCamera          (target Player, PositionComposer, Confiner2D)
 │   ├── CameraBounds               (BoxCollider2D/PolygonCollider2D)
 │   └── HUD Canvas                 (Canvas Overlay + CanvasScaler + GraphicRaycaster + HUDController; 6 Text con: Health/Score/Key/Message/Hint/Skill; Skill Panel; Pause Panel)

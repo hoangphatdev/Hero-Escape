@@ -269,7 +269,9 @@ public class PlayerCombat : MonoBehaviour
         _nextAttackTime = Time.time + Mathf.Max(0f, BasicCooldown);
 
         _damagedTargets.Clear();
-        DamageInBox(GetAttackCenter(), _attackSize, BasicDamage, _damagedTargets);
+        Vector2 attackCenter = GetAttackCenter();
+        DamageInBox(attackCenter, _attackSize, BasicDamage, _damagedTargets);
+        CombatFeedback.Instance?.PlaySlash(attackCenter, _attackSize);
     }
 
     public void TryDash()
@@ -319,6 +321,7 @@ public class PlayerCombat : MonoBehaviour
         {
             Vector2 center = (Vector2)transform.position + new Vector2(direction * _dashHitOffset, 0f);
             DamageInBox(center, _dashHitSize, DashDamage, _dashTargets);
+            CombatFeedback.Instance?.PlayDashTrail(transform.position, _playerController != null && !_playerController.IsFacingRight);
             yield return null;
         }
 
