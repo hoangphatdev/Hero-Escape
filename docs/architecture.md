@@ -80,16 +80,18 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 ### 3.4 EnemyController + EnemyHealth (`Gameplay/Enemy/`)
 
 - **EnemyHealth.cs**: implement `IDamageable`; `_maxHealth=3`; bỏ qua damage khi đã chết hoặc `damageAmount <= 0`; `TakeDamage(int, Vector2)` trừ máu, flash sprite (mặc định đỏ 0.1s rồi trả màu gốc), invoke `OnDamaged(int current, int max)` và `OnDied` khi HP về 0; không tự destroy (để `EnemyController` xử lý death). Không có invulnerability.
-- **EnemyController.cs** (FSM enum): `Patrol`, `Chase`, `Attack`, `Hurt`, `Dead`.
-  - `Patrol`: đi qua lại với tốc độ `patrolSpeed=2`; đổi hướng khi chạm tường hoặc mép nền (raycast/ BoxCast xuống trước mặt trên layer Ground); có `_leftPoint`/`_rightPoint` hoặc tự dò.
-  - `Chase`: nếu player còn sống và khoảng cách ≤ `detectionRange=5` (và cùng độ cao tương đối, có thể bỏ qua trong MVP); di chuyển về phía player với `chaseSpeed=3`; kiểm tra mép nền để không rơi.
-  - `Attack`: khi khoảng cách ≤ `attackRange=1.2`; gọi `PlayerHealth.TakeDamage(1, transform.position)` theo cooldown `1s`; có thể có knockback nhẹ cho player.
-  - `Hurt`: khi nhận đòn, dừng lại ngắn `0.2s`, knockback nhẹ, quay về Chase/Patrol.
-  - `Dead`: HP ≤ 0 → tắt collider, tắt script/controller, destroy sau `0.3s` hoặc ngay lập tức `[ASSUMPTION]`.
-  - Mất target (player chết/respawn xa) → quay về Patrol.
-- **Components trên Enemy**: `Rigidbody2D` (Dynamic, Freeze Rotation, gravity 1), `BoxCollider2D`, `SpriteRenderer`, `EnemyHealth`, `EnemyController`.
-- **Config**: `_patrolSpeed`, `_chaseSpeed`, `_detectionRange`, `_attackRange`, `_attackDamage=1`, `_attackCooldown=1`, `_playerLayer`/`_groundLayer`.
-- **Tìm Player**: tham chiếu `Transform _player` gán trong Inspector hoặc lấy từ `GameManager.Player` lúc `Start`; không `Find` mỗi frame.
+- **EnemyController.cs** (FSM enum `EnemyState`): `Patrol`, `Chase`, `Attack`, `Hurt`, `Dead`; public `CurrentState`.
+  - **Chung**: `Rigidbody2D` Dynamic, gravity 1, Freeze Rotation, Interpolate, Continuous; di chuyển ngang bằng `linearVelocity.x` trong `FixedUpdate`, giữ `linearVelocity.y`; `_groundLayer` = Ground. Kiểm tra `HasWallAhead` (raycast ngang layer Ground, `halfWidth + _wallCheckDistance`) và `HasGroundAhead` (raycast xuống trước mặt `halfWidth + _edgeLookAhead`, dài `halfHeight + _groundCheckDepth`) để không đi vào tường/rơi mép nền.
+  - `Patrol`: đi qua lại `_patrolSpeed=2`; khi `IsBlocked` hướng hiện tại thì quay đầu (nếu hướng ngược lại không bị chặn), cập nhật `SpriteRenderer.flipX`.
+  - `Chase`: khi Player còn sống, `|Δy| <= _verticalDetectionTolerance=1.5` và khoảng cách ≤ `_detectionRange=5`; đi về phía Player với `_chaseSpeed=3`; gặp tường/mép thì dừng (`velocity.x=0`), không rơi.
+  - `Attack`: khi khoảng cách ≤ `_attackRange=1.2`; quay mặt về Player, đứng yên; khi `Time.time >= _nextAttackTime` gọi `PlayerHealth.TakeDamage(_attackDamage=1, transform.position)` và đặt `_nextAttackTime = Time.time + _attackCooldown=1` (PlayerHealth tự xử lý bất tử 1s + knockback).
+  - `Hurt`: subscribe `EnemyHealth.OnDamaged`/`OnDied` trong `OnEnable`/`OnDisable`; khi trúng đòn (không lethal) vào Hurt `_hurtDuration=0.2s`, knockback ngang `_hurtKnockbackSpeed=2.5` ra xa Player (raycast chặn ở mép/tường để không văng khỏi nền), không tấn công; hết thời gian quay lại Chase/Attack/Patrol.
+  - `Dead`: HP ≤ 0 → `EnemyHealth.IsDead` → tắt `BoxCollider2D`, `linearVelocity = 0`, `Rigidbody2D.simulated = false`, tắt `EnemyController` (`enabled = false`), `Destroy(gameObject, _deadDestroyDelay=0.3s)`.
+  - Mất target (Player chết/không còn `IsDead`, ngoài tầm hoặc khác độ cao) → quay về Patrol; `_nextAttackTime` reset trong `OnEnable`.
+- **Components trên Enemy prefab**: `SpriteRenderer` (Enemy.png, Sprites-Default material như Player), `Rigidbody2D`, `BoxCollider2D` (0.7x1.4), `EnemyHealth`, `EnemyController`. Layer Enemy, tag Enemy.
+- **Config (`EnemyController`)**: `_patrolSpeed=2`, `_chaseSpeed=3`, `_edgeLookAhead=0.15`, `_groundCheckDepth=0.3`, `_wallCheckDistance=0.08`, `_detectionRange=5`, `_verticalDetectionTolerance=1.5`, `_attackRange=1.2`, `_attackDamage=1`, `_attackCooldown=1`, `_hurtDuration=0.2`, `_hurtKnockbackSpeed=2.5`, `_deadDestroyDelay=0.3`, `_player`, `_enemyHealth`, `_rigidbody`, `_bodyCollider`, `_spriteRenderer`, `_groundLayer`.
+- **Tìm Player**: ưu tiên `_player` gán trong Inspector; nếu null thì tìm `GameObject.FindGameObjectWithTag("Player")` **một lần** trong `Awake` và cache `PlayerHealth` (không Find mỗi frame).
+- **Prefab & scene**: `Assets/_Project/Prefabs/Enemy.prefab` (guid `d87b0f6e8a5189c8e982afd7f5f7f37a`); 2 instance dưới root `Enemies` trong `Level01`: `Orc_1` tại `(14, 0.8, 0)` trên nền B, `Orc_2` tại `(34, 2.8, 0)` trên plateau. `_player` trong prefab để null (fallback tag).
 
 ### 3.5 Level & interactables (`Gameplay/Level/`)
 

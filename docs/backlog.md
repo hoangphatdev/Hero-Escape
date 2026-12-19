@@ -12,7 +12,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F04 | Camera follow & confiner | P0 | M2 | Xong — follow + confiner đã test Play mode |
 | F05 | Player combat (cận chiến) | P0 | M3 | Xong — `PlayerCombat` + `AttackPoint` đã test Play mode (J, cooldown, hướng, dedup) |
 | F06 | Player health, damage & respawn | P0 | M3 | Một phần — `PlayerHealth` (M2) + `EnemyHealth` (M3) xong; còn nối checkpoint/GameManager ở M5 |
-| F07 | Enemy Orc (FSM) | P0 | M4 | Todo |
+| F07 | Enemy Orc (FSM) | P0 | M4 | Xong — `EnemyController` + `Enemy.prefab` + 2 Orc; đã test Play mode |
 | F08 | Coin, Health Pickup, Key Pickup | P0 | M5 | Todo |
 | F09 | Checkpoint | P0 | M5 | Todo |
 | F10 | Exit Door & điều kiện thắng | P0 | M5 | Todo |
