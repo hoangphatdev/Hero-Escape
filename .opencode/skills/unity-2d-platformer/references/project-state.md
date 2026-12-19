@@ -1,10 +1,10 @@
 # Trạng thái project Hero-Escape (snapshot)
 
-Cập nhật lần cuối: 2026-12-19 (sau khi hoàn thành **M2 — F03/F04**, kèm một phần **F06**).
+Cập nhật lần cuối: 2026-12-19 (sau khi hoàn thành **M3 — F05/F06**: `PlayerCombat`, `AttackPoint`, `EnemyHealth`).
 
 ## 1. Trạng thái tổng quan
 
-Project đã dựng nền **M0 + M1 + M2** theo `docs/GDD.md`, `docs/architecture.md`, `docs/backlog.md`. Đã compile và **Play mode smoke test** thành công bằng Unity `6000.6.12f1` batchmode (di chuyển/nhảy, hazard, kill zone respawn, camera follow + confiner).
+Project đã dựng nền **M0 + M1 + M2 + M3** theo `docs/GDD.md`, `docs/architecture.md`, `docs/backlog.md`. Đã compile và **Play mode smoke test** thành công bằng Unity `6000.6.12f1` batchmode (di chuyển/nhảy, hazard, kill zone respawn, camera follow + confiner, đánh J, cooldown, hướng đánh, dedup collider, EnemyHealth + flash/event).
 
 `Assets/` hiện có:
 
@@ -29,19 +29,21 @@ Project đã dựng nền **M0 + M1 + M2** theo `docs/GDD.md`, `docs/architectur
         - Nền D: cols 42..57 mặt trên y=0 (tường phải col 57 cao tới y=5; chỗ Exit Door sau này quanh x≈50–52).
     - `Hazards` (root) → `Spike_1` world (8.5, 0.25), `Spike_2` world (9.5, 0.25): layer 9 Hazard, scale (1, 0.5, 1), `SpriteRenderer` HazardSpikes.png sortingOrder 1, `BoxCollider2D` size 1x1 **trigger**, `Hazard` (`_damage = 1`). Phủ world x[8..10], y[0..0.5].
     - `KillZone` world (25, -6.5), layer 0: `BoxCollider2D` size (70, 2) **trigger** (world x[-10..60], y[-7.5..-5.5]), script `KillZone`.
-    - `Player` (layer 7, tag `Player`, position (-4, 0.8, 0)): `SpriteRenderer` (Player.png, flipX), `Rigidbody2D` (Dynamic, gravityScale 3, Freeze Rotation Z, Interpolate, Continuous), `BoxCollider2D` (0.7x1.4), `PlayerInput` (Invoke C# Events, Default Map `Player`, Default Scheme `Keyboard&Mouse`), `PlayerController` (groundCheck = `GroundCheck`, groundLayer = Ground bit 64, tham chiếu PlayerInput + SpriteRenderer), `PlayerHealth` (`_maxHealth=5`, invuln 1s, respawn invuln 1s, flash 0.1s, knockback ngang 6/dọc 4, control lock 0.15s, `_spriteRenderer` đã gán). Child `GroundCheck` local (0,-0.72,0).
-    - Không còn object tạm `TestGround`/`TestWall`/`TestCeiling`.
+    - `Player` (layer 7, tag `Player`, position (-4, 0.8, 0)): `SpriteRenderer` (Player.png, flipX), `Rigidbody2D` (Dynamic, gravityScale 3, Freeze Rotation Z, Interpolate, Continuous), `BoxCollider2D` (0.7x1.4), `PlayerInput` (Invoke C# Events, Default Map `Player`, Default Scheme `Keyboard&Mouse`), `PlayerController` (groundCheck = `GroundCheck`, groundLayer = Ground bit 64, tham chiếu PlayerInput + SpriteRenderer), `PlayerHealth` (`_maxHealth=5`, invuln 1s, respawn invuln 1s, flash 0.1s, knockback ngang 6/dọc 4, control lock 0.15s, `_spriteRenderer` đã gán), `PlayerCombat` (`_attackPoint` = child `AttackPoint`, `_attackSize=(1, 0.8)`, `_attackDamage=1`, `_attackCooldown=0.35`, `_enemyLayer` = Enemy bit 8, `_playerInput`, `_playerController` đã gán). Children: `GroundCheck` local (0,-0.72,0), `AttackPoint` local (0.65, 0, 0).
+    - Không còn object tạm `TestGround`/`TestWall`/`TestCeiling`. Chưa có enemy object/prefab trong scene (M4).
   - `Scripts/`:
     - `Core/IDamageable.cs` (guid `353e86ffc49b42b2b3b360b66566768a`): `void TakeDamage(int damageAmount, Vector2 sourcePosition)`.
     - `Gameplay/Player/PlayerController.cs` (guid `f21d67b515b34ba4bdfbaf719303810e`): `Move`/`Jump` qua PlayerInput events, move ngang `linearVelocity`, ground check `OverlapBox`, flip, coyote 0.1s, jump buffer 0.1s, variable jump (cut 0.5), gravity 3 lên / 4.5 rơi, không double jump; public `IsGrounded`, `IsFacingRight`, `FacingDirection`, `ResetMovementState()`, `ApplyKnockback(Vector2 velocity, float horizontalControlLockDuration)` (khóa điều khiển ngang tạm thời).
     - `Gameplay/Player/PlayerHealth.cs` (guid `24724ddf15d0409cb6b75d2d0ad34042`): `IDamageable`, event `OnHealthChanged(int current, int max)` / `OnDied`, `CurrentHealth`, `MaxHealth`, `IsDead`, `IsInvulnerable`, `TakeDamage` (invuln 1s, blink sprite mỗi 0.1s, knockback), `Heal`, `Kill`, `SetRespawnPoint(Vector3)`, `Respawn(Vector3)` (hiện respawn ngay lập tức, reset velocity + movement state + đầy máu + invuln 1s). Hiện `_respawnPosition` khởi tạo = vị trí start Player; checkpoint/GameManager sẽ nối ở M5.
+    - `Gameplay/Player/PlayerCombat.cs` (guid `99211863fc9b4c5e89c78c83bd7b83f1`): subscribe action `Attack` (J) trong `OnEnable`/`OnDisable`; `TryAttack()` public, cooldown 0.35s, `OverlapBoxAll` size (1, 0.8) tại `AttackPoint` mirror theo `PlayerController.FacingDirection` trên layer Enemy, `GetComponentInParent<IDamageable>()` + `HashSet<IDamageable>` chống trúng trùng, gọi `TakeDamage(1, playerPos)`.
+    - `Gameplay/Enemy/EnemyHealth.cs` (guid `909b1ded7f3c4e2eaf4b44d157767ccf`): `IDamageable`, `_maxHealth=3`, `CurrentHealth`, `MaxHealth`, `IsDead`, events `OnDamaged(int current, int max)` / `OnDied`; `TakeDamage` bỏ qua khi chết/≤0, flash màu đỏ 0.1s rồi trả màu gốc, không tự destroy. Chưa gắn vào object nào trong scene (M4).
     - `Gameplay/Level/Hazard.cs` (guid `6d3b12f9a2be490a8642f5a14f5406a4`): `OnTriggerStay2D` với collider tag `Player` → `PlayerHealth.TakeDamage(_damage, transform.position)`.
     - `Gameplay/Level/KillZone.cs` (guid `85585ff10c924dccb9b74d0d19cc2c0c`): `OnTriggerEnter2D` với Player → `PlayerHealth.Kill()`.
-    - `Gameplay/Enemy/`, `UI/`, `Utilities/` — trống (chưa có script).
+    - `UI/`, `Utilities/` — trống (chưa có script).
   - `Sprites/Placeholder/` — placeholder PNG 16 PPU, spriteMode Single: `Player.png` (16x24), `Enemy.png` (16x24), `Coin.png`, `Key.png`, `HealthPickup.png`, `GroundTile.png`, `HazardSpikes.png` (16x16), `ExitDoor.png`, `Checkpoint.png` (16x32).
 - `EditorBuildSettings.asset`: `m_Scenes` chứa `Assets/_Project/Scenes/Level01.unity`.
 
-Chưa có: `PlayerCombat`, `EnemyHealth`, `EnemyController`, prefab (chưa có `Player.prefab`), Checkpoint/ExitDoor/Coin/HealthPickup/KeyPickup, GameManager, HUD/Canvas, audio, tests cố định trong repo.
+Chưa có: `EnemyController`, prefab (chưa có `Player.prefab`, `Enemy.prefab`), Checkpoint/ExitDoor/Coin/HealthPickup/KeyPickup, GameManager, HUD/Canvas, audio, tests cố định trong repo.
 
 ## 2. Project settings hiện tại
 
@@ -56,15 +58,15 @@ Chưa có: `PlayerCombat`, `EnemyHealth`, `EnemyController`, prefab (chưa có `
 
 ## 3. Việc cần làm tiếp theo (theo `docs/backlog.md`)
 
-1. **M3 — F05/F06**: `PlayerCombat` (child `AttackPoint`, action `Attack` J, cooldown 0.35s, `OverlapBox` layer Enemy, gọi `IDamageable.TakeDamage(1, playerPos)`, mỗi enemy tối đa 1 lần/đòn); `EnemyHealth` (HP 3, event `OnDamaged`/`OnDied`, flash, không tự destroy). `PlayerHealth` đã xong phần chính; sẽ nối `SetRespawnPoint` với Checkpoint/GameManager ở M5.
-2. **M4 — F07**: `EnemyController` FSM (Patrol/Chase/Attack/Hurt/Dead), `Enemy.prefab`, đặt 2 Orc trong `Level01` (Orc 1 quanh x≈14 trên nền B; Orc 2 trên plateau khu chìa khóa).
-3. **M5 — F08–F10**: Coin/HealthPickup/KeyPickup/Checkpoint/ExitDoor, `GameManager` (score, key, checkpoint, respawn, state, R restart). Vị trí dự kiến: checkpoint quanh x≈24 (nền C), key trên plateau x≈34–36, exit door quanh x≈50–52 (nền D), 8–10 coin rải dọc đường, 1 health pickup, kill zone/checkpoint start đã sẵn.
-4. **M6 — F11**: HUD Canvas + `HUDController`, Victory/Restart flow.
-5. **M7 — F12**: playtest & tune.
+1. **M4 — F07**: `EnemyController` FSM (Patrol/Chase/Attack/Hurt/Dead), subscribe `EnemyHealth.OnDamaged/OnDied`; `Enemy.prefab` (Rigidbody2D, BoxCollider2D, SpriteRenderer Enemy.png, EnemyHealth, EnemyController); đặt 2 Orc trong `Level01` (Orc 1 quanh x≈14 trên nền B; Orc 2 trên plateau khu chìa khóa). Orc dùng `PlayerHealth.TakeDamage(1, transform.position)` theo cooldown 1s; không rơi mép nền.
+2. **M5 — F08–F10**: Coin/HealthPickup/KeyPickup/Checkpoint/ExitDoor, `GameManager` (score, key, checkpoint, respawn, state, R restart). Vị trí dự kiến: checkpoint quanh x≈24 (nền C), key trên plateau x≈34–36, exit door quanh x≈50–52 (nền D), 8–10 coin rải dọc đường, 1 health pickup, kill zone/checkpoint start đã sẵn. Nối `PlayerHealth.SetRespawnPoint` với Checkpoint/GameManager.
+3. **M6 — F11**: HUD Canvas + `HUDController`, Victory/Restart flow.
+4. **M7 — F12**: playtest & tune.
 
 Lưu ý khi làm tiếp:
 
-- `Player` chưa có prefab; khi thêm `PlayerCombat`/`AttackPoint` nhớ gán `PlayerInput` action `Attack` qua C# events (subscribe/unsubscribe đúng vòng đời như `PlayerController`).
+- `Player` chưa có prefab; `PlayerCombat` đã có trong scene (không phải prefab). Khi tạo `Player.prefab` sau này nhớ giữ `AttackPoint` + các reference `PlayerCombat`.
+- Smoke test M3 xác nhận: J trúng Orc trước mặt (HP 3→2→1→0), cooldown chặn spam, Orc sau lưng không trúng, quay trái đánh trúng bên trái, nhiều collider cùng enemy chỉ trừ 1 HP, flash trả màu gốc sau 0.1s, `OnDamaged`/`OnDied` đúng, EnemyHealth không tự hủy. Khi test input batchmode phải tạm đặt `editorInputBehaviorInPlayMode = AllDeviceInputAlwaysGoesToGameView` + `backgroundBehavior = IgnoreFocus` và dùng keyboard thiết bị test riêng (đã xoá harness tạm, nhớ khôi phục settings sau khi test).
 - Camera đã target Player + confiner khít `CameraBounds` `x[-8..58], y[-5..8]`; nếu thay đổi kích thước level phải cập nhật cả tilemap và `CameraBounds` + `KillZone`.
 - `PlayerController` khóa ghi đè vận tốc ngang khi `ApplyKnockback`; knockback từ enemy cũng nên gọi `PlayerHealth.TakeDamage` (tự gọi `ApplyKnockback`).
 - `PlayerHealth.Respawn` hiện về `_respawnPosition` (mặc định = start); `SetCheckpoint`/`GameManager` cần gọi `SetRespawnPoint` khi checkpoint kích hoạt và khi start.

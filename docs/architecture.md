@@ -58,11 +58,11 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 
 ### 3.2 PlayerCombat (`Gameplay/Player/PlayerCombat.cs`)
 
-- **Input**: `Attack` (Button `J`).
-- **Xử lý**: kiểm tra `Time.time >= _nextAttackTime`; đặt cooldown `0.35s`; gọi `Physics2D.OverlapBoxAll` tại `_attackPoint` với `_attackRange`/`_attackSize` trên layer Enemy; mỗi enemy gọi `GetComponentInParent<IDamageable>().TakeDamage(1, transform.position)` một lần duy nhất (dùng `HashSet` hoặc mảng nhỏ để tránh trúng 2 collider cùng enemy nếu có).
-- **Config**: `_attackPoint`, `_attackRange=0.8`, `_attackDamage=1`, `_attackCooldown=0.35`, `_enemyLayer` (layer Enemy).
-- **Không** dùng animation event trong MVP; damage xảy ra ngay khi bấm (đơn giản, dễ test).
-- **Feedback**: có thể gọi `PlayerAnimation.PlayAttackFlash()` hoặc bỏ qua trong MVP.
+- **Input**: `Attack` (Button `J`) qua `PlayerInput.actions.FindAction("Attack")`; subscribe `performed` trong `OnEnable`, unsubscribe trong `OnDisable`.
+- **Xử lý**: `TryAttack()` kiểm tra `Time.time >= _nextAttackTime`; đặt cooldown `0.35s`; `Physics2D.OverlapBoxAll` tại tâm attack (vị trí `_attackPoint` mirror theo `PlayerController.IsFacingRight`, mặc định lệch `0.65` về phía trước) với `_attackSize=(1, 0.8)` trên `_enemyLayer` (layer Enemy); mỗi `GetComponentInParent<IDamageable>()` gọi `TakeDamage(1, transform.position)` một lần duy nhất (dùng `HashSet<IDamageable>` để tránh trùng khi 1 enemy có nhiều collider).
+- **Config**: `_attackPoint`, `_attackSize=(1, 0.8)`, `_attackDamage=1`, `_attackCooldown=0.35`, `_enemyLayer` (layer Enemy), `_playerInput`, `_playerController`.
+- **Không** dùng animation event trong MVP; damage xảy ra ngay khi bấm (đơn giản, dễ test). Có `TryAttack()` public và gizmo vẽ hitbox khi chọn Player.
+- **Feedback**: chưa có visual cho Player; EnemyHealth tự flash màu khi trúng đòn.
 
 ### 3.3 PlayerHealth (`Gameplay/Player/PlayerHealth.cs`, implement `IDamageable`)
 
@@ -79,7 +79,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 
 ### 3.4 EnemyController + EnemyHealth (`Gameplay/Enemy/`)
 
-- **EnemyHealth.cs**: implement `IDamageable`; `_maxHealth=3`; `TakeDamage(int, Vector2)` trừ máu, invoke `OnDamaged`/`OnDied`; flash sprite; không tự destroy (để `EnemyController` xử lý death).
+- **EnemyHealth.cs**: implement `IDamageable`; `_maxHealth=3`; bỏ qua damage khi đã chết hoặc `damageAmount <= 0`; `TakeDamage(int, Vector2)` trừ máu, flash sprite (mặc định đỏ 0.1s rồi trả màu gốc), invoke `OnDamaged(int current, int max)` và `OnDied` khi HP về 0; không tự destroy (để `EnemyController` xử lý death). Không có invulnerability.
 - **EnemyController.cs** (FSM enum): `Patrol`, `Chase`, `Attack`, `Hurt`, `Dead`.
   - `Patrol`: đi qua lại với tốc độ `patrolSpeed=2`; đổi hướng khi chạm tường hoặc mép nền (raycast/ BoxCast xuống trước mặt trên layer Ground); có `_leftPoint`/`_rightPoint` hoặc tự dò.
   - `Chase`: nếu player còn sống và khoảng cách ≤ `detectionRange=5` (và cùng độ cao tương đối, có thể bỏ qua trong MVP); di chuyển về phía player với `chaseSpeed=3`; kiểm tra mép nền để không rơi.

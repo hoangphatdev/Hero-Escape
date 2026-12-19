@@ -10,8 +10,8 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F02 | Player movement & jump feel | P0 | M1 | Xong — đã test di chuyển/nhảy trong Play mode |
 | F03 | Level placeholder + bẫy + kill zone | P0 | M2 | Xong — Tilemap + Hazard + KillZone đã test Play mode |
 | F04 | Camera follow & confiner | P0 | M2 | Xong — follow + confiner đã test Play mode |
-| F05 | Player combat (cận chiến) | P0 | M3 | Todo |
-| F06 | Player health, damage & respawn | P0 | M3 | Một phần — `PlayerHealth` xong (damage, invuln, flash, knockback, Heal, Kill/Respawn); còn `EnemyHealth`, nối checkpoint/GameManager |
+| F05 | Player combat (cận chiến) | P0 | M3 | Xong — `PlayerCombat` + `AttackPoint` đã test Play mode (J, cooldown, hướng, dedup) |
+| F06 | Player health, damage & respawn | P0 | M3 | Một phần — `PlayerHealth` (M2) + `EnemyHealth` (M3) xong; còn nối checkpoint/GameManager ở M5 |
 | F07 | Enemy Orc (FSM) | P0 | M4 | Todo |
 | F08 | Coin, Health Pickup, Key Pickup | P0 | M5 | Todo |
 | F09 | Checkpoint | P0 | M5 | Todo |
