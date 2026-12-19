@@ -75,7 +75,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `Kill()` (dùng cho kill zone/fall): nếu chưa chết → đặt máu về 0 và invoke `OnDied` (không cần knockback).
 - **Event**: `event Action<int, int> OnHealthChanged` (current, max), `event Action OnDied`.
 - **Ai gọi**: `Hazard`, `EnemyController` (attack), `KillZone` (hoặc PlayerHealth tự check `transform.position.y < killY`), `HealthPickup`.
-- **Respawn**: MVP respawn **ngay lập tức** (không chờ) tại `_respawnPosition` (hiện mặc định = vị trí start của Player; `Checkpoint`/`GameManager` ở M5 sẽ gọi `SetRespawnPoint`). `Respawn` reset vị trí, `linearVelocity = 0`, hồi đầy máu, bất tử 1s, reset trạng thái movement. Knockback gọi `PlayerController.ApplyKnockback(velocity, lockDuration)` (khóa điều khiển ngang 0.15s để không bị `FixedUpdate` ghi đè vận tốc ngang).
+- **Respawn**: MVP respawn **ngay lập tức** (không chờ) tại `_respawnPosition` (khởi tạo = vị trí start của Player; `GameManager.Start` gọi `SetRespawnPoint` với điểm start, `GameManager.SetCheckpoint` cập nhật khi Checkpoint kích hoạt). `Respawn` reset vị trí, `linearVelocity = 0`, hồi đầy máu, bất tử 1s, reset trạng thái movement. Knockback gọi `PlayerController.ApplyKnockback(velocity, lockDuration)` (khóa điều khiển ngang 0.15s để không bị `FixedUpdate` ghi đè vận tốc ngang).
 
 ### 3.4 EnemyController + EnemyHealth (`Gameplay/Enemy/`)
 
@@ -98,27 +98,28 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Tilemap**: `Grid` → `Tilemap_Ground` (TilemapRenderer sortingOrder -10 + TilemapCollider2D compositeOperation Merge + CompositeCollider2D Polygons + Rigidbody2D Static), layer Ground, tag Ground. Placeholder tile asset `Assets/_Project/Tilemaps/GroundTile.asset` (Tile, ColliderType Grid) tạo từ `GroundTile.png`.
 - **Hazard.cs** (hoặc `SpikeHazard`): trigger/collider layer Hazard; khi va chạm Player → `PlayerHealth.TakeDamage(1, transform.position)` (PlayerHealth tự xử lý invulnerability nên đứng trên gai không mất máu liên tục).
 - **KillZone.cs**: `BoxCollider2D` trigger dưới đáy màn (hoặc so sánh `player.position.y < killY` trong `PlayerHealth`/`GameManager`) → `PlayerHealth.Kill()` → respawn. Chọn cách `KillZone` trigger đơn giản, layer mặc định, chỉ check `CompareTag("Player")` hoặc `PlayerHealth` component.
-- **Checkpoint.cs**: trigger với Player → `GameManager.SetCheckpoint(transform.position)`; đổi màu sprite để báo kích hoạt; chỉ kích hoạt lần đầu (hoặc lần cuối cùng chạm).
-- **Coin.cs**: trigger Player → `GameManager.AddScore(1)` → disable/destroy.
-- **HealthPickup.cs**: trigger Player → nếu máu < max thì `playerHealth.Heal(1)` và biến mất; nếu đã đầy máu thì không nhặt (giữ lại) `[ASSUMPTION]`.
-- **KeyPickup.cs**: trigger Player → `GameManager.CollectKey()` → biến mất; HUD báo đã có chìa khóa.
-- **ExitDoor.cs**: khi Player chạm (trigger/collider):
+- **Checkpoint.cs** (đã làm M5): `BoxCollider2D` trigger 1x2; `OnTriggerEnter2D` với Player → `GameManager.SetCheckpoint(transform.position)` và đổi `SpriteRenderer.color` sang `_activatedColor` (0.35, 1, 0.45); chỉ kích hoạt lần đầu, chạm lại không lỗi. Đặt tại `(24, 1)` trong `Level01`.
+- **Coin.cs** (đã làm M5): prefab `Coin.prefab`, layer 10 `Collectible`, `CircleCollider2D` trigger radius 0.35; `OnTriggerEnter2D` Player → `GameManager.AddScore(_scoreValue=1)` → `Destroy`; cờ `_collected` chống cộng 2 lần. Scene có 10 instance dưới root `Pickups`.
+- **HealthPickup.cs** (đã làm M5): prefab `HealthPickup.prefab`, layer 10, trigger radius 0.35; `OnTriggerEnter2D`/`OnTriggerStay2D` Player → nếu `!IsDead && CurrentHealth < MaxHealth` thì `Heal(_healAmount=1)` và `Destroy`; nếu đã đầy máu thì giữ nguyên `[ASSUMPTION]`. Đặt tại `(16, 1)` trong `Level01`.
+- **KeyPickup.cs** (đã làm M5): prefab `KeyPickup.prefab`, layer 10, trigger radius 0.35; `OnTriggerEnter2D` Player → `GameManager.CollectKey()` → `Destroy`. Đặt tại `(37.2, 2.8)` trên plateau.
+- **ExitDoor.cs** (đã làm M5): `BoxCollider2D` trigger 1x2 tại `(50, 1)`; `OnTriggerEnter2D` với Player:
   - Nếu `GameManager.HasKey` → `GameManager.Win()`.
-  - Nếu chưa có key → hiện thông báo ngắn trên HUD ("Cần chìa khóa!") và không làm gì; player vẫn đi qua được hoặc bị chặn tùy thiết kế (MVP: không chặn, chỉ không kích hoạt win) `[ASSUMPTION]`.
+  - Nếu chưa có key → `GameManager.NotifyLockedDoorAttempt()` (invoke event `OnLockedDoorAttempt` để HUD M6 hiện "Cần chìa khóa!"); player vẫn đi qua được, không chặn `[ASSUMPTION]`.
 
 ### 3.6 GameManager (`Core/GameManager.cs`)
 
 - **Vai trò**: trạng thái game, điểm, chìa khóa, checkpoint hiện tại; cầu nối giữa các hệ thống.
 - **Singleton** `public static GameManager Instance { get; private set; }`, gán trong `Awake`, `Instance = null` trong `OnDestroy` (và reset static nếu domain reload tắt).
 - **State**: `enum GameState { Playing, Victory }`; `int Score`; `bool HasKey`; `Vector3 CurrentRespawnPoint` (khởi tạo = vị trí start của Player lúc `Start`).
-- **Event**: `OnScoreChanged(int)`, `OnKeyChanged(bool)`, `OnStateChanged(GameState)`, `OnVictory`.
-- **API**: `AddScore(int)`, `CollectKey()`, `SetCheckpoint(Vector3)`, `Win()`, `RestartLevel()` (`SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex)`).
-- **Restart**: lắng nghe action `RestartLevel` (R) khi state = Victory → reload scene (hoặc luôn cho phép để tiện test `[ASSUMPTION]`).
+- **Event**: `OnScoreChanged(int)`, `OnKeyChanged(bool)`, `OnStateChanged(GameState)`, `OnVictory`, `OnLockedDoorAttempt` (báo chạm ExitDoor khi chưa có key cho HUD).
+- **API**: `AddScore(int)`, `CollectKey()`, `SetCheckpoint(Vector3)` (cập nhật `CurrentRespawnPoint` + gọi `PlayerHealth.SetRespawnPoint`), `NotifyLockedDoorAttempt()`, `Win()`, `RestartLevel()` (`SceneManager.LoadScene` scene hiện tại). `AddScore/CollectKey/SetCheckpoint` bỏ qua khi state != `Playing`.
+- **Victory (M5)**: `Win()` chuyển state `Victory`, zero velocity + disable `PlayerController`/`PlayerCombat`, zero velocity ngang + disable toàn bộ `EnemyController`, rồi invoke `OnStateChanged`/`OnVictory`.
+- **Restart**: `GameManager` subscribe action `RestartLevel` (R) từ `PlayerInput` của Player trong `Start` (unsubscribe trong `OnDestroy`); reload scene, luôn cho phép kể cả chưa Victory để tiện test `[ASSUMPTION]`. Reload reset toàn bộ state (HP, score, key, checkpoint, enemy, coin).
 
 ### 3.7 HUDController (`UI/HUDController.cs`)
 
 - **UI**: Canvas (Screen Space - Overlay) với 3 `Text`/`TMP_Text`: HP (`HP: 5/5` hoặc icon trái tim), Score (`Coins: 0`), Key (`Key: No/Yes`); thêm text thông báo (Victory / "Cần chìa khóa!") và hướng dẫn `Press R to restart`.
-- **Subscribe**: `PlayerHealth.OnHealthChanged`, `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged` trong `Start`/`OnEnable`, unsubscribe trong `OnDisable`/`OnDestroy`.
+- **Subscribe**: `PlayerHealth.OnHealthChanged`, `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt` trong `Start`/`OnEnable`, unsubscribe trong `OnDisable`/`OnDestroy`.
 - **Không** dùng button/click trong MVP → có thể chưa cần EventSystem; nếu thêm UI click sau này phải dùng `InputSystemUIInputModule`.
 
 ### 3.8 Camera
@@ -143,7 +144,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 | Player (movement) | đứng/chạy, bay lên, rơi | input Move; grounded; Space; hết coyote/buffer | Không Animator trong MVP |
 | Player (health) | Sống, Bất tử tạm thời, Chết→Respawn | nhận damage; hết invuln; HP=0/kill | Invuln 1s sau hit |
 | Enemy Orc | Patrol, Chase, Attack, Hurt, Dead | thấy player trong range; ở gần; nhận damage; HP=0 | 2 instance trong màn |
-| GameManager | Playing, Victory | ExitDoor + có key; R reload | Không có Pause/GameOver ở MVP |
+| GameManager | Playing, Victory | ExitDoor + có key; R reload | Victory khóa player + enemy; R reload luôn được phép |
 
 ## 5. Layer / Tag / Physics
 
@@ -167,7 +168,7 @@ Giữ layer hiện có: 3 `Enemy`, 5 `UI`, 6 `Ground`. **Thêm layer mới** tro
 ```text
 Level01.unity
 ├── --- SYSTEMS ---
-│   ├── GameManager                (GameManager)
+│   ├── GameManager                (GameManager, refs Player/PlayerInput)
 │   ├── Main Camera                (Camera + CinemachineBrain)
 │   ├── CinemachineCamera          (target Player, PositionComposer, Confiner2D)
 │   ├── CameraBounds               (BoxCollider2D/PolygonCollider2D)
@@ -178,20 +179,20 @@ Level01.unity
 │   │   └── (tùy chọn) Tilemap_Decor
 │   ├── Hazards                    (Spike objects - Hazard)
 │   ├── KillZone                   (BoxCollider2D trigger dưới map - KillZone)
-│   ├── Checkpoint                 (Checkpoint + SpriteRenderer + CircleCollider2D trigger)
-│   └── ExitDoor                   (ExitDoor + SpriteRenderer + BoxCollider2D trigger)
+│   ├── Checkpoint                 (Checkpoint + SpriteRenderer + BoxCollider2D trigger 1x2, tại 24,1)
+│   └── ExitDoor                   (ExitDoor + SpriteRenderer + BoxCollider2D trigger 1x2, tại 50,1)
 ├── --- ACTORS ---
 │   ├── Player  (prefab instance)  (SpriteRenderer, Rigidbody2D, BoxCollider2D, PlayerInput, PlayerController, PlayerCombat, PlayerHealth)
 │   │   ├── GroundCheck
 │   │   └── AttackPoint
 │   └── Enemies (2 Enemy prefab instances)
-└── --- PICKUPS ---
-    ├── Coins (8-10 Coin prefab instances)
-    ├── HealthPotion (HealthPickup prefab)
-    └── Key (KeyPickup prefab)
+└── Pickups                      (root chứa 12 prefab instance)
+    ├── Coin_1..Coin_10          (Coin.prefab)
+    ├── HealthPickup             (HealthPickup.prefab, tại 16,1)
+    └── KeyPickup                (KeyPickup.prefab, tại 37.2,2.8)
 ```
 
-- **Prefab**: `Player.prefab`, `Enemy.prefab`, `Coin.prefab`, `HealthPotion.prefab`, `Key.prefab` (Checkpoint/ExitDoor/Hazard có thể để trực tiếp trong scene nếu đơn giản).
+- **Prefab**: `Enemy.prefab`, `Coin.prefab`, `HealthPickup.prefab`, `KeyPickup.prefab` (Player, Checkpoint, ExitDoor, Hazard để trực tiếp trong scene; `Player.prefab` làm sau nếu cần).
 - **Assets**: `Assets/_Project/Sprites/Placeholder/` (sprite vuông màu, tile), `Assets/_Project/Prefabs/`, `Assets/_Project/Scenes/Level01.unity`, `Assets/_Project/Input/PlayerInput.inputactions`.
 
 ## 7. Giao tiếp & dữ liệu
