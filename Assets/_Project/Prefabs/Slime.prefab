@@ -106,6 +106,7 @@ GameObject:
   - component: {fileID: 6609912185206937603}
   - component: {fileID: 8950757853202576508}
   - component: {fileID: 2152739241561662227}
+  - component: {fileID: 4000000002}
   m_Layer: 3
   m_Name: Slime
   m_TagString: Enemy
@@ -278,3 +279,22 @@ MonoBehaviour:
   _attackPunchDuration: 0.12
   _attackPunchAmount: 0.15
   _recoverSpeed: 14
+--- !u!114 &4000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7125337956283588814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5ab0a6a29714f929669c9211abaaad3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
+  _size: {x: 0.9, y: 0.09}
+  _offsetAboveCollider: 0.15
+  _fallbackHeight: 0.9
+  _fullColor: {r: 0.35, g: 0.9, b: 0.35, a: 1}
+  _lowColor: {r: 0.95, g: 0.25, b: 0.2, a: 1}
+  _backgroundColor: {r: 0.08, g: 0.08, b: 0.08, a: 0.85}
+  _sortingOrder: 12

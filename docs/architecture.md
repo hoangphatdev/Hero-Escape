@@ -106,6 +106,14 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Hurt/Death**: subscribe `EnemyHealth.OnDamaged/OnDied`; Hurt 0.2s + knockback 2; Dead tắt collider, `simulated=false`, destroy sau 0.3s.
 - **Scene**: `Slime_1` tại `(6.5, 0.6, 0)`, `Slime_2` tại `(44.5, 0.6, 0)` dưới root `Enemies`.
 
+### 3.4c EnemyHealthBar (`Gameplay/Enemy/EnemyHealthBar.cs`, M20)
+
+- Gắn trên root của `Enemy.prefab` và `Slime.prefab`; yêu cầu `EnemyHealth`.
+- `Awake` dựng child `HealthBar` gồm `Background` + `Fill` (2 `SpriteRenderer` dùng sprite trắng 1x1 tạo runtime, sorting order 12/13). Vị trí đặt trên `Collider2D.bounds.max.y + _offsetAboveCollider`, bù theo `lossyScale` của root để thanh máu không bị méo theo scale (Slime scale y 0.8).
+- `Fill` co giãn từ trái sang phải: `localScale.x = fraction`, `localPosition.x = -(1 - fraction) / 2`; màu `Color.Lerp(_lowColor, _fullColor, fraction)`.
+- Subscribe `EnemyHealth.OnDamaged`/`OnDied` trong `OnEnable`, unsubscribe trong `OnDisable`; khi chết ẩn cả 2 renderer. Texture/sprite tạo runtime được `Destroy` trong `OnDestroy`.
+- Config: `_size=(0.9, 0.09)`, `_offsetAboveCollider=0.15`, màu xanh lá/đỏ/nền đen.
+
 ### 3.5 Level & interactables (`Gameplay/Level/`)
 
 - **Tilemap**: `Grid` → `Tilemap_Ground` (TilemapRenderer sortingOrder -10 + TilemapCollider2D compositeOperation Merge + CompositeCollider2D Polygons + Rigidbody2D Static), layer Ground, tag Ground. Placeholder tile asset `Assets/_Project/Tilemaps/GroundTile.asset` (Tile, ColliderType Grid) tạo từ `GroundTile.png`.

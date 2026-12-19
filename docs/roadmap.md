@@ -18,10 +18,12 @@ Dồn toàn bộ polish vào **Level 1** trước, sau đó mới làm Main Menu
 - [x] Animation procedural (M16): squash/stretch/bob/attack punch trên child `Visual`.
 - [x] 2D lighting thật (M17): `Sprite-Lit-Default` cho tilemap/decor, 4 point light ở đuốc, flicker cường độ.
 - [x] Skill HUD kiểu LoL (M18): 3 ô kỹ năng, icon, viền, cooldown radial, phím J/K/L, cấp Lv/MAX.
+- [x] Moving platform (M19): `MovingPlatform` ping-pong ở hố 1/hố 2, mang Player cả trục ngang/dọc.
+- [x] Thanh máu trên đầu enemy (M20): `EnemyHealthBar` cho toàn bộ Orc/Slime.
 
 ## Đang làm / tiếp theo
 
-- [ ] **Moving platform** và **Orc ném đá** (mechanic mới cho Level 1).
+- [ ] **Orc ném đá** (mechanic mới cho Level 1).
 - [ ] Victory screen / HUD polish còn lại trong Level 1.
 - [ ] Playtest/tune Level 1.
 
@@ -45,7 +47,7 @@ Dồn toàn bộ polish vào **Level 1** trước, sau đó mới làm Main Menu
 
 ## P2 — Polish nếu còn thời gian
 
-- [ ] Moving platform.
+- [x] Moving platform (M19).
 - [ ] Orc ném đá / quái tầm xa.
 - [ ] HUD trực quan (icon trái tim/kỹ năng, font pixel).
 - [ ] High score / save bằng PlayerPrefs.

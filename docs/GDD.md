@@ -76,6 +76,7 @@
   - Máu: 2. Placeholder dùng `Enemy.png` tint xanh lá, thân thấp/rộng.
   - Hành vi: nhảy từng đợt (hop) tuần tra; khi phát hiện Player trong ~5 units cùng tầm cao thì nhảy về phía Player với nhịp nhanh hơn; kiểm tra mép nền/tường nên không rơi khỏi platform; chạm vào Player gây 1 sát thương (cooldown 1s); trúng đòn bị khựng + knockback; HP ≤ 0 thì biến mất.
   - Hiện có **2 con Slime** trong màn (nửa đầu và đoạn cuối).
+- **Thanh máu trên đầu enemy (M20)**: mỗi Orc/Slime có thanh máu nhỏ ngay trên collider; đầy → rỗng và xanh lá → đỏ theo HP, tự ẩn khi quái chết.
 - Chưa có projectile/boss trong bản hiện tại.
 
 ### 5.4 Level & bẫy
@@ -92,8 +93,8 @@
   - 1 checkpoint ở giữa màn (tự kích hoạt khi chạm, đổi màu + pulse để báo đã kích hoạt).
   - 1 chìa khóa (bắt buộc để mở cửa thoát).
   - 1 cửa thoát (Exit Door): nếu có chìa khóa, chạm vào → Victory; nếu chưa có → hiện thông báo "Cần chìa khóa" và không thắng. Cửa đổi màu khi có chìa khóa, nháy đỏ khi chạm lúc còn khóa, pulse khi mở.
-- **Địa hình & nhịp độ**: one-way platform (nhảy xuyên từ dưới lên) ở khu gai/hố/khu bí mật; khu bí mật trên checkpoint (chuỗi platform dẫn lên ledge có thưởng); tutorial hint theo khu vực (di chuyển → nhảy → combat → kỹ năng/pause → đoạn cuối).
-- Ngoài phạm vi hiện tại: moving platform, cửa khóa nhiều loại, loại quái thứ 2 (đưa vào Should/Could).
+- **Địa hình & nhịp độ**: one-way platform (nhảy xuyên từ dưới lên) ở khu gai/hố/khu bí mật; moving platform (M19) đi lại giữa 2 điểm ở hố 1 và hố 2, mang Player theo cả trục ngang lẫn dọc; khu bí mật trên checkpoint (chuỗi platform dẫn lên ledge có thưởng); tutorial hint theo khu vực (di chuyển → nhảy → combat → kỹ năng/pause → đoạn cuối).
+- Ngoài phạm vi hiện tại: cửa khóa nhiều loại, projectile/boss.
 
 ### 5.5 Camera
 

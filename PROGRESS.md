@@ -25,20 +25,21 @@
 | M16 | Animation procedural cho actor (F21) | Xong | `ActorAnimation` trên child `Visual` cho Player/Orc/Slime; smoke test 16 pass / 0 fail |
 | M17 | 2D lighting thật cho Level 1 (F22) | Xong | `Sprite-Lit-Default` + 4 point light ở đuốc, flicker cường độ; smoke test 11 pass / 0 fail |
 | M18 | Skill HUD kiểu LoL (F23) | Xong | 3 ô kỹ năng, cooldown radial, phím J/K/L, cấp Lv/MAX; smoke test 12 pass / 0 fail |
+| M19 | Moving platform cho Level 1 (F24) | Xong | `MovingPlatform` mang Player cả 2 trục; 2 instance ở hố 1/hố 2; smoke test 18 pass / 0 fail |
+| M20 | Thanh máu trên đầu enemy (F25) | Xong | `EnemyHealthBar` world-space cho toàn bộ Orc/Slime; smoke test gộp 83 pass / 0 fail |
 
-## Phase gần nhất: M18 — Skill HUD kiểu LoL
+## Phase gần nhất: M20 — Thanh máu trên đầu enemy
 
-- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (12 pass / 0 fail).
+- Trạng thái: Xong; smoke test Play mode gộp M19+M20 bằng Unity batchmode `6000.6.12f1` (83 pass / 0 fail, EXIT=0).
 - File đã sửa:
-  - `Assets/_Project/Scripts/UI/SkillSlotUI.cs` (mới) — cập nhật overlay cooldown radial, số giây, cấp Lv/MAX, màu viền.
-  - `Assets/_Project/Scripts/UI/HUDController.cs` — thay `Skill Text` bằng `_skillSlots[3]`, cập nhật mỗi frame.
-  - `Assets/_Project/Scripts/Gameplay/Player/PlayerCombat.cs` — API `GetSkillCooldownRemaining/Duration/Fraction`.
-  - `Assets/_Project/Scenes/Level01.unity` — `Skill Bar` 3 slot (icon, viền, overlay, phím, cấp, tên), dời `Hint Text` sang góc phải.
-  - `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `docs/roadmap.md`, `references/project-state.md`, `PROGRESS.md`.
-- Kết quả test: 3 slot gán đúng, overlay radial rỗng lúc đầu, dash → overlay + số giây giảm dần, nâng cấp → `Lv.2`. Harness tạm đã xoá, repo sạch.
-- Hướng tiếp theo của Level 1: moving platform, Orc ném đá, Victory screen, playtest.
+  - `Assets/_Project/Scripts/Gameplay/Level/MovingPlatform.cs` (M19) + 2 instance trong `Level01.unity`.
+  - `Assets/_Project/Scripts/Gameplay/Enemy/EnemyHealthBar.cs` (mới) — thanh máu tự dựng trên đầu enemy, fill co giãn + màu theo HP.
+  - `Assets/_Project/Prefabs/Enemy.prefab`, `Slime.prefab` — gắn `EnemyHealthBar`.
+  - Docs: `GDD.md`, `backlog.md`, `architecture.md`, `decisions.md`, `roadmap.md`, `references/project-state.md`.
+- Lưu ý: scene hiện có 8 enemy instance (Orc_3 đặt 4 lần) thay vì 5 như docs cũ; harness tạm đã xoá (bị commit nhầm trong `3234025`, working tree đang chứa phần xoá).
+- Hướng tiếp theo: Orc ném đá, Victory screen/HUD polish, playtest.
 
 ## Bước tiếp theo
 
-1. Tiếp tục dồn polish vào Level 1: moving platform, Orc ném đá, Victory screen/HUD polish, playtest/tune; sau đó mới làm Main Menu/màn 2. Roadmap chi tiết ở `docs/roadmap.md`.
+1. Tiếp tục polish Level 1: Orc ném đá, Victory screen/HUD polish, playtest/tune; sau đó mới làm Main Menu/màn 2. Roadmap chi tiết ở `docs/roadmap.md`.
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.

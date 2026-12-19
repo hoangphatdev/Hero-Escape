@@ -29,6 +29,8 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F21 | Animation procedural cho actor | P1 | M16 | Xong — `ActorAnimation` (squash/stretch/bob/attack punch) trên child `Visual` cho Player/Orc/Slime; smoke test 16 pass / 0 fail |
 | F22 | 2D lighting thật cho Level 1 | P2 | M17 | Xong — `Sprite-Lit-Default` cho tilemap/decor, 4 point light ở đuốc, flicker cường độ; smoke test 11 pass / 0 fail |
 | F23 | Skill HUD kiểu LoL (ô kỹ năng + cooldown radial) | P1 | M18 | Xong — Skill Bar 3 slot có icon, viền, overlay radial, phím/cấp; smoke test 12 pass / 0 fail |
+| F24 | Moving platform cho Level 1 | P2 | M19 | Xong — `MovingPlatform` ping-pong, mang Player cả 2 trục; 2 instance ở hố 1/hố 2; smoke test 18 pass / 0 fail |
+| F25 | Thanh máu trên đầu enemy | P1 | M20 | Xong — `EnemyHealthBar` world-space cho Orc/Slime, fill + màu theo HP, ẩn khi chết; smoke test 83 pass / 0 fail (gộp M19+M20) |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -189,7 +191,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 - ~~Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).~~ **Xong (F21/M16)** — `ActorAnimation` procedural: squash/stretch, run bob, attack punch, landing squash trên child `Visual`. Animator/sprite sheet vẫn là hướng nâng cấp sau.
 - ~~Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.~~ **Xong (F19/M14)** — `AudioManager` tổng hợp procedural 13 SFX + nhạc loop; pause/resume theo game state.
 - Gamepad support (bind thêm trong `PlayerInput.inputactions`).
-- One-way platform (**đã làm ở F15**) + moving platform (chưa làm).
+- One-way platform (**đã làm ở F15**) + moving platform (**đã làm ở F24/M19**).
 - ~~Loại quái thứ 2~~ **Xong 2b (F16/M11): Slime nhảy**; ~~nâng cấp kỹ năng bằng xu~~ **Xong 2c (F17/M12)**: panel Tab + phím 1/2/3, Lv.3, giá 3/6 xu. Còn Orc ném đá (tùy chọn).
 - ~~Screen shake/hit stop/particle hit feedback.~~ **Xong (F18/M13)** — `CameraShake` + `CombatFeedback` (hit stop, shake, particle, damage number, slash, dash trail, landing dust).
 - Main Menu + chuyển scene nhiều màn.
