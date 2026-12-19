@@ -17,7 +17,8 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F09 | Checkpoint | P0 | M5 | Xong — `Checkpoint` đổi màu, respawn start/checkpoint; smoke test Play mode pass |
 | F10 | Exit Door & điều kiện thắng | P0 | M5 | Xong logic — `ExitDoor` + `GameManager.Win()`/`OnLockedDoorAttempt`; HUD thông báo làm ở M6 |
 | F11 | HUD & Victory/Restart flow | P0 | M6 | Xong — `HUDController` + `HUD Canvas`; smoke test Play mode pass |
-| F12 | Playtest, tune số liệu, sửa edge case | P0 | M7 | Todo |
+| F12 | Playtest, tune số liệu, sửa edge case | P0 | M7 | Xong — bot full màn + 68 check edge case pass (Unity 6000.6.12f1 batchmode); giữ nguyên số liệu, sửa dính tường khi nhảy / trượt cooldown sau respawn / Hazard khi rb ngủ |
+| F13 | Pause game (`Esc`) + UI pause/resume | P1 | M8 | Xong — `GameManager` state `Paused`, `Time.timeScale = 0`, khóa Player/Enemy, `Pause Panel` trên HUD; smoke test 27 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -173,7 +174,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 
 ## Should — sau khi xong vertical slice
 
-- Pause game (`Esc`) + UI pause/resume.
+- ~~Pause game (`Esc`) + UI pause/resume.~~ **Xong (F13/M8)** — `GameManager.TogglePause()`, `Pause Panel` hiện "TẠM DỪNG / Nhấn Esc để tiếp tục"; `R` trong lúc pause vẫn reload và reset `Time.timeScale`.
 - Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).
 - Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.
 - Gamepad support (bind thêm trong `PlayerInput.inputactions`).

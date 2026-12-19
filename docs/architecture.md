@@ -51,17 +51,18 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `Update`: đọc input, tính `isGrounded` (hoặc trong `FixedUpdate`), xử lý coyote time/jump buffer/variable jump, flip sprite.
   - `FixedUpdate`: set `rb.linearVelocity = new Vector2(moveInput.x * moveSpeed, y)`; áp dụng gravity scale động khi rơi nếu làm.
   - Ground check: `Physics2D.OverlapBox` hoặc `BoxCast` tại `groundCheck` với `groundLayer` (Ground).
+  - `Awake` gán `PhysicsMaterial2D` runtime friction 0 / bounciness 0 cho collider Player (hủy trong `OnDestroy`) để khi giữ hướng vào tường/bậc rồi nhảy không bị ma sát giữ lại ở chân tường.
 - **State nội bộ**: `isGrounded`, `lastGroundedTime`, `lastJumpPressedTime`, `isJumpHeld`, `isFacingRight`.
 - **Output**: vận tốc Rigidbody2D, sự kiện flip; không cần event cho hệ thống khác.
 - **Config (Inspector)**: `moveSpeed=6`, `jumpForce=12.5`, `gravityScaleNormal=3`, `gravityScaleFall=4.5`, `coyoteTime=0.1`, `jumpBufferTime=0.1`, `jumpCutMultiplier=0.5`, `groundCheck`, `groundCheckSize`, `groundLayer`.
-- **Rủi ro/edge case**: nhả Space trước khi rời đất; bấm Space khi đang ở trên không (buffer); chết khi đang nhảy (respawn phải reset velocity + gravity).
+- **Rủi ro/edge case**: nhả Space trước khi rời đất; bấm Space khi đang ở trên không (buffer); chết khi đang nhảy (respawn phải reset velocity + gravity); ép vào bậc 1 ô rồi nhảy (đã xử lý bằng vật liệu friction 0; không còn dính tường).
 
 ### 3.2 PlayerCombat (`Gameplay/Player/PlayerCombat.cs`)
 
 - **Input**: `Attack` (Button `J`) qua `PlayerInput.actions.FindAction("Attack")`; subscribe `performed` trong `OnEnable`, unsubscribe trong `OnDisable`.
 - **Xử lý**: `TryAttack()` kiểm tra `Time.time >= _nextAttackTime`; đặt cooldown `0.35s`; `Physics2D.OverlapBoxAll` tại tâm attack (vị trí `_attackPoint` mirror theo `PlayerController.IsFacingRight`, mặc định lệch `0.65` về phía trước) với `_attackSize=(1, 0.8)` trên `_enemyLayer` (layer Enemy); mỗi `GetComponentInParent<IDamageable>()` gọi `TakeDamage(1, transform.position)` một lần duy nhất (dùng `HashSet<IDamageable>` để tránh trùng khi 1 enemy có nhiều collider).
 - **Config**: `_attackPoint`, `_attackSize=(1, 0.8)`, `_attackDamage=1`, `_attackCooldown=0.35`, `_enemyLayer` (layer Enemy), `_playerInput`, `_playerController`.
-- **Không** dùng animation event trong MVP; damage xảy ra ngay khi bấm (đơn giản, dễ test). Có `TryAttack()` public và gizmo vẽ hitbox khi chọn Player.
+- **Không** dùng animation event trong MVP; damage xảy ra ngay khi bấm (đơn giản, dễ test). Có `TryAttack()` public, `ResetAttackCooldown()` (đặt `_nextAttackTime = -Infinity`, gọi từ `PlayerHealth.Respawn`) và gizmo vẽ hitbox khi chọn Player.
 - **Feedback**: chưa có visual cho Player; EnemyHealth tự flash màu khi trúng đòn.
 
 ### 3.3 PlayerHealth (`Gameplay/Player/PlayerHealth.cs`, implement `IDamageable`)
@@ -71,7 +72,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Hành vi**:
   - `TakeDamage(int amount, Vector2 sourcePosition)`: bỏ qua nếu đang bất tử hoặc đã chết; trừ máu; bật bất tử 1s; knockback từ `sourcePosition`; flash sprite; invoke `OnHealthChanged`; nếu `CurrentHealth <= 0` → invoke `OnDied`.
   - `Heal(int amount)`: cộng máu, cap tại max, invoke `OnHealthChanged`.
-  - `Respawn(Vector3 position)`: reset vị trí, `linearVelocity = zero`, `CurrentHealth = max`, bật bất tử ngắn, reset trạng thái chết.
+  - `Respawn(Vector3 position)`: reset vị trí (`_rigidbody.position` + `transform.position`), `linearVelocity = zero`, `angularVelocity = 0`, `CurrentHealth = max`, bật bất tử ngắn, reset trạng thái movement và attack cooldown (`PlayerCombat.ResetAttackCooldown()`), reset trạng thái chết.
   - `Kill()` (dùng cho kill zone/fall): nếu chưa chết → đặt máu về 0 và invoke `OnDied` (không cần knockback).
 - **Event**: `event Action<int, int> OnHealthChanged` (current, max), `event Action OnDied`.
 - **Ai gọi**: `Hazard`, `EnemyController` (attack), `KillZone` (hoặc PlayerHealth tự check `transform.position.y < killY`), `HealthPickup`.
@@ -96,7 +97,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 ### 3.5 Level & interactables (`Gameplay/Level/`)
 
 - **Tilemap**: `Grid` → `Tilemap_Ground` (TilemapRenderer sortingOrder -10 + TilemapCollider2D compositeOperation Merge + CompositeCollider2D Polygons + Rigidbody2D Static), layer Ground, tag Ground. Placeholder tile asset `Assets/_Project/Tilemaps/GroundTile.asset` (Tile, ColliderType Grid) tạo từ `GroundTile.png`.
-- **Hazard.cs** (hoặc `SpikeHazard`): trigger/collider layer Hazard; khi va chạm Player → `PlayerHealth.TakeDamage(1, transform.position)` (PlayerHealth tự xử lý invulnerability nên đứng trên gai không mất máu liên tục).
+- **Hazard.cs** (hoặc `SpikeHazard`): trigger/collider layer Hazard; trong `Update` quét `Physics2D.OverlapBox` theo `bounds` của collider (ContactFilter layer `Player`, `useTriggers=true`, list reuse) → với mỗi Player không chết gọi `PlayerHealth.TakeDamage(1, transform.position)` (PlayerHealth tự xử lý invulnerability 1s nên đứng trên gai không mất máu liên tục; quét trong Update để vẫn hoạt động khi Rigidbody2D Player ngủ).
 - **KillZone.cs**: `BoxCollider2D` trigger dưới đáy màn (hoặc so sánh `player.position.y < killY` trong `PlayerHealth`/`GameManager`) → `PlayerHealth.Kill()` → respawn. Chọn cách `KillZone` trigger đơn giản, layer mặc định, chỉ check `CompareTag("Player")` hoặc `PlayerHealth` component.
 - **Checkpoint.cs** (đã làm M5): `BoxCollider2D` trigger 1x2; `OnTriggerEnter2D` với Player → `GameManager.SetCheckpoint(transform.position)` và đổi `SpriteRenderer.color` sang `_activatedColor` (0.35, 1, 0.45); chỉ kích hoạt lần đầu, chạm lại không lỗi. Đặt tại `(24, 1)` trong `Level01`.
 - **Coin.cs** (đã làm M5): prefab `Coin.prefab`, layer 10 `Collectible`, `CircleCollider2D` trigger radius 0.35; `OnTriggerEnter2D` Player → `GameManager.AddScore(_scoreValue=1)` → `Destroy`; cờ `_collected` chống cộng 2 lần. Scene có 10 instance dưới root `Pickups`.
@@ -109,12 +110,13 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 ### 3.6 GameManager (`Core/GameManager.cs`)
 
 - **Vai trò**: trạng thái game, điểm, chìa khóa, checkpoint hiện tại; cầu nối giữa các hệ thống.
-- **Singleton** `public static GameManager Instance { get; private set; }`, gán trong `Awake`, `Instance = null` trong `OnDestroy` (và reset static nếu domain reload tắt).
-- **State**: `enum GameState { Playing, Victory }`; `int Score`; `bool HasKey`; `Vector3 CurrentRespawnPoint` (khởi tạo = vị trí start của Player lúc `Start`).
+- **Singleton** `public static GameManager Instance { get; private set; }`, gán trong `Awake`, `Instance = null` trong `OnDestroy` (và reset static nếu domain reload tắt). `Awake` đặt `Time.timeScale = 1`.
+- **State**: `enum GameState { Playing, Paused, Victory }`; `bool IsPaused`; `int Score`; `bool HasKey`; `Vector3 CurrentRespawnPoint` (khởi tạo = vị trí start của Player lúc `Start`).
 - **Event**: `OnScoreChanged(int)`, `OnKeyChanged(bool)`, `OnStateChanged(GameState)`, `OnVictory`, `OnLockedDoorAttempt` (báo chạm ExitDoor khi chưa có key cho HUD).
 - **API**: `AddScore(int)`, `CollectKey()`, `SetCheckpoint(Vector3)` (cập nhật `CurrentRespawnPoint` + gọi `PlayerHealth.SetRespawnPoint`), `NotifyLockedDoorAttempt()`, `Win()`, `RestartLevel()` (`SceneManager.LoadScene` scene hiện tại). `AddScore/CollectKey/SetCheckpoint` bỏ qua khi state != `Playing`.
 - **Victory (M5)**: `Win()` chuyển state `Victory`, zero velocity + disable `PlayerController`/`PlayerCombat`, zero velocity ngang + disable toàn bộ `EnemyController`, rồi invoke `OnStateChanged`/`OnVictory`.
-- **Restart**: `GameManager` subscribe action `RestartLevel` (R) từ `PlayerInput` của Player trong `Start` (unsubscribe trong `OnDestroy`); reload scene, luôn cho phép kể cả chưa Victory để tiện test `[ASSUMPTION]`. Reload reset toàn bộ state (HP, score, key, checkpoint, enemy, coin).
+- **Pause (M8)**: subscribe action `Pause` (Esc) trong `Start` (unsubscribe trong `OnDestroy`). `TogglePause()`: `Playing ↔ Paused` (bỏ qua khi `Victory`). `PauseGame()` đặt `Time.timeScale = 0`, disable `PlayerController`/`PlayerCombat` và mọi `EnemyController` (lưu list để bật lại), invoke `OnStateChanged(Paused)`. `ResumeGame()` đặt `Time.timeScale = 1`, bật lại các component đã tắt, invoke `OnStateChanged(Playing)`. `Hazard` bỏ qua quét damage khi `GameManager.Instance.IsPaused` (vì `Update` vẫn chạy khi timeScale = 0).
+- **Restart**: `GameManager` subscribe action `RestartLevel` (R) từ `PlayerInput` của Player trong `Start` (unsubscribe trong `OnDestroy`); reload scene, luôn cho phép kể cả chưa Victory hoặc đang pause (đặt `Time.timeScale = 1` trước khi load) để tiện test `[ASSUMPTION]`. Reload reset toàn bộ state (HP, score, key, checkpoint, enemy, coin).
 
 ### 3.7 HUDController (`UI/HUDController.cs`)
 
@@ -124,9 +126,10 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `Key Text`: `Key: No/Yes`.
   - `Message Text` (giữa màn): rỗng lúc đầu; hiện "Cần chìa khóa!" trong 2s rồi tự ẩn; hiện `VICTORY!` vĩnh viễn khi Victory (không tự ẩn).
   - `Hint Text` (dưới cùng): `Nhấn R để chơi lại` (luôn hiển thị).
-- **Reference serialize**: `_playerHealth`, `_gameManager`, 5 text trên; `_lockedDoorMessage`, `_victoryMessage`, `_restartHint`, `_messageDuration=2`.
+- **Pause Panel (M8)**: GameObject con phủ toàn màn (RectTransform stretch, `Image` đen alpha 0.7, raycastTarget off) chứa `Pause Title` ("TẠM DỪNG", 80pt, vàng) và `Pause Hint` ("Nhấn Esc để tiếp tục", 40pt, trắng). Mặc định ẩn; HUD bật/tắt theo state.
+- **Reference serialize**: `_playerHealth`, `_gameManager`, 5 text trên, `_pausePanel`; `_lockedDoorMessage`, `_victoryMessage`, `_restartHint`, `_messageDuration=2`.
 - **Vòng đời**: `Awake` fallback tìm `PlayerHealth`/`GameManager.Instance`; `OnEnable` subscribe (cờ `_subscribed` chống trùng); `Start` subscribe lại nếu cần + `RefreshAll()` + set hint; `OnDisable` unsubscribe toàn bộ; `Update` tự ẩn message hết hạn.
-- **Event**: `PlayerHealth.OnHealthChanged`; `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt`. `OnStateChanged(Victory)`/`OnVictory` đều gọi hiển thị `VICTORY!` (idempotent); `OnLockedDoorAttempt` hiện thông báo khóa 2s.
+- **Event**: `PlayerHealth.OnHealthChanged`; `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt`. `OnStateChanged(Victory)`/`OnVictory` đều gọi hiển thị `VICTORY!` (idempotent); `OnStateChanged(Paused)` bật `Pause Panel`, `OnStateChanged(Playing)` tắt panel và xoá message; `OnLockedDoorAttempt` hiện thông báo khóa 2s.
 - **Không** dùng button/click trong MVP → chưa cần EventSystem; nếu thêm UI click sau này phải dùng `InputSystemUIInputModule`.
 
 ### 3.8 Camera
@@ -142,6 +145,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `Jump` (Button): Space.
   - `Attack` (Button): J.
   - `RestartLevel` (Button): R.
+  - `Pause` (Button): Esc (M8).
 - `PlayerInput` trên Player: Actions = asset trên, Default Map = `Player`, Behavior = **Invoke C# Events**.
 
 ## 4. Entity & state
@@ -151,7 +155,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 | Player (movement) | đứng/chạy, bay lên, rơi | input Move; grounded; Space; hết coyote/buffer | Không Animator trong MVP |
 | Player (health) | Sống, Bất tử tạm thời, Chết→Respawn | nhận damage; hết invuln; HP=0/kill | Invuln 1s sau hit |
 | Enemy Orc | Patrol, Chase, Attack, Hurt, Dead | thấy player trong range; ở gần; nhận damage; HP=0 | 2 instance trong màn |
-| GameManager | Playing, Victory | ExitDoor + có key; R reload | Victory khóa player + enemy; R reload luôn được phép |
+| GameManager | Playing, Paused, Victory | Esc toggle pause; ExitDoor + có key; R reload | Victory khóa player + enemy; Pause đặt timeScale 0 và khóa player + enemy; R reload luôn được phép |
 
 ## 5. Layer / Tag / Physics
 
@@ -218,9 +222,12 @@ Level01.unity
 | Input action mới không hoạt động do PlayerInput chưa gán asset/map | Ghi rõ checklist setup Inspector trong báo cáo; test log tạm khi cần |
 | Ground check/attack trúng nhầm collider của chính mình | Dùng layer mask riêng (Ground/Enemy); đặt `AttackPoint`/`GroundCheck` đúng vị trí; tránh OverlapCircleAll trên layer Default |
 | Enemy rơi khỏi nền khi đuổi/tuần tra | Raycast mép nền trước khi di chuyển; giới hạn patrol point |
-| Player chết giữa không trung/khi đang attack | Respawn reset `linearVelocity`, gravity, input state, cooldown |
+| Player chết giữa không trung/khi đang attack | Respawn reset `linearVelocity`, `position`, gravity, input state, attack cooldown |
+| Player ép vào bậc/tường rồi nhảy bị dính, không đủ độ cao | Collider Player dùng `PhysicsMaterial2D` friction 0 (tạo runtime trong `PlayerController.Awake`) |
 | HUD subscribe trễ/không cập nhật | Gọi cập nhật ban đầu trong `Start`; subscribe trước khi event phát; unsubscribe trong `OnDisable` |
 | Rò rỉ event khi reload scene | Unsubscribe trong `OnDisable`/`OnDestroy`; GameManager reset static |
+| Đứng trên gai mà Rigidbody2D ngủ làm `OnTriggerStay2D` không bắn lại | `Hazard` quét `OverlapBox` chủ động trong `Update` |
+| Pause bằng `Time.timeScale = 0` nhưng `Update` vẫn chạy (Hazard, EnemyController) gây damage/đổi state khi đang pause | `GameManager` disable `PlayerController`/`PlayerCombat`/`EnemyController` khi pause; `Hazard` kiểm tra `IsPaused` trước khi quét |
 
 Các quyết định lớn được ghi trong `docs/decisions.md`.
 

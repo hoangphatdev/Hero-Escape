@@ -74,6 +74,11 @@ public class PlayerCombat : MonoBehaviour
         _attackAction = null;
     }
 
+    public void ResetAttackCooldown()
+    {
+        _nextAttackTime = float.NegativeInfinity;
+    }
+
     public void TryAttack()
     {
         if (_attackPoint == null || Time.time < _nextAttackTime)

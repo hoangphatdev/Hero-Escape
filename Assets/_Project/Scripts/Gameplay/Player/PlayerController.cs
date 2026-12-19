@@ -41,6 +41,7 @@ public class PlayerController : MonoBehaviour
     private float _lastGroundedTime = float.NegativeInfinity;
     private float _lastJumpPressedTime = float.NegativeInfinity;
     private float _horizontalControlLockedUntil = float.NegativeInfinity;
+    private PhysicsMaterial2D _frictionlessMaterial;
 
     public bool IsGrounded => _isGrounded;
     public bool IsFacingRight => _isFacingRight;
@@ -88,6 +89,18 @@ public class PlayerController : MonoBehaviour
         }
 
         _rigidbody.gravityScale = _gravityScaleNormal;
+
+        // Vật liệu không ma sát để giữ nhảy không bị dính khi đang ép vào tường/bậc.
+        _frictionlessMaterial = new PhysicsMaterial2D("PlayerFrictionless")
+        {
+            friction = 0f,
+            bounciness = 0f
+        };
+        Collider2D playerCollider = GetComponent<Collider2D>();
+        if (playerCollider != null)
+        {
+            playerCollider.sharedMaterial = _frictionlessMaterial;
+        }
 
         if (_groundCheck == null)
         {
@@ -142,6 +155,14 @@ public class PlayerController : MonoBehaviour
         _jumpHeld = false;
         _jumpRequested = false;
         _canCutJump = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (_frictionlessMaterial != null)
+        {
+            Destroy(_frictionlessMaterial);
+        }
     }
 
     private void Update()

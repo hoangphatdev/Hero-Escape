@@ -13,6 +13,7 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Text _keyText;
     [SerializeField] private Text _messageText;
     [SerializeField] private Text _hintText;
+    [SerializeField] private GameObject _pausePanel;
 
     [Header("Messages")]
     [SerializeField] private string _lockedDoorMessage = "Cần chìa khóa!";
@@ -170,13 +171,23 @@ public class HUDController : MonoBehaviour
 
     private void HandleStateChanged(GameManager.GameState state)
     {
+        SetPausePanelVisible(state == GameManager.GameState.Paused);
+
         if (state == GameManager.GameState.Victory)
         {
             HandleVictory();
         }
-        else
+        else if (state == GameManager.GameState.Playing)
         {
             ClearMessage();
+        }
+    }
+
+    private void SetPausePanelVisible(bool visible)
+    {
+        if (_pausePanel != null && _pausePanel.activeSelf != visible)
+        {
+            _pausePanel.SetActive(visible);
         }
     }
 

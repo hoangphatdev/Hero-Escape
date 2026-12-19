@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -8,6 +9,7 @@ public class GameManager : MonoBehaviour
     public enum GameState
     {
         Playing,
+        Paused,
         Victory
     }
 
@@ -20,6 +22,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     public GameState CurrentState { get; private set; } = GameState.Playing;
+    public bool IsPaused => CurrentState == GameState.Paused;
     public int Score { get; private set; }
     public bool HasKey { get; private set; }
     public Vector3 CurrentRespawnPoint { get; private set; }
@@ -31,8 +34,11 @@ public class GameManager : MonoBehaviour
     public event Action OnLockedDoorAttempt;
 
     private const string RestartActionName = "RestartLevel";
+    private const string PauseActionName = "Pause";
 
     private InputAction _restartAction;
+    private InputAction _pauseAction;
+    private readonly List<EnemyController> _pausedEnemies = new List<EnemyController>();
 
     private void Awake()
     {
@@ -43,6 +49,7 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+        Time.timeScale = 1f;
         CurrentState = GameState.Playing;
         Score = 0;
         HasKey = false;
@@ -82,6 +89,7 @@ public class GameManager : MonoBehaviour
         }
 
         SubscribeRestartAction();
+        SubscribePauseAction();
     }
 
     private void OnDestroy()
@@ -90,6 +98,12 @@ public class GameManager : MonoBehaviour
         {
             _restartAction.performed -= OnRestartPerformed;
             _restartAction = null;
+        }
+
+        if (_pauseAction != null)
+        {
+            _pauseAction.performed -= OnPausePerformed;
+            _pauseAction = null;
         }
 
         if (Instance == this)
@@ -159,8 +173,49 @@ public class GameManager : MonoBehaviour
         OnVictory?.Invoke();
     }
 
+    public void TogglePause()
+    {
+        if (CurrentState == GameState.Playing)
+        {
+            PauseGame();
+        }
+        else if (CurrentState == GameState.Paused)
+        {
+            ResumeGame();
+        }
+    }
+
+    public void PauseGame()
+    {
+        if (CurrentState != GameState.Playing)
+        {
+            return;
+        }
+
+        CurrentState = GameState.Paused;
+        Time.timeScale = 0f;
+        FreezePlayer(PausePlayerMode.Pause);
+        FreezeEnemiesForPause();
+        OnStateChanged?.Invoke(CurrentState);
+    }
+
+    public void ResumeGame()
+    {
+        if (CurrentState != GameState.Paused)
+        {
+            return;
+        }
+
+        CurrentState = GameState.Playing;
+        Time.timeScale = 1f;
+        UnfreezePlayerForResume();
+        UnfreezeEnemiesForResume();
+        OnStateChanged?.Invoke(CurrentState);
+    }
+
     public void RestartLevel()
     {
+        Time.timeScale = 1f;
         Scene activeScene = SceneManager.GetActiveScene();
         if (activeScene.buildIndex >= 0)
         {
@@ -174,13 +229,27 @@ public class GameManager : MonoBehaviour
 
     private void FreezePlayerForVictory()
     {
+        FreezePlayer(PausePlayerMode.Victory);
+    }
+
+    private enum PausePlayerMode
+    {
+        Victory,
+        Pause
+    }
+
+    private void FreezePlayer(PausePlayerMode mode)
+    {
         if (_playerController != null)
         {
-            Rigidbody2D body = _playerController.GetComponent<Rigidbody2D>();
-            if (body != null)
+            if (mode == PausePlayerMode.Victory)
             {
-                body.linearVelocity = Vector2.zero;
-                body.angularVelocity = 0f;
+                Rigidbody2D body = _playerController.GetComponent<Rigidbody2D>();
+                if (body != null)
+                {
+                    body.linearVelocity = Vector2.zero;
+                    body.angularVelocity = 0f;
+                }
             }
 
             _playerController.enabled = false;
@@ -190,6 +259,50 @@ public class GameManager : MonoBehaviour
         {
             _playerCombat.enabled = false;
         }
+    }
+
+    private void UnfreezePlayerForResume()
+    {
+        if (_playerController != null)
+        {
+            _playerController.enabled = true;
+        }
+
+        if (_playerCombat != null)
+        {
+            _playerCombat.enabled = true;
+        }
+    }
+
+    private void FreezeEnemiesForPause()
+    {
+        _pausedEnemies.Clear();
+        EnemyController[] enemies = FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            EnemyController enemy = enemies[i];
+            if (enemy == null || !enemy.enabled)
+            {
+                continue;
+            }
+
+            _pausedEnemies.Add(enemy);
+            enemy.enabled = false;
+        }
+    }
+
+    private void UnfreezeEnemiesForResume()
+    {
+        for (int i = 0; i < _pausedEnemies.Count; i++)
+        {
+            EnemyController enemy = _pausedEnemies[i];
+            if (enemy != null)
+            {
+                enemy.enabled = true;
+            }
+        }
+
+        _pausedEnemies.Clear();
     }
 
     private void StopEnemiesForVictory()
@@ -241,5 +354,33 @@ public class GameManager : MonoBehaviour
     private void OnRestartPerformed(InputAction.CallbackContext context)
     {
         RestartLevel();
+    }
+
+    private void SubscribePauseAction()
+    {
+        if (_pauseAction != null || _playerInput == null)
+        {
+            return;
+        }
+
+        if (_playerInput.actions == null)
+        {
+            Debug.LogWarning("GameManager: PlayerInput chưa có Actions asset.", this);
+            return;
+        }
+
+        _pauseAction = _playerInput.actions.FindAction(PauseActionName, false);
+        if (_pauseAction == null)
+        {
+            Debug.LogWarning("GameManager: thiếu action Pause trong PlayerInput actions.", this);
+            return;
+        }
+
+        _pauseAction.performed += OnPausePerformed;
+    }
+
+    private void OnPausePerformed(InputAction.CallbackContext context)
+    {
+        TogglePause();
     }
 }
