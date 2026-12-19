@@ -93,7 +93,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `Hurt`: subscribe `EnemyHealth.OnDamaged`/`OnDied` trong `OnEnable`/`OnDisable`; khi trúng đòn (không lethal) vào Hurt `_hurtDuration=0.2s`, knockback ngang `_hurtKnockbackSpeed=2.5` ra xa Player (raycast chặn ở mép/tường để không văng khỏi nền), không tấn công; hết thời gian quay lại Chase/Attack/Patrol.
   - `Dead`: HP ≤ 0 → `EnemyHealth.IsDead` → tắt `BoxCollider2D`, `linearVelocity = 0`, `Rigidbody2D.simulated = false`, tắt `EnemyController` (`enabled = false`), `Destroy(gameObject, _deadDestroyDelay=0.3s)`.
   - Mất target (Player chết/không còn `IsDead`, ngoài tầm hoặc khác độ cao) → quay về Patrol; `_nextAttackTime` reset trong `OnEnable`.
-- **Components trên Enemy prefab**: `SpriteRenderer` (Enemy.png, Sprites-Default material như Player), `Rigidbody2D`, `BoxCollider2D` (0.7x1.4), `EnemyHealth`, `EnemyController`. Layer Enemy, tag Enemy.
+- **Components trên Enemy prefab**: `SpriteRenderer` nằm ở child `Visual` (Enemy.png, Sprites-Default material như Player), `Rigidbody2D`, `BoxCollider2D` (0.7x1.4), `EnemyHealth`, `EnemyController`, `ActorAnimation`. Layer Enemy, tag Enemy.
 - **Config (`EnemyController`)**: `_patrolSpeed=2`, `_chaseSpeed=3`, `_edgeLookAhead=0.15`, `_groundCheckDepth=0.3`, `_wallCheckDistance=0.08`, `_detectionRange=5`, `_verticalDetectionTolerance=1.5`, `_attackRange=1.2`, `_attackDamage=1`, `_attackCooldown=1`, `_hurtDuration=0.2`, `_hurtKnockbackSpeed=2.5`, `_deadDestroyDelay=0.3`, `_player`, `_enemyHealth`, `_rigidbody`, `_bodyCollider`, `_spriteRenderer`, `_groundLayer`.
 - **Tìm Player**: ưu tiên `_player` gán trong Inspector; nếu null thì tìm `GameObject.FindGameObjectWithTag("Player")` **một lần** trong `Awake` và cache `PlayerHealth` (không Find mỗi frame).
 - **Prefab & scene**: `Assets/_Project/Prefabs/Enemy.prefab` (guid `d87b0f6e8a5189c8e982afd7f5f7f37a`); 3 instance dưới root `Enemies` trong `Level01`: `Orc_1` tại `(14, 0.8, 0)` trên nền B, `Orc_2` tại `(34, 2.8, 0)` trên plateau, `Orc_3` tại `(49, 0.8, 0)` canh cửa thoát. `_player` trong prefab để null (fallback tag).
@@ -101,7 +101,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 ### 3.4b SlimeController (`Gameplay/Enemy/SlimeController.cs`, nhóm 2b)
 
 - **Mục đích**: loại quái thứ 2 — slime nhảy, khác Orc ở hình dáng và cách di chuyển.
-- **Components trên `Slime.prefab`**: `SpriteRenderer` (Enemy.png tint xanh lá `(0.4, 0.9, 0.5)`, scale `(1, 0.8)`), `Rigidbody2D` Dynamic (gravity 2.5, Freeze Rotation, Interpolate, Continuous), `BoxCollider2D` (0.9x0.6), `EnemyHealth` (`_maxHealth=2`), `SlimeController`. Layer Enemy, tag Enemy.
+- **Components trên `Slime.prefab`**: `SpriteRenderer` nằm ở child `Visual` (Enemy.png tint xanh lá `(0.4, 0.9, 0.5)`), `Rigidbody2D` Dynamic (gravity 2.5, Freeze Rotation, Interpolate, Continuous), `BoxCollider2D` (0.9x0.6), `EnemyHealth` (`_maxHealth=2`), `SlimeController`, `ActorAnimation`. Root scale `(1, 0.8)`. Layer Enemy, tag Enemy.
 - **Hành vi**: `Idle/Hurt/Dead`; mỗi chu kỳ khi đang chạm đất thì hop `linearVelocity = (dir * _hopSpeed=2.2, _hopForce=7)`. Nếu phát hiện Player (≤ `_detectionRange=5`, `|Δy| ≤ 1.5`) thì nhảy về phía Player với `_chaseHopInterval=0.5s` (thường `_hopInterval=0.9s`); kiểm tra tường/mép nền trước khi hop (`_edgeLookAhead=0.15`, `_groundCheckDepth=0.12`, `_wallCheckDistance=0.08`) nên không rơi khỏi platform; contact với Player gây `_contactDamage=1` mỗi `_contactDamageCooldown=1s`.
 - **Hurt/Death**: subscribe `EnemyHealth.OnDamaged/OnDied`; Hurt 0.2s + knockback 2; Dead tắt collider, `simulated=false`, destroy sau 0.3s.
 - **Scene**: `Slime_1` tại `(6.5, 0.6, 0)`, `Slime_2` tại `(44.5, 0.6, 0)` dưới root `Enemies`.
@@ -192,6 +192,16 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Decor**: root `Decor` với cây (trunk + 2 canopy), đá, cỏ, đuốc (pole + glow + flame) sorting -7..-4. `TorchFlicker` dùng `Mathf.PerlinNoise` để nhấp nháy scale/alpha của flame + glow theo `Time.time`.
 - Chưa dùng 2D lighting thực sự: sprite vẫn dùng material unlit; muốn có point light phải đổi material sang `Sprite-Lit-Default`.
 
+### 3.13 Actor animation (`Utilities/ActorAnimation.cs`, M16)
+
+- Mỗi actor (Player, Orc, Slime) có child `Visual` giữ `SpriteRenderer`; root giữ collider/script. Các field `_spriteRenderer` của `PlayerController`, `PlayerHealth`, `EnemyHealth`, `EnemyController`, `SlimeController` được trỏ sang child này.
+- `ActorAnimation` gắn ở root, tham chiếu `_visual` + `_rigidbody`; chạy procedural:
+  - Trên không: stretch theo `linearVelocity.y`.
+  - Chạy: bob dọc + squash nhẹ theo `Time.time`.
+  - Tiếp đất: phát hiện `vy` từ < -3 về ~0 → squash ngắn.
+  - `PlayAttackPunch()` (gọi từ `PlayerCombat.TryAttack`) → punch ngang.
+- Scale/position chỉ tác động `Visual`, không ảnh hưởng `BoxCollider2D` hay hitbox. Khi pause (`timeScale = 0`) animation đứng yên.
+
 ## 4. Entity & state
 
 | Entity | States | Chuyển state chính | Ghi chú |
@@ -244,7 +254,8 @@ Level01.unity
 │   ├── Checkpoint                 (Checkpoint + SpriteRenderer + BoxCollider2D trigger 1x2, tại 24,1)
 │   └── ExitDoor                   (ExitDoor + SpriteRenderer + BoxCollider2D trigger 1x2, tại 54,1)
 ├── --- ACTORS ---
-│   ├── Player  (prefab instance)  (SpriteRenderer, Rigidbody2D, BoxCollider2D, PlayerInput, PlayerController, PlayerCombat, PlayerHealth)
+│   ├── Player  (prefab instance)  (Rigidbody2D, BoxCollider2D, PlayerInput, PlayerController, PlayerCombat, PlayerHealth, ActorAnimation)
+│   │   ├── Visual            (SpriteRenderer)
 │   │   ├── GroundCheck
 │   │   └── AttackPoint
 │   └── Enemies (3 Orc + 2 Slime prefab instances)

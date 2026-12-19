@@ -26,6 +26,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F18 | Game feel/juice: hit stop, screen shake, particle, damage number (nhóm 1a) | P1 | M13 | Xong 1a — `CameraShake` + `CombatFeedback`, hook vào hit/attack/dash/landing; smoke test 16 pass / 0 fail |
 | F19 | SFX + nhạc nền (nhóm 1b) | P1 | M14 | Xong 1b — `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code, hook toàn bộ sự kiện; smoke test 21 pass / 0 fail |
 | F20 | Art/parallax/ánh sáng (nhóm 1c) | P1 | M15 | Xong 1c — terrain shading, 3 lớp parallax, decor + đuốc flicker, camera dusk; smoke test 14 pass / 0 fail |
+| F21 | Animation procedural cho actor | P1 | M16 | Xong — `ActorAnimation` (squash/stretch/bob/attack punch) trên child `Visual` cho Player/Orc/Slime; smoke test 16 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -183,7 +184,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 
 - ~~Pause game (`Esc`) + UI pause/resume.~~ **Xong (F13/M8)** — `GameManager.TogglePause()`, `Pause Panel` hiện "TẠM DỪNG / Nhấn Esc để tiếp tục"; `R` trong lúc pause vẫn reload và reset `Time.timeScale`.
 - ~~Bộ 3 kỹ năng combat + cây kỹ năng.~~ **Xong (F14/M9)** — `J` đánh tay, `K` dash xuyên quái, `L` mưa kiếm ultimate; `Skill Panel` mở bằng `Tab`, HUD hiện cooldown.
-- Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).
+- ~~Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).~~ **Xong (F21/M16)** — `ActorAnimation` procedural: squash/stretch, run bob, attack punch, landing squash trên child `Visual`. Animator/sprite sheet vẫn là hướng nâng cấp sau.
 - ~~Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.~~ **Xong (F19/M14)** — `AudioManager` tổng hợp procedural 13 SFX + nhạc loop; pause/resume theo game state.
 - Gamepad support (bind thêm trong `PlayerInput.inputactions`).
 - One-way platform (**đã làm ở F15**) + moving platform (chưa làm).

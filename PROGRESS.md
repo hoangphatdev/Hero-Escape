@@ -22,20 +22,21 @@
 | M13 | Game feel/juice nhóm 1a (F18): hit stop, shake, particle, damage number | Xong | `CameraShake` + `CombatFeedback`; smoke test 16 pass / 0 fail |
 | M14 | SFX + nhạc nền nhóm 1b (F19) | Xong | `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code; smoke test 21 pass / 0 fail |
 | M15 | Art/parallax/ánh sáng nhóm 1c (F20) | Xong | Terrain shading, 3 lớp parallax, decor + đuốc flicker; smoke test 14 pass / 0 fail |
+| M16 | Animation procedural cho actor (F21) | Xong | `ActorAnimation` trên child `Visual` cho Player/Orc/Slime; smoke test 16 pass / 0 fail |
 
-## Phase gần nhất: M15 — Art/parallax/ánh sáng (nhóm 1c)
+## Phase gần nhất: M16 — Animation procedural
 
-- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (14 pass / 0 fail).
+- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (16 pass / 0 fail).
 - File đã sửa:
-  - `Assets/_Project/Scenes/Level01.unity` — tô màu địa hình theo độ sâu; thêm `Background` (3 layer parallax), `Decor` (cây/đá/cỏ/đuốc); camera nền dusk.
-  - `Assets/_Project/Tilemaps/GroundTile.asset` — bỏ `LockColor` để per-cell color hoạt động.
-  - `Assets/_Project/Sprites/Placeholder/Background/BG_Far|Mid|Near.png` (mới) — sprite nền procedural.
-  - `Assets/_Project/Scripts/Utilities/ParallaxLayer.cs`, `TorchFlicker.cs` (mới).
+  - `Assets/_Project/Scripts/Utilities/ActorAnimation.cs` (mới) — squash/stretch theo vận tốc, run bob, landing squash, `PlayAttackPunch`.
+  - `Assets/_Project/Scripts/Gameplay/Player/PlayerCombat.cs` — gọi punch khi ra đòn.
+  - `Assets/_Project/Scenes/Level01.unity` — Player tách `Visual` child, reference `_spriteRenderer` trỏ lại, gắn `ActorAnimation`.
+  - `Assets/_Project/Prefabs/Enemy.prefab`, `Slime.prefab` — cùng cấu trúc `Visual` + `ActorAnimation`.
   - `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
-- Kết quả test: màu cỏ/đất đúng; 3 layer parallax có segment và chạy chậm hơn camera đúng hệ số; decor + đuốc flicker hoạt động; camera nền dusk. Harness tạm đã xoá, repo sạch.
-- Nhóm 1 và nhóm 2 đã hoàn tất.
+- Kết quả test: reference renderer đúng sau khi tách, flip/jump stretch/attack punch/movement/damage/blink đều hoạt động. Harness tạm đã xoá, repo sạch.
+- Hướng tiếp theo của Level 1: 2D lighting thật, moving platform/Orc ném đá, HUD/Victory polish, playtest.
 
 ## Bước tiếp theo
 
-1. Chọn mục Should/Could khác trong `docs/backlog.md` (animation, gamepad, moving platform, main menu, màn thứ 2, Orc ném đá, 2D lighting thật…).
+1. Tiếp tục dồn polish vào Level 1: 2D lighting thật, moving platform, Orc ném đá, HUD/Victory, playtest/tune; sau đó mới làm Main Menu/màn 2.
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.

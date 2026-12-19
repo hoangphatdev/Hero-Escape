@@ -37,6 +37,7 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private LayerMask _enemyLayer;
     [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private PlayerController _playerController;
+    [SerializeField] private ActorAnimation _actorAnimation;
 
     private const string AttackActionName = "Attack";
     private const string DashActionName = "Dash";
@@ -169,6 +170,11 @@ public class PlayerCombat : MonoBehaviour
             _playerController = GetComponent<PlayerController>();
         }
 
+        if (_actorAnimation == null)
+        {
+            _actorAnimation = GetComponent<ActorAnimation>();
+        }
+
         _playerCollider = GetComponent<Collider2D>();
 
         if (_attackPoint == null)
@@ -268,6 +274,7 @@ public class PlayerCombat : MonoBehaviour
 
         _nextAttackTime = Time.time + Mathf.Max(0f, BasicCooldown);
         AudioManager.Instance?.PlayAttack();
+        _actorAnimation?.PlayAttackPunch();
 
         _damagedTargets.Clear();
         Vector2 attackCenter = GetAttackCenter();
