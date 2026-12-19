@@ -1,10 +1,13 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class HUDController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerHealth _playerHealth;
+    [SerializeField] private PlayerCombat _playerCombat;
+    [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private GameManager _gameManager;
 
     [Header("UI")]
@@ -13,6 +16,8 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Text _keyText;
     [SerializeField] private Text _messageText;
     [SerializeField] private Text _hintText;
+    [SerializeField] private Text _skillText;
+    [SerializeField] private GameObject _skillPanel;
     [SerializeField] private GameObject _pausePanel;
 
     [Header("Messages")]
@@ -21,14 +26,28 @@ public class HUDController : MonoBehaviour
     [SerializeField] private string _restartHint = "Nhấn R để chơi lại";
     [SerializeField] private float _messageDuration = 2f;
 
+    private const string SkillPanelActionName = "SkillPanel";
+
     private float _messageHideTime;
     private bool _subscribed;
+    private bool _skillPanelVisible;
+    private InputAction _skillPanelAction;
 
     private void Awake()
     {
         if (_playerHealth == null)
         {
             _playerHealth = FindAnyObjectByType<PlayerHealth>();
+        }
+
+        if (_playerCombat == null)
+        {
+            _playerCombat = FindAnyObjectByType<PlayerCombat>();
+        }
+
+        if (_playerInput == null)
+        {
+            _playerInput = FindAnyObjectByType<PlayerInput>();
         }
 
         if (_gameManager == null)
@@ -40,6 +59,7 @@ public class HUDController : MonoBehaviour
     private void OnEnable()
     {
         Subscribe();
+        SubscribeSkillPanelAction();
     }
 
     private void Start()
@@ -56,6 +76,18 @@ public class HUDController : MonoBehaviour
 
     private void Update()
     {
+        UpdateMessage();
+        UpdateSkillText();
+    }
+
+    private void OnDisable()
+    {
+        Unsubscribe();
+        UnsubscribeSkillPanelAction();
+    }
+
+    private void UpdateMessage()
+    {
         if (_messageText == null || string.IsNullOrEmpty(_messageText.text))
         {
             return;
@@ -67,9 +99,29 @@ public class HUDController : MonoBehaviour
         }
     }
 
-    private void OnDisable()
+    private void UpdateSkillText()
     {
-        Unsubscribe();
+        if (_skillText == null || _playerCombat == null)
+        {
+            return;
+        }
+
+        string status =
+            $"J Đánh tay: {FormatCooldown(_playerCombat.AttackCooldownRemaining)}\n" +
+            $"K Dash: {FormatCooldown(_playerCombat.DashCooldownRemaining)}\n" +
+            $"L Ultimate: {FormatCooldown(_playerCombat.UltimateCooldownRemaining)}";
+
+        if (_skillText.text != status)
+        {
+            _skillText.text = status;
+        }
+    }
+
+    private static string FormatCooldown(float remaining)
+    {
+        return remaining <= 0f
+            ? "<color=#7CFC7C>Sẵn sàng</color>"
+            : $"<color=#FFD34D>{remaining:0.0}s</color>";
     }
 
     private void Subscribe()
@@ -173,6 +225,11 @@ public class HUDController : MonoBehaviour
     {
         SetPausePanelVisible(state == GameManager.GameState.Paused);
 
+        if (state != GameManager.GameState.Playing)
+        {
+            SetSkillPanelVisible(false);
+        }
+
         if (state == GameManager.GameState.Victory)
         {
             HandleVictory();
@@ -188,6 +245,54 @@ public class HUDController : MonoBehaviour
         if (_pausePanel != null && _pausePanel.activeSelf != visible)
         {
             _pausePanel.SetActive(visible);
+        }
+    }
+
+    private void SubscribeSkillPanelAction()
+    {
+        if (_skillPanelAction != null || _playerInput == null || _playerInput.actions == null)
+        {
+            return;
+        }
+
+        _skillPanelAction = _playerInput.actions.FindAction(SkillPanelActionName, false);
+        if (_skillPanelAction == null)
+        {
+            Debug.LogWarning("HUDController: thiếu action SkillPanel trong PlayerInput actions.", this);
+            return;
+        }
+
+        _skillPanelAction.performed += OnSkillPanelPerformed;
+    }
+
+    private void UnsubscribeSkillPanelAction()
+    {
+        if (_skillPanelAction == null)
+        {
+            return;
+        }
+
+        _skillPanelAction.performed -= OnSkillPanelPerformed;
+        _skillPanelAction = null;
+    }
+
+    private void OnSkillPanelPerformed(InputAction.CallbackContext context)
+    {
+        if (_gameManager != null && _gameManager.CurrentState != GameManager.GameState.Playing)
+        {
+            return;
+        }
+
+        SetSkillPanelVisible(!_skillPanelVisible);
+    }
+
+    private void SetSkillPanelVisible(bool visible)
+    {
+        _skillPanelVisible = visible;
+
+        if (_skillPanel != null && _skillPanel.activeSelf != visible)
+        {
+            _skillPanel.SetActive(visible);
         }
     }
 

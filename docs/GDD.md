@@ -10,7 +10,7 @@
 - **Nền tảng mục tiêu**: PC — **chỉ Keyboard** (MVP)
 - **Engine**: Unity 6000.6.12f1, URP 2D, New Input System (PlayerInput dùng Invoke C# Events)
 - **Art/audio MVP**: Placeholder hình khối màu (không làm animation/audio ở bản đầu; thay art sau)
-- **Mục tiêu**: Học Unity và hoàn thành nhanh một vertical slice chơi trọn vòng từ đầu đến cuối.
+- **Mục tiêu**: Làm đồ án môn học (Lập trình game với Unity 2D).
 
 ## 2. Tầm nhìn & cảm giác chơi
 
@@ -58,6 +58,11 @@
 - Mỗi đòn đánh chỉ gây sát thương cho mỗi enemy tối đa 1 lần.
 - `PlayerHealth` và `EnemyHealth` cùng implement interface `IDamageable` (`TakeDamage(int damageAmount, Vector2 sourcePosition)`).
 - Có hit feedback cơ bản: flash màu sprite khi trúng đòn (không cần particle/screen shake trong MVP).
+- **Bộ 3 kỹ năng (M9)**:
+  - `J` — Đánh tay: đòn cận chiến cơ bản, cooldown 0.35s, damage 1.
+  - `K` — Dash xuyên quái: lướt nhanh về hướng mặt, bỏ qua va chạm với quái trong lúc lướt, gây damage 1 cho mỗi quái trúng tối đa 1 lần; cooldown 2.5s.
+  - `L` — Mưa kiếm (ultimate): 6 nhát kiếm rơi quanh người trong ~0.7s, mỗi nhát gây damage 1 trong bán kính 1.1; cooldown 8s.
+- **Cây kỹ năng**: cả 3 kỹ năng mở sẵn từ đầu; panel xem bằng `Tab`; HUD hiển thị trạng thái/cooldown từng kỹ năng.
 
 ### 5.3 Kẻ địch (1 loại duy nhất trong MVP)
 

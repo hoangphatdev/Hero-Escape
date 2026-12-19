@@ -15,18 +15,19 @@
 | M6 | HUD, Victory/Restart flow (F11) | Xong | `HUDController` + `HUD Canvas` (legacy Text); smoke test Play mode pass |
 | M7 | Playtest, tune, sửa edge case (F12) | Xong | Full playthrough bot + 68 check edge case pass, 0 fail; không đổi số liệu gameplay |
 | M8 | Pause game (Esc) + UI pause/resume (Should) | Xong | `GameManager` state `Paused` + `Pause Panel`; smoke test 27 pass / 0 fail |
+| M9 | Bộ 3 kỹ năng combat + cây kỹ năng (F14, Should) | Xong | J đánh tay, K dash xuyên quái, L mưa kiếm; HUD cooldown + panel Tab; smoke test 26 pass / 0 fail |
 
-## Phase gần nhất: M8 — Pause (Should)
+## Phase gần nhất: M9 — Bộ 3 kỹ năng combat (Should)
 
-- Trạng thái: Xong; compile + Play mode smoke test bằng Unity batchmode `6000.6.12f1` (27 pass / 0 fail).
+- Trạng thái: Xong; compile + Play mode smoke test bằng Unity batchmode `6000.6.12f1` (26 pass / 0 fail).
 - File đã sửa:
-  - `Assets/_Project/Input/PlayerInput.inputactions` — thêm action `Pause` (Esc).
-  - `Assets/_Project/Scripts/Core/GameManager.cs` — state `Paused`, `IsPaused`, `TogglePause()/PauseGame()/ResumeGame()` (timeScale 0/1, khóa/bật Player + Enemy), `RestartLevel` reset timeScale.
-  - `Assets/_Project/Scripts/UI/HUDController.cs` — `_pausePanel`, bật/tắt theo state.
-  - `Assets/_Project/Scripts/Gameplay/Level/Hazard.cs` — bỏ qua damage khi pause.
-  - `Assets/_Project/Scenes/Level01.unity` — `Pause Panel` (title + hint) trong HUD Canvas, gán `_pausePanel`.
-  - `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
-- Kết quả test: Esc pause/resume đúng state + timeScale, khóa/bật Player/Combat/2 Enemy, input bị bỏ qua khi pause, Hazard không trừ máu khi pause, panel hiện/ẩn đúng, di chuyển lại được sau resume, R khi pause reload về Playing + reset HP/score, Esc bị bỏ qua khi Victory. Harness tạm đã xoá, repo sạch.
+  - `Assets/_Project/Input/PlayerInput.inputactions` — thêm `Dash` (K), `Ultimate` (L), `SkillPanel` (Tab).
+  - `Assets/_Project/Scripts/Gameplay/Player/PlayerCombat.cs` — 3 kỹ năng: đánh tay (J), dash xuyên quái (K, tạm loại collision layer Enemy), mưa kiếm ultimate (L, 6 nhát AoE); property cooldown cho HUD.
+  - `Assets/_Project/Scripts/Gameplay/Player/PlayerController.cs` — `StartDash`/`EndDash` (gravity 0, khóa điều khiển, clamp tốc độ khi kết thúc).
+  - `Assets/_Project/Scripts/UI/HUDController.cs` — `Skill Text` hiện cooldown J/K/L, `Skill Panel` (cây kỹ năng) toggle bằng Tab.
+  - `Assets/_Project/Scenes/Level01.unity` — `Skill Text`, `Skill Panel` trong HUD Canvas, gán reference.
+  - `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
+- Kết quả test: J damage + cooldown; K xuyên qua quái, damage đúng 1 lần, khôi phục collision, cooldown; HUD cooldown K/L; L trúng quái giữa/bên cạnh; cooldown đóng băng khi pause, skill bị chặn khi Victory; Tab mở/đóng panel. Harness tạm đã xoá, repo sạch.
 
 ## Bước tiếp theo
 

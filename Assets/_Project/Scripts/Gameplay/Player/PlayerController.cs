@@ -42,6 +42,9 @@ public class PlayerController : MonoBehaviour
     private float _lastJumpPressedTime = float.NegativeInfinity;
     private float _horizontalControlLockedUntil = float.NegativeInfinity;
     private PhysicsMaterial2D _frictionlessMaterial;
+    private bool _isDashing;
+    private Vector2 _dashVelocity;
+    private float _dashEndTime;
 
     public bool IsGrounded => _isGrounded;
     public bool IsFacingRight => _isFacingRight;
@@ -57,9 +60,48 @@ public class PlayerController : MonoBehaviour
         _lastGroundedTime = float.NegativeInfinity;
         _lastJumpPressedTime = float.NegativeInfinity;
         _horizontalControlLockedUntil = float.NegativeInfinity;
+        _isDashing = false;
 
         if (_rigidbody != null)
         {
+            _rigidbody.gravityScale = _gravityScaleNormal;
+        }
+    }
+
+    public void StartDash(float direction, float speed, float duration)
+    {
+        if (duration <= 0f || speed <= 0f)
+        {
+            return;
+        }
+
+        float normalizedDirection = direction >= 0f ? 1f : -1f;
+        _isDashing = true;
+        _dashEndTime = Time.time + duration;
+        _dashVelocity = new Vector2(normalizedDirection * speed, 0f);
+        _horizontalControlLockedUntil = _dashEndTime;
+
+        if (_rigidbody != null)
+        {
+            _rigidbody.gravityScale = 0f;
+            _rigidbody.linearVelocity = _dashVelocity;
+        }
+    }
+
+    private void EndDash()
+    {
+        if (!_isDashing)
+        {
+            return;
+        }
+
+        _isDashing = false;
+
+        if (_rigidbody != null)
+        {
+            Vector2 velocity = _rigidbody.linearVelocity;
+            velocity.x = Mathf.Clamp(velocity.x, -_moveSpeed, _moveSpeed);
+            _rigidbody.linearVelocity = velocity;
             _rigidbody.gravityScale = _gravityScaleNormal;
         }
     }
@@ -155,6 +197,7 @@ public class PlayerController : MonoBehaviour
         _jumpHeld = false;
         _jumpRequested = false;
         _canCutJump = false;
+        EndDash();
     }
 
     private void OnDestroy()
@@ -182,6 +225,18 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (_isDashing)
+        {
+            if (Time.time < _dashEndTime)
+            {
+                _rigidbody.gravityScale = 0f;
+                _rigidbody.linearVelocity = _dashVelocity;
+                return;
+            }
+
+            EndDash();
+        }
+
         Vector2 velocity = _rigidbody.linearVelocity;
 
         if (_jumpRequested)

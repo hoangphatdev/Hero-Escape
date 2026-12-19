@@ -19,6 +19,7 @@ Cập nhật: 2026-12-19. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F11 | HUD & Victory/Restart flow | P0 | M6 | Xong — `HUDController` + `HUD Canvas`; smoke test Play mode pass |
 | F12 | Playtest, tune số liệu, sửa edge case | P0 | M7 | Xong — bot full màn + 68 check edge case pass (Unity 6000.6.12f1 batchmode); giữ nguyên số liệu, sửa dính tường khi nhảy / trượt cooldown sau respawn / Hazard khi rb ngủ |
 | F13 | Pause game (`Esc`) + UI pause/resume | P1 | M8 | Xong — `GameManager` state `Paused`, `Time.timeScale = 0`, khóa Player/Enemy, `Pause Panel` trên HUD; smoke test 27 pass / 0 fail |
+| F14 | Bộ 3 kỹ năng combat + cây kỹ năng | P1 | M9 | Xong — `J` đánh tay, `K` dash xuyên quái, `L` mưa kiếm ultimate; panel cây kỹ năng (`Tab`) + HUD cooldown; smoke test 26 pass / 0 fail |
 
 Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau khi xong MVP nếu còn thời gian; **Could** = nice-to-have; **Won't** = không làm trong đợt này.
 
@@ -175,6 +176,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 ## Should — sau khi xong vertical slice
 
 - ~~Pause game (`Esc`) + UI pause/resume.~~ **Xong (F13/M8)** — `GameManager.TogglePause()`, `Pause Panel` hiện "TẠM DỪNG / Nhấn Esc để tiếp tục"; `R` trong lúc pause vẫn reload và reset `Time.timeScale`.
+- ~~Bộ 3 kỹ năng combat + cây kỹ năng.~~ **Xong (F14/M9)** — `J` đánh tay, `K` dash xuyên quái, `L` mưa kiếm ultimate; `Skill Panel` mở bằng `Tab`, HUD hiện cooldown.
 - Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).
 - Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.
 - Gamepad support (bind thêm trong `PlayerInput.inputactions`).
@@ -196,7 +198,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 ## Won't — không làm trong đợt này
 
 - Nhặt/thay đổi vũ khí.
-- Cây kỹ năng, hệ thống RPG, nâng cấp chỉ số.
+- Hệ thống RPG, nâng cấp chỉ số (bộ 3 kỹ năng cơ bản đã làm ở F14).
 - Cốt truyện dài, hội thoại, cắt cảnh.
 - Multiplayer, online leaderboard, analytics.
 - Build phát hành chính thức/multi-platform (chỉ cân nhắc sau khi xong đồ án).
