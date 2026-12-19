@@ -63,6 +63,7 @@
   - `K` — Dash xuyên quái: lướt nhanh về hướng mặt, bỏ qua va chạm với quái trong lúc lướt, gây damage 1 cho mỗi quái trúng tối đa 1 lần; cooldown 2.5s.
   - `L` — Mưa kiếm (ultimate): 6 nhát kiếm rơi quanh người trong ~0.7s, mỗi nhát gây damage 1 trong bán kính 1.1; cooldown 8s.
 - **Cây kỹ năng**: cả 3 kỹ năng mở sẵn từ đầu; panel xem bằng `Tab`; HUD hiển thị trạng thái/cooldown từng kỹ năng.
+- **Nâng cấp kỹ năng bằng xu (M12)**: trong panel `Tab`, bấm `1/2/3` để nâng cấp kỹ năng tương ứng, tối đa Lv.3; Lv.2 giá 3 xu, Lv.3 giá 6 xu. Hiệu ứng: Đánh tay Lv.2 +1 damage, Lv.3 giảm cooldown 30%; Dash Lv.2 +1 damage, Lv.3 giảm cooldown 20%; Mưa kiếm Lv.2 +2 nhát, Lv.3 +1 damage/nhát.
 
 ### 5.3 Kẻ địch
 

@@ -17,6 +17,7 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Text _messageText;
     [SerializeField] private Text _hintText;
     [SerializeField] private Text _skillText;
+    [SerializeField] private Text[] _skillEntryTexts = new Text[3];
     [SerializeField] private GameObject _skillPanel;
     [SerializeField] private GameObject _pausePanel;
 
@@ -27,11 +28,17 @@ public class HUDController : MonoBehaviour
     [SerializeField] private float _messageDuration = 2f;
 
     private const string SkillPanelActionName = "SkillPanel";
+    private const string UpgradeSkill1ActionName = "UpgradeSkill1";
+    private const string UpgradeSkill2ActionName = "UpgradeSkill2";
+    private const string UpgradeSkill3ActionName = "UpgradeSkill3";
 
     private float _messageHideTime;
     private bool _subscribed;
     private bool _skillPanelVisible;
     private InputAction _skillPanelAction;
+    private InputAction _upgradeSkill1Action;
+    private InputAction _upgradeSkill2Action;
+    private InputAction _upgradeSkill3Action;
 
     private void Awake()
     {
@@ -59,7 +66,7 @@ public class HUDController : MonoBehaviour
     private void OnEnable()
     {
         Subscribe();
-        SubscribeSkillPanelAction();
+        SubscribeSkillActions();
     }
 
     private void Start()
@@ -78,12 +85,13 @@ public class HUDController : MonoBehaviour
     {
         UpdateMessage();
         UpdateSkillText();
+        UpdateSkillPanel();
     }
 
     private void OnDisable()
     {
         Unsubscribe();
-        UnsubscribeSkillPanelAction();
+        UnsubscribeSkillActions();
     }
 
     private void UpdateMessage()
@@ -258,7 +266,7 @@ public class HUDController : MonoBehaviour
         }
     }
 
-    private void SubscribeSkillPanelAction()
+    private void SubscribeSkillActions()
     {
         if (_skillPanelAction != null || _playerInput == null || _playerInput.actions == null)
         {
@@ -266,24 +274,47 @@ public class HUDController : MonoBehaviour
         }
 
         _skillPanelAction = _playerInput.actions.FindAction(SkillPanelActionName, false);
-        if (_skillPanelAction == null)
+        _upgradeSkill1Action = _playerInput.actions.FindAction(UpgradeSkill1ActionName, false);
+        _upgradeSkill2Action = _playerInput.actions.FindAction(UpgradeSkill2ActionName, false);
+        _upgradeSkill3Action = _playerInput.actions.FindAction(UpgradeSkill3ActionName, false);
+
+        if (_skillPanelAction == null || _upgradeSkill1Action == null || _upgradeSkill2Action == null || _upgradeSkill3Action == null)
         {
-            Debug.LogWarning("HUDController: thiếu action SkillPanel trong PlayerInput actions.", this);
+            Debug.LogWarning("HUDController: thiếu action SkillPanel/UpgradeSkill trong PlayerInput actions.", this);
             return;
         }
 
         _skillPanelAction.performed += OnSkillPanelPerformed;
+        _upgradeSkill1Action.performed += OnUpgradeSkill1Performed;
+        _upgradeSkill2Action.performed += OnUpgradeSkill2Performed;
+        _upgradeSkill3Action.performed += OnUpgradeSkill3Performed;
     }
 
-    private void UnsubscribeSkillPanelAction()
+    private void UnsubscribeSkillActions()
     {
-        if (_skillPanelAction == null)
+        if (_skillPanelAction != null)
         {
-            return;
+            _skillPanelAction.performed -= OnSkillPanelPerformed;
+            _skillPanelAction = null;
         }
 
-        _skillPanelAction.performed -= OnSkillPanelPerformed;
-        _skillPanelAction = null;
+        if (_upgradeSkill1Action != null)
+        {
+            _upgradeSkill1Action.performed -= OnUpgradeSkill1Performed;
+            _upgradeSkill1Action = null;
+        }
+
+        if (_upgradeSkill2Action != null)
+        {
+            _upgradeSkill2Action.performed -= OnUpgradeSkill2Performed;
+            _upgradeSkill2Action = null;
+        }
+
+        if (_upgradeSkill3Action != null)
+        {
+            _upgradeSkill3Action.performed -= OnUpgradeSkill3Performed;
+            _upgradeSkill3Action = null;
+        }
     }
 
     private void OnSkillPanelPerformed(InputAction.CallbackContext context)
@@ -294,6 +325,69 @@ public class HUDController : MonoBehaviour
         }
 
         SetSkillPanelVisible(!_skillPanelVisible);
+    }
+
+    private void OnUpgradeSkill1Performed(InputAction.CallbackContext context)
+    {
+        TryUpgradeSkill(0);
+    }
+
+    private void OnUpgradeSkill2Performed(InputAction.CallbackContext context)
+    {
+        TryUpgradeSkill(1);
+    }
+
+    private void OnUpgradeSkill3Performed(InputAction.CallbackContext context)
+    {
+        TryUpgradeSkill(2);
+    }
+
+    private void TryUpgradeSkill(int slotIndex)
+    {
+        if (!_skillPanelVisible || _playerCombat == null)
+        {
+            return;
+        }
+
+        _playerCombat.TryUpgradeSkill(slotIndex);
+    }
+
+    private void UpdateSkillPanel()
+    {
+        if (!_skillPanelVisible || _playerCombat == null || _skillEntryTexts == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _skillEntryTexts.Length && i < 3; i++)
+        {
+            Text entry = _skillEntryTexts[i];
+            if (entry == null)
+            {
+                continue;
+            }
+
+            int level = _playerCombat.GetSkillLevel(i);
+            int cost = _playerCombat.GetUpgradeCost(i);
+            string header = $"{i + 1}. {_playerCombat.GetSkillName(i)}  <color=#7CFC7C>Lv.{level}/{_playerCombat.MaxSkillLevel}</color>";
+            string effect = _playerCombat.GetSkillEffectText(i);
+            string upgrade;
+
+            if (cost <= 0)
+            {
+                upgrade = "<color=#9AD0FF>Đã tối đa</color>";
+            }
+            else if (_gameManager != null && _gameManager.Score >= cost)
+            {
+                upgrade = $"<color=#FFD34D>Nhấn {i + 1} để nâng cấp ({cost} xu)</color>";
+            }
+            else
+            {
+                upgrade = $"<color=#FF8080>Cần {cost} xu để nâng cấp</color>";
+            }
+
+            entry.text = $"{header}\n{effect}\n{upgrade}";
+        }
     }
 
     private void SetSkillPanelVisible(bool visible)

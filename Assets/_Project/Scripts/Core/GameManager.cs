@@ -123,6 +123,18 @@ public class GameManager : MonoBehaviour
         OnScoreChanged?.Invoke(Score);
     }
 
+    public bool SpendScore(int amount)
+    {
+        if (amount <= 0 || Score < amount || CurrentState != GameState.Playing)
+        {
+            return false;
+        }
+
+        Score -= amount;
+        OnScoreChanged?.Invoke(Score);
+        return true;
+    }
+
     public void CollectKey()
     {
         if (HasKey || CurrentState != GameState.Playing)

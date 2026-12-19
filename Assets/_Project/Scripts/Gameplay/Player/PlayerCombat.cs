@@ -28,6 +28,11 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private float _ultimateStrikeRadius = 1.1f;
     [SerializeField] private Color _ultimateEffectColor = new Color(1f, 0.95f, 0.4f, 0.9f);
 
+    [Header("Skill Upgrades")]
+    [SerializeField] private int _maxSkillLevel = 3;
+    [SerializeField] private int _level2Cost = 3;
+    [SerializeField] private int _level3Cost = 6;
+
     [Header("References")]
     [SerializeField] private LayerMask _enemyLayer;
     [SerializeField] private PlayerInput _playerInput;
@@ -58,9 +63,99 @@ public class PlayerCombat : MonoBehaviour
     private Sprite _strikeSprite;
     private Texture2D _strikeTexture;
 
+    private int _basicLevel = 1;
+    private int _dashLevel = 1;
+    private int _ultimateLevel = 1;
+
     public float AttackCooldownRemaining => Mathf.Max(0f, _nextAttackTime - Time.time);
     public float DashCooldownRemaining => Mathf.Max(0f, _nextDashTime - Time.time);
     public float UltimateCooldownRemaining => Mathf.Max(0f, _nextUltimateTime - Time.time);
+    public int MaxSkillLevel => _maxSkillLevel;
+
+    private int BasicDamage => _attackDamage + Mathf.Max(0, _basicLevel - 1);
+    private float BasicCooldown => _basicLevel >= 3 ? _attackCooldown * 0.7f : _attackCooldown;
+    private int DashDamage => _dashDamage + Mathf.Max(0, _dashLevel - 1);
+    private float DashCooldownValue => _dashLevel >= 3 ? _dashCooldown * 0.8f : _dashCooldown;
+    private int UltimateDamageValue => _ultimateDamage + (_ultimateLevel >= 3 ? 1 : 0);
+    private int UltimateStrikes => _ultimateStrikes + (_ultimateLevel >= 2 ? 2 : 0);
+
+    public int GetSkillLevel(int slotIndex)
+    {
+        switch (slotIndex)
+        {
+            case 0: return _basicLevel;
+            case 1: return _dashLevel;
+            case 2: return _ultimateLevel;
+            default: return 0;
+        }
+    }
+
+    public int GetUpgradeCost(int slotIndex)
+    {
+        int level = GetSkillLevel(slotIndex);
+        if (level <= 0 || level >= _maxSkillLevel)
+        {
+            return 0;
+        }
+
+        return level == 1 ? _level2Cost : _level3Cost;
+    }
+
+    public string GetSkillName(int slotIndex)
+    {
+        switch (slotIndex)
+        {
+            case 0: return "ĐÁNH TAY (J)";
+            case 1: return "DASH XUYÊN QUÁI (K)";
+            case 2: return "MƯA KIẾM (L)";
+            default: return string.Empty;
+        }
+    }
+
+    public string GetSkillEffectText(int slotIndex)
+    {
+        switch (slotIndex)
+        {
+            case 0: return $"Sát thương {BasicDamage} · Cooldown {BasicCooldown:0.00}s";
+            case 1: return $"Sát thương {DashDamage} · Cooldown {DashCooldownValue:0.0}s";
+            case 2: return $"{UltimateStrikes} nhát · Sát thương {UltimateDamageValue}/nhát · Cooldown {_ultimateCooldown:0}s";
+            default: return string.Empty;
+        }
+    }
+
+    public bool TryUpgradeSkill(int slotIndex)
+    {
+        if (slotIndex < 0 || slotIndex > 2)
+        {
+            return false;
+        }
+
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameManager.GameState.Playing)
+        {
+            return false;
+        }
+
+        int level = GetSkillLevel(slotIndex);
+        if (level >= _maxSkillLevel)
+        {
+            return false;
+        }
+
+        int cost = level == 1 ? _level2Cost : _level3Cost;
+        if (!GameManager.Instance.SpendScore(cost))
+        {
+            return false;
+        }
+
+        switch (slotIndex)
+        {
+            case 0: _basicLevel++; break;
+            case 1: _dashLevel++; break;
+            case 2: _ultimateLevel++; break;
+        }
+
+        return true;
+    }
 
     private void Awake()
     {
@@ -171,10 +266,10 @@ public class PlayerCombat : MonoBehaviour
             return;
         }
 
-        _nextAttackTime = Time.time + Mathf.Max(0f, _attackCooldown);
+        _nextAttackTime = Time.time + Mathf.Max(0f, BasicCooldown);
 
         _damagedTargets.Clear();
-        DamageInBox(GetAttackCenter(), _attackSize, _attackDamage, _damagedTargets);
+        DamageInBox(GetAttackCenter(), _attackSize, BasicDamage, _damagedTargets);
     }
 
     public void TryDash()
@@ -184,7 +279,7 @@ public class PlayerCombat : MonoBehaviour
             return;
         }
 
-        _nextDashTime = Time.time + Mathf.Max(0f, _dashCooldown);
+        _nextDashTime = Time.time + Mathf.Max(0f, DashCooldownValue);
         _dashTargets.Clear();
 
         float direction = _playerController.FacingDirection;
@@ -223,7 +318,7 @@ public class PlayerCombat : MonoBehaviour
         while (Time.time < endTime)
         {
             Vector2 center = (Vector2)transform.position + new Vector2(direction * _dashHitOffset, 0f);
-            DamageInBox(center, _dashHitSize, _dashDamage, _dashTargets);
+            DamageInBox(center, _dashHitSize, DashDamage, _dashTargets);
             yield return null;
         }
 
@@ -233,15 +328,16 @@ public class PlayerCombat : MonoBehaviour
 
     private IEnumerator UltimateRoutine()
     {
-        for (int i = 0; i < _ultimateStrikes; i++)
+        int strikes = UltimateStrikes;
+        for (int i = 0; i < strikes; i++)
         {
-            float t = (i + 0.5f) / Mathf.Max(1, _ultimateStrikes);
+            float t = (i + 0.5f) / Mathf.Max(1, strikes);
             float offsetX = Mathf.Lerp(-_ultimateRadius, _ultimateRadius, t);
             Vector2 strikePosition = (Vector2)transform.position + new Vector2(offsetX, 0.5f);
 
             SpawnStrikeEffect(strikePosition);
             _strikeTargets.Clear();
-            DamageInCircle(strikePosition, _ultimateStrikeRadius, _ultimateDamage, _strikeTargets);
+            DamageInCircle(strikePosition, _ultimateStrikeRadius, UltimateDamageValue, _strikeTargets);
 
             yield return new WaitForSeconds(Mathf.Max(0f, _ultimateInterval));
         }

@@ -18,19 +18,22 @@
 | M9 | Bộ 3 kỹ năng combat + cây kỹ năng (F14, Should) | Xong | J đánh tay, K dash xuyên quái, L mưa kiếm; HUD cooldown + panel Tab; smoke test 26 pass / 0 fail |
 | M10 | Polish màn 1 nhóm 2a (F15): nhịp độ, địa hình, tutorial, feedback | Xong | 3 Orc, one-way platform, khu bí mật, tutorial hint; 18 check + bot full màn 18.3s |
 | M11 | Loại quái thứ 2: Slime nhảy (F16, nhóm 2b) | Xong | `SlimeController` + `Slime.prefab` + 2 instance; smoke test 11 pass / 0 fail |
+| M12 | Nâng cấp kỹ năng bằng xu (F17, nhóm 2c) | Xong | Panel Tab + phím 1/2/3, Lv.3, giá 3/6 xu; smoke test 20 pass / 0 fail |
 
-## Phase gần nhất: M11 — Slime nhảy (nhóm 2b)
+## Phase gần nhất: M12 — Nâng cấp kỹ năng bằng xu (nhóm 2c)
 
-- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (11 pass / 0 fail).
+- Trạng thái: Xong; smoke test Play mode bằng Unity batchmode `6000.6.12f1` (20 pass / 0 fail).
 - File đã sửa:
-  - `Assets/_Project/Scripts/Gameplay/Enemy/SlimeController.cs` (mới) — hop tuần tra, đuổi Player, kiểm tra mép nền, contact damage, Hurt/Dead.
-  - `Assets/_Project/Prefabs/Slime.prefab` (mới) — `EnemyHealth` max HP 2, sprite Enemy.png tint xanh, Rigidbody2D gravity 2.5.
-  - `Assets/_Project/Scenes/Level01.unity` — thêm `Slime_1` (6.5, 0.6) và `Slime_2` (44.5, 0.6) dưới root `Enemies`.
+  - `Assets/_Project/Scripts/Gameplay/Player/PlayerCombat.cs` — level 1..3 cho 3 kỹ năng, `TryUpgradeSkill`, API hiển thị cho HUD; hiệu ứng damage/cooldown/số nhát.
+  - `Assets/_Project/Scripts/Core/GameManager.cs` — `SpendScore(int)` trừ xu khi đủ.
+  - `Assets/_Project/Scripts/UI/HUDController.cs` — phím `1/2/3` nâng cấp khi panel mở, cập nhật 3 entry (Lv, hiệu ứng, giá).
+  - `Assets/_Project/Input/PlayerInput.inputactions` — thêm `UpgradeSkill1/2/3` (1/2/3).
+  - `Assets/_Project/Scenes/Level01.unity` — gán 3 entry text, nới panel, đổi hint.
   - `docs/GDD.md`, `docs/backlog.md`, `docs/architecture.md`, `docs/decisions.md`, `references/project-state.md`, `PROGRESS.md`.
-- Kết quả test: đủ component + HP 2; hop khi tuần tra; nhảy về phía Player; không rơi hố khi đuổi qua mép nền; contact gây 1 damage và gây lại sau cooldown; chết sau 2 đòn + destroy. Harness tạm đã xoá, repo sạch.
-- Nhóm 2 còn: 2c (nâng cấp kỹ năng bằng xu).
+- Kết quả test: nâng cấp đúng cấp/giá, không vượt Lv.3, chặn khi thiếu xu hoặc đóng panel/Victory; basic Lv.3 gây 3 damage. Harness tạm đã xoá, repo sạch.
+- Nhóm 2 đã hoàn tất (2a, 2b, 2c).
 
 ## Bước tiếp theo
 
-1. Hoàn tất nhóm 2 (2c: nâng cấp kỹ năng bằng xu) hoặc chọn mục Should/Could khác trong `docs/backlog.md` (animation, audio, gamepad, moving platform, main menu, màn thứ 2…).
+1. Nhóm 2 đã xong; chọn mục Should/Could khác trong `docs/backlog.md` (animation, audio, gamepad, moving platform, main menu, màn thứ 2, Orc ném đá…).
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~10s nên người mới có thể lâu hơn do học/hồi sinh.

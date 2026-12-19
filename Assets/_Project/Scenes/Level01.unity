@@ -6704,7 +6704,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1100, y: 600}
+  m_SizeDelta: {x: 1100, y: 640}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1027493899
 GameObject:
@@ -7317,7 +7317,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 240}
+  m_AnchoredPosition: {x: 0, y: 250}
   m_SizeDelta: {x: 1000, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1117159969
@@ -7780,6 +7780,9 @@ MonoBehaviour:
   _ultimateRadius: 3
   _ultimateStrikeRadius: 1.1
   _ultimateEffectColor: {r: 1, g: 0.95, b: 0.4, a: 0.9}
+  _maxSkillLevel: 3
+  _level2Cost: 3
+  _level3Cost: 6
   _enemyLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -9170,8 +9173,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -70}
-  m_SizeDelta: {x: 1000, y: 90}
+  m_AnchoredPosition: {x: 0, y: -90}
+  m_SizeDelta: {x: 1000, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1754647868
 MonoBehaviour:
@@ -9495,8 +9498,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 130}
-  m_SizeDelta: {x: 1000, y: 90}
+  m_AnchoredPosition: {x: 0, y: 150}
+  m_SizeDelta: {x: 1000, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1810773413
 MonoBehaviour:
@@ -9590,7 +9593,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -240}
+  m_AnchoredPosition: {x: 0, y: -260}
   m_SizeDelta: {x: 1000, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1820900140
@@ -9641,7 +9644,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Nh\u1EA5n Tab \u0111\u1EC3 \u0111\xF3ng"
+  m_Text: "Nh\u1EA5n 1/2/3 \u0111\u1EC3 n\xE2ng c\u1EA5p \xB7 Tab \u0111\u1EC3 \u0111\xF3ng"
 --- !u!222 &1820900142
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9733,6 +9736,10 @@ MonoBehaviour:
   _messageText: {fileID: 1651496881}
   _hintText: {fileID: 1519548812}
   _skillText: {fileID: 78408555}
+  _skillEntryTexts:
+  - {fileID: 1810773414}
+  - {fileID: 2078043345}
+  - {fileID: 1754647869}
   _skillPanel: {fileID: 990213362}
   _pausePanel: {fileID: 1791171240}
   _lockedDoorMessage: "C\u1EA7n ch\xECa kh\xF3a!"
@@ -10333,7 +10340,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 30}
-  m_SizeDelta: {x: 1000, y: 90}
+  m_SizeDelta: {x: 1000, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2078043344
 MonoBehaviour:
