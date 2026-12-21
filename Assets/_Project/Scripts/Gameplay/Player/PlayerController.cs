@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -49,6 +50,194 @@ public class PlayerController : MonoBehaviour
     public bool IsGrounded => _isGrounded;
     public bool IsFacingRight => _isFacingRight;
     public int FacingDirection => _isFacingRight ? 1 : -1;
+
+    public event Action OnMoveExecuted;
+    public event Action OnMoveStopped;
+
+    private void Awake()
+    {
+        _rigidbody = GetComponent<Rigidbody2D>();
+
+        if (_playerInput == null)
+        {
+            _playerInput = GetComponent<PlayerInput>();
+        }
+
+        if (_spriteRenderer == null)
+        {
+            _spriteRenderer = GetComponent<SpriteRenderer>();
+        }
+
+        _rigidbody.gravityScale = _gravityScaleNormal;
+
+        // Vật liệu không ma sát để giữ nhảy không bị dính khi đang ép vào tường/bậc.
+        _frictionlessMaterial = new PhysicsMaterial2D("PlayerFrictionless")
+        {
+            friction = 0f,
+            bounciness = 0f
+        };
+        Collider2D playerCollider = GetComponent<Collider2D>();
+        if (playerCollider != null)
+        {
+            playerCollider.sharedMaterial = _frictionlessMaterial;
+        }
+
+        if (_groundCheck == null)
+        {
+            Debug.LogWarning("PlayerController: chưa gán GroundCheck transform.", this);
+        }
+
+        if (_groundLayer.value == 0)
+        {
+            Debug.LogWarning("PlayerController: Ground LayerMask đang trống.", this);
+        }
+    }
+
+    private void OnEnable()
+    {
+        _lastGroundedTime = float.NegativeInfinity;
+        _lastJumpPressedTime = float.NegativeInfinity;
+        _jumpHeld = false;
+        _jumpRequested = false;
+        _canCutJump = false;
+        _moveInput = Vector2.zero;
+
+        if (_playerInput == null || _playerInput.actions == null)
+        {
+            Debug.LogWarning("PlayerController: PlayerInput hoặc Actions asset chưa được gán.", this);
+            return;
+        }
+
+        _moveAction = _playerInput.actions.FindAction(MoveActionName, false);
+        _jumpAction = _playerInput.actions.FindAction(JumpActionName, false);
+
+        if (_moveAction == null || _jumpAction == null)
+        {
+            Debug.LogWarning("PlayerController: thiếu action Move hoặc Jump trong PlayerInput actions.", this);
+            return;
+        }
+
+        _jumpAction.performed += OnJumpPerformed;
+        _jumpAction.canceled += OnJumpCanceled;
+
+        _moveAction.performed += OnMovePerformed;
+        _moveAction.canceled += HandleMoveStopped;
+    }
+
+    private void OnDisable()
+    {
+        if (_jumpAction != null)
+        {
+            _jumpAction.performed -= OnJumpPerformed;
+            _jumpAction.canceled -= OnJumpCanceled;
+        }
+
+        if( _moveAction != null)
+        {
+            _moveAction.performed -= OnMovePerformed;
+            _moveAction.canceled -= HandleMoveStopped;
+        }
+
+        _moveAction = null;
+        _jumpAction = null;
+        _moveInput = Vector2.zero;
+        _jumpHeld = false;
+        _jumpRequested = false;
+        _canCutJump = false;
+        EndDash();
+    }
+
+    private void OnDestroy()
+    {
+        if (_frictionlessMaterial != null)
+        {
+            Destroy(_frictionlessMaterial);
+        }
+    }
+
+    private void Update()
+    {
+        if (_moveAction == null)
+        {
+            return;
+        }
+
+        Vector2 move = _moveAction.ReadValue<Vector2>();
+        _moveInput = new Vector2(Mathf.Abs(move.x) >= _moveInputDeadZone ? move.x : 0f, 0f);
+
+        PlayerAnimationController.Instance?.SetRunning(_moveInput.x);
+
+        UpdateGrounded();
+        UpdateFacing();
+        TryQueueJump();
+    }
+
+    private void FixedUpdate()
+    {
+        if (_isDashing)
+        {
+            if (Time.time < _dashEndTime)
+            {
+                _rigidbody.gravityScale = 0f;
+                _rigidbody.linearVelocity = _dashVelocity;
+                return;
+            }
+
+            EndDash();
+        }
+
+        Vector2 velocity = _rigidbody.linearVelocity;
+
+        if (_jumpRequested)
+        {
+            _jumpRequested = false;
+            velocity.y = _jumpForce;
+            _canCutJump = true;
+            AudioManager.Instance?.PlayJump();
+        }
+
+        if (Time.time >= _horizontalControlLockedUntil)
+        {
+            velocity.x = _moveInput.x * _moveSpeed;
+        }
+
+        if (_canCutJump)
+        {
+            if (!_jumpHeld && velocity.y > 0f)
+            {
+                velocity.y *= _jumpCutMultiplier;
+                _canCutJump = false;
+            }
+            else if (velocity.y <= 0f)
+            {
+                _canCutJump = false;
+            }
+        }
+
+        _rigidbody.gravityScale = velocity.y < 0f ? _gravityScaleFall : _gravityScaleNormal;
+        _rigidbody.linearVelocity = velocity;
+    }
+   
+    private void OnJumpPerformed(InputAction.CallbackContext context)
+    {
+        _lastJumpPressedTime = Time.time;
+        _jumpHeld = true;
+    }
+
+    private void OnJumpCanceled(InputAction.CallbackContext context)
+    {
+        _jumpHeld = false;
+    }
+
+    private void OnMovePerformed(InputAction.CallbackContext context)
+    {
+        OnMoveExecuted?.Invoke();
+    }
+
+    private void HandleMoveStopped(InputAction.CallbackContext context)
+    {
+        OnMoveStopped?.Invoke();
+    }
 
     public void ResetMovementState()
     {
@@ -116,159 +305,6 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private void Awake()
-    {
-        _rigidbody = GetComponent<Rigidbody2D>();
-
-        if (_playerInput == null)
-        {
-            _playerInput = GetComponent<PlayerInput>();
-        }
-
-        if (_spriteRenderer == null)
-        {
-            _spriteRenderer = GetComponent<SpriteRenderer>();
-        }
-
-        _rigidbody.gravityScale = _gravityScaleNormal;
-
-        // Vật liệu không ma sát để giữ nhảy không bị dính khi đang ép vào tường/bậc.
-        _frictionlessMaterial = new PhysicsMaterial2D("PlayerFrictionless")
-        {
-            friction = 0f,
-            bounciness = 0f
-        };
-        Collider2D playerCollider = GetComponent<Collider2D>();
-        if (playerCollider != null)
-        {
-            playerCollider.sharedMaterial = _frictionlessMaterial;
-        }
-
-        if (_groundCheck == null)
-        {
-            Debug.LogWarning("PlayerController: chưa gán GroundCheck transform.", this);
-        }
-
-        if (_groundLayer.value == 0)
-        {
-            Debug.LogWarning("PlayerController: Ground LayerMask đang trống.", this);
-        }
-    }
-
-    private void OnEnable()
-    {
-        _lastGroundedTime = float.NegativeInfinity;
-        _lastJumpPressedTime = float.NegativeInfinity;
-        _jumpHeld = false;
-        _jumpRequested = false;
-        _canCutJump = false;
-        _moveInput = Vector2.zero;
-
-        if (_playerInput == null || _playerInput.actions == null)
-        {
-            Debug.LogWarning("PlayerController: PlayerInput hoặc Actions asset chưa được gán.", this);
-            return;
-        }
-
-        _moveAction = _playerInput.actions.FindAction(MoveActionName, false);
-        _jumpAction = _playerInput.actions.FindAction(JumpActionName, false);
-
-        if (_moveAction == null || _jumpAction == null)
-        {
-            Debug.LogWarning("PlayerController: thiếu action Move hoặc Jump trong PlayerInput actions.", this);
-            return;
-        }
-
-        _jumpAction.performed += OnJumpPerformed;
-        _jumpAction.canceled += OnJumpCanceled;
-    }
-
-    private void OnDisable()
-    {
-        if (_jumpAction != null)
-        {
-            _jumpAction.performed -= OnJumpPerformed;
-            _jumpAction.canceled -= OnJumpCanceled;
-        }
-
-        _moveAction = null;
-        _jumpAction = null;
-        _moveInput = Vector2.zero;
-        _jumpHeld = false;
-        _jumpRequested = false;
-        _canCutJump = false;
-        EndDash();
-    }
-
-    private void OnDestroy()
-    {
-        if (_frictionlessMaterial != null)
-        {
-            Destroy(_frictionlessMaterial);
-        }
-    }
-
-    private void Update()
-    {
-        if (_moveAction == null)
-        {
-            return;
-        }
-
-        Vector2 move = _moveAction.ReadValue<Vector2>();
-        _moveInput = new Vector2(Mathf.Abs(move.x) >= _moveInputDeadZone ? move.x : 0f, 0f);
-
-        UpdateGrounded();
-        UpdateFacing();
-        TryQueueJump();
-    }
-
-    private void FixedUpdate()
-    {
-        if (_isDashing)
-        {
-            if (Time.time < _dashEndTime)
-            {
-                _rigidbody.gravityScale = 0f;
-                _rigidbody.linearVelocity = _dashVelocity;
-                return;
-            }
-
-            EndDash();
-        }
-
-        Vector2 velocity = _rigidbody.linearVelocity;
-
-        if (_jumpRequested)
-        {
-            _jumpRequested = false;
-            velocity.y = _jumpForce;
-            _canCutJump = true;
-            AudioManager.Instance?.PlayJump();
-        }
-
-        if (Time.time >= _horizontalControlLockedUntil)
-        {
-            velocity.x = _moveInput.x * _moveSpeed;
-        }
-
-        if (_canCutJump)
-        {
-            if (!_jumpHeld && velocity.y > 0f)
-            {
-                velocity.y *= _jumpCutMultiplier;
-                _canCutJump = false;
-            }
-            else if (velocity.y <= 0f)
-            {
-                _canCutJump = false;
-            }
-        }
-
-        _rigidbody.gravityScale = velocity.y < 0f ? _gravityScaleFall : _gravityScaleNormal;
-        _rigidbody.linearVelocity = velocity;
-    }
-
     private void UpdateGrounded()
     {
         if (_groundCheck == null)
@@ -327,17 +363,6 @@ public class PlayerController : MonoBehaviour
         _jumpRequested = true;
         _lastJumpPressedTime = float.NegativeInfinity;
         _lastGroundedTime = float.NegativeInfinity;
-    }
-
-    private void OnJumpPerformed(InputAction.CallbackContext context)
-    {
-        _lastJumpPressedTime = Time.time;
-        _jumpHeld = true;
-    }
-
-    private void OnJumpCanceled(InputAction.CallbackContext context)
-    {
-        _jumpHeld = false;
     }
 
     private void OnDrawGizmosSelected()

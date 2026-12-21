@@ -83,6 +83,118 @@ public class PlayerCombat : MonoBehaviour
     private int UltimateDamageValue => _ultimateDamage + (_ultimateLevel >= 3 ? 1 : 0);
     private int UltimateStrikes => _ultimateStrikes + (_ultimateLevel >= 2 ? 2 : 0);
 
+    private void Awake()
+    {
+        if (_playerInput == null)
+        {
+            _playerInput = GetComponent<PlayerInput>();
+        }
+
+        if (_playerController == null)
+        {
+            _playerController = GetComponent<PlayerController>();
+        }
+
+        if (_actorAnimation == null)
+        {
+            _actorAnimation = GetComponent<ActorAnimation>();
+        }
+
+        _playerCollider = GetComponent<Collider2D>();
+
+        if (_attackPoint == null)
+        {
+            Debug.LogWarning("PlayerCombat: chưa gán AttackPoint transform.", this);
+        }
+
+        if (_enemyLayer.value == 0)
+        {
+            Debug.LogWarning("PlayerCombat: Enemy LayerMask đang trống.", this);
+        }
+
+        CreateStrikeSprite();
+    }
+
+    private void OnEnable()
+    {
+        if (_playerInput == null || _playerInput.actions == null)
+        {
+            Debug.LogWarning("PlayerCombat: PlayerInput hoặc Actions asset chưa được gán.", this);
+            return;
+        }
+
+        _attackAction = _playerInput.actions.FindAction(AttackActionName, true);
+        _dashAction = _playerInput.actions.FindAction(DashActionName, true);
+        _ultimateAction = _playerInput.actions.FindAction(UltimateActionName, true);
+
+        if (_attackAction != null)
+        {
+            _attackAction.performed += OnAttackPerformed;
+        }
+
+        if (_dashAction != null)
+        {
+            _dashAction.performed += OnDashPerformed;
+        }
+
+        if (_ultimateAction != null)
+        {
+            _ultimateAction.performed += OnUltimatePerformed;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (_attackAction != null)
+        {
+            _attackAction.performed -= OnAttackPerformed;
+        }
+
+        if (_dashAction != null)
+        {
+            _dashAction.performed -= OnDashPerformed;
+        }
+
+        if (_ultimateAction != null)
+        {
+            _ultimateAction.performed -= OnUltimatePerformed;
+        }
+
+        _attackAction = null;
+        _dashAction = null;
+        _ultimateAction = null;
+
+        StopSkillRoutines();
+    }
+
+    private void OnDestroy()
+    {
+        if (_strikeSprite != null)
+        {
+            Destroy(_strikeSprite);
+        }
+
+        if (_strikeTexture != null)
+        {
+            Destroy(_strikeTexture);
+        }
+    }
+
+    private void OnAttackPerformed(InputAction.CallbackContext context)
+    {
+        TryAttack();
+    }
+
+    private void OnDashPerformed(InputAction.CallbackContext context)
+    {
+        TryDash();
+    }
+
+    private void OnUltimatePerformed(InputAction.CallbackContext context)
+    {
+        TryUltimate();
+    }
+
     public int GetSkillLevel(int slotIndex)
     {
         switch (slotIndex)
@@ -92,6 +204,63 @@ public class PlayerCombat : MonoBehaviour
             case 2: return _ultimateLevel;
             default: return 0;
         }
+    }
+
+    public void TryAttack()
+    {
+        if (_attackPoint == null || Time.time < _nextAttackTime)
+        {
+            return;
+        }
+
+        _nextAttackTime = Time.time + Mathf.Max(0f, BasicCooldown);
+        // _actorAnimation?.PlayAttackPunch();
+        OnAttackExecuted?.Invoke();
+
+        _damagedTargets.Clear();
+        Vector2 attackCenter = GetAttackCenter();
+        DamageInBox(attackCenter, _attackSize, BasicDamage, _damagedTargets);
+        CombatFeedback.Instance?.PlaySlash(attackCenter, _attackSize);
+    }
+
+    public void TryDash()
+    {
+        if (_playerController == null || Time.time < _nextDashTime)
+        {
+            return;
+        }
+
+        _nextDashTime = Time.time + Mathf.Max(0f, DashCooldownValue);
+        AudioManager.Instance?.PlayDash();
+        _dashTargets.Clear();
+
+        float direction = _playerController.FacingDirection;
+        _playerController.StartDash(direction, _dashSpeed, _dashDuration);
+
+        if (_dashRoutine != null)
+        {
+            StopCoroutine(_dashRoutine);
+        }
+
+        _dashRoutine = StartCoroutine(DashRoutine(direction));
+    }
+
+    public void TryUltimate()
+    {
+        if (Time.time < _nextUltimateTime)
+        {
+            return;
+        }
+
+        _nextUltimateTime = Time.time + Mathf.Max(0f, _ultimateCooldown);
+        AudioManager.Instance?.PlayUltimate();
+
+        if (_ultimateRoutine != null)
+        {
+            StopCoroutine(_ultimateRoutine);
+        }
+
+        _ultimateRoutine = StartCoroutine(UltimateRoutine());
     }
 
     public int GetUpgradeCost(int slotIndex)
@@ -189,169 +358,9 @@ public class PlayerCombat : MonoBehaviour
         return true;
     }
 
-    private void Awake()
-    {
-        if (_playerInput == null)
-        {
-            _playerInput = GetComponent<PlayerInput>();
-        }
-
-        if (_playerController == null)
-        {
-            _playerController = GetComponent<PlayerController>();
-        }
-
-        if (_actorAnimation == null)
-        {
-            _actorAnimation = GetComponent<ActorAnimation>();
-        }
-
-        _playerCollider = GetComponent<Collider2D>();
-
-        if (_attackPoint == null)
-        {
-            Debug.LogWarning("PlayerCombat: chưa gán AttackPoint transform.", this);
-        }
-
-        if (_enemyLayer.value == 0)
-        {
-            Debug.LogWarning("PlayerCombat: Enemy LayerMask đang trống.", this);
-        }
-
-        CreateStrikeSprite();
-    }
-
-    private void OnEnable()
-    {
-        if (_playerInput == null || _playerInput.actions == null)
-        {
-            Debug.LogWarning("PlayerCombat: PlayerInput hoặc Actions asset chưa được gán.", this);
-            return;
-        }
-
-        _attackAction = _playerInput.actions.FindAction(AttackActionName, false);
-        _dashAction = _playerInput.actions.FindAction(DashActionName, false);
-        _ultimateAction = _playerInput.actions.FindAction(UltimateActionName, false);
-
-        if (_attackAction == null || _dashAction == null || _ultimateAction == null)
-        {
-            Debug.LogWarning("PlayerCombat: thiếu action Attack/Dash/Ultimate trong PlayerInput actions.", this);
-        }
-
-        if (_attackAction != null)
-        {
-            _attackAction.performed += OnAttackPerformed;
-        }
-
-        if (_dashAction != null)
-        {
-            _dashAction.performed += OnDashPerformed;
-        }
-
-        if (_ultimateAction != null)
-        {
-            _ultimateAction.performed += OnUltimatePerformed;
-        }
-    }
-
-    private void OnDisable()
-    {
-        if (_attackAction != null)
-        {
-            _attackAction.performed -= OnAttackPerformed;
-        }
-
-        if (_dashAction != null)
-        {
-            _dashAction.performed -= OnDashPerformed;
-        }
-
-        if (_ultimateAction != null)
-        {
-            _ultimateAction.performed -= OnUltimatePerformed;
-        }
-
-        _attackAction = null;
-        _dashAction = null;
-        _ultimateAction = null;
-
-        StopSkillRoutines();
-    }
-
-    private void OnDestroy()
-    {
-        if (_strikeSprite != null)
-        {
-            Destroy(_strikeSprite);
-        }
-
-        if (_strikeTexture != null)
-        {
-            Destroy(_strikeTexture);
-        }
-    }
-
     public void ResetAttackCooldown()
     {
         _nextAttackTime = float.NegativeInfinity;
-    }
-
-    public void TryAttack()
-    {
-        if (_attackPoint == null || Time.time < _nextAttackTime)
-        {
-            return;
-        }
-
-        _nextAttackTime = Time.time + Mathf.Max(0f, BasicCooldown);
-        AudioManager.Instance?.PlayAttack();
-        _actorAnimation?.PlayAttackPunch();
-        OnAttackExecuted?.Invoke();
-
-        _damagedTargets.Clear();
-        Vector2 attackCenter = GetAttackCenter();
-        DamageInBox(attackCenter, _attackSize, BasicDamage, _damagedTargets);
-        CombatFeedback.Instance?.PlaySlash(attackCenter, _attackSize);
-    }
-
-    public void TryDash()
-    {
-        if (_playerController == null || Time.time < _nextDashTime)
-        {
-            return;
-        }
-
-        _nextDashTime = Time.time + Mathf.Max(0f, DashCooldownValue);
-        AudioManager.Instance?.PlayDash();
-        _dashTargets.Clear();
-
-        float direction = _playerController.FacingDirection;
-        _playerController.StartDash(direction, _dashSpeed, _dashDuration);
-
-        if (_dashRoutine != null)
-        {
-            StopCoroutine(_dashRoutine);
-        }
-
-        _dashRoutine = StartCoroutine(DashRoutine(direction));
-    }
-
-    public void TryUltimate()
-    {
-        if (Time.time < _nextUltimateTime)
-        {
-            return;
-        }
-
-        _nextUltimateTime = Time.time + Mathf.Max(0f, _ultimateCooldown);
-        AudioManager.Instance?.PlayUltimate();
-
-        if (_ultimateRoutine != null)
-        {
-            StopCoroutine(_ultimateRoutine);
-        }
-
-        _ultimateRoutine = StartCoroutine(UltimateRoutine());
     }
 
     private IEnumerator DashRoutine(float direction)
@@ -490,22 +499,7 @@ public class PlayerCombat : MonoBehaviour
         _strikeTexture.Apply();
         _strikeSprite = Sprite.Create(_strikeTexture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
     }
-
-    private void OnAttackPerformed(InputAction.CallbackContext context)
-    {
-        TryAttack();
-    }
-
-    private void OnDashPerformed(InputAction.CallbackContext context)
-    {
-        TryDash();
-    }
-
-    private void OnUltimatePerformed(InputAction.CallbackContext context)
-    {
-        TryUltimate();
-    }
-
+ 
     private Vector2 GetAttackCenter()
     {
         Vector2 offset = (Vector2)_attackPoint.position - (Vector2)transform.position;
