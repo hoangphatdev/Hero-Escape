@@ -331,24 +331,43 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateFacing()
     {
-        if (_moveInput.x == 0f)
-        {
-            return;
-        }
-
-        bool shouldFaceRight = _moveInput.x > 0f;
-        if (shouldFaceRight == _isFacingRight)
-        {
-            return;
-        }
-
-        _isFacingRight = shouldFaceRight;
-
-        if (_spriteRenderer != null)
-        {
-            _spriteRenderer.flipX = !_isFacingRight;
-        }
+    if (_moveInput.x == 0f)
+    {
+        return;
     }
+
+    bool shouldFaceRight = _moveInput.x > 0f;
+    if (shouldFaceRight == _isFacingRight)
+    {
+        return;
+    }
+
+    _isFacingRight = shouldFaceRight;
+
+    Vector3 scale = transform.localScale;
+    scale.x = Mathf.Abs(scale.x) * (_isFacingRight ? 1f : -1f);
+    transform.localScale = scale;
+}
+    // private void UpdateFacing()
+    // {
+    //     if (_moveInput.x == 0f)
+    //     {
+    //         return;
+    //     }
+
+    //     bool shouldFaceRight = _moveInput.x > 0f;
+    //     if (shouldFaceRight == _isFacingRight)
+    //     {
+    //         return;
+    //     }
+
+    //     _isFacingRight = shouldFaceRight;
+
+    //     if (_spriteRenderer != null)
+    //     {
+    //         _spriteRenderer.flipX = !_isFacingRight;
+    //     }
+    // }
 
     private void TryQueueJump()
     {

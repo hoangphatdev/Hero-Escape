@@ -38,15 +38,16 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private LayerMask _enemyLayer;
     [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private PlayerController _playerController;
-    [SerializeField] private ActorAnimation _actorAnimation;
 
     private const string AttackActionName = "Attack";
     private const string DashActionName = "Dash";
     private const string UltimateActionName = "Ultimate";
+    private const string Skill1ActionName = "Skill1";
 
     private InputAction _attackAction;
     private InputAction _dashAction;
     private InputAction _ultimateAction;
+    private InputAction _skill1Action;
 
     private readonly HashSet<IDamageable> _damagedTargets = new HashSet<IDamageable>();
     private readonly HashSet<IDamageable> _dashTargets = new HashSet<IDamageable>();
@@ -62,14 +63,13 @@ public class PlayerCombat : MonoBehaviour
     private float _nextDashTime = float.NegativeInfinity;
     private float _nextUltimateTime = float.NegativeInfinity;
 
-    private Sprite _strikeSprite;
-    private Texture2D _strikeTexture;
-
     private int _basicLevel = 1;
     private int _dashLevel = 1;
     private int _ultimateLevel = 1;
 
     public event Action OnAttackExecuted;
+    public event Action OnSkill1Executed;
+    public event Action OnSkill1Canceled;
 
     public float AttackCooldownRemaining => Mathf.Max(0f, _nextAttackTime - Time.time);
     public float DashCooldownRemaining => Mathf.Max(0f, _nextDashTime - Time.time);
@@ -95,15 +95,11 @@ public class PlayerCombat : MonoBehaviour
             _playerController = GetComponent<PlayerController>();
         }
 
-        if (_actorAnimation == null)
-        {
-            _actorAnimation = GetComponent<ActorAnimation>();
-        }
-
         _playerCollider = GetComponent<Collider2D>();
 
         if (_attackPoint == null)
         {
+            _attackPoint = GetComponentInChildren<Transform>();
             Debug.LogWarning("PlayerCombat: chưa gán AttackPoint transform.", this);
         }
 
@@ -111,8 +107,6 @@ public class PlayerCombat : MonoBehaviour
         {
             Debug.LogWarning("PlayerCombat: Enemy LayerMask đang trống.", this);
         }
-
-        CreateStrikeSprite();
     }
 
     private void OnEnable()
@@ -123,9 +117,10 @@ public class PlayerCombat : MonoBehaviour
             return;
         }
 
-        _attackAction = _playerInput.actions.FindAction(AttackActionName, true);
-        _dashAction = _playerInput.actions.FindAction(DashActionName, true);
-        _ultimateAction = _playerInput.actions.FindAction(UltimateActionName, true);
+        _attackAction = _playerInput.actions.FindAction(AttackActionName);
+        _dashAction = _playerInput.actions.FindAction(DashActionName);
+        _ultimateAction = _playerInput.actions.FindAction(UltimateActionName);
+        _skill1Action = _playerInput.actions.FindAction(Skill1ActionName);
 
         if (_attackAction != null)
         {
@@ -140,6 +135,12 @@ public class PlayerCombat : MonoBehaviour
         if (_ultimateAction != null)
         {
             _ultimateAction.performed += OnUltimatePerformed;
+        }
+
+        if (_skill1Action != null)
+        {
+            _skill1Action.performed += OnSkill1Performed;
+            _skill1Action.canceled += HandleSkill1Canceled;
         }
     }
 
@@ -160,24 +161,18 @@ public class PlayerCombat : MonoBehaviour
             _ultimateAction.performed -= OnUltimatePerformed;
         }
 
+        if(_skill1Action != null)
+        {
+            _skill1Action.performed -= OnSkill1Performed;
+            _skill1Action.canceled -= HandleSkill1Canceled;
+        }
+
         _attackAction = null;
         _dashAction = null;
         _ultimateAction = null;
+        _skill1Action = null;
 
         StopSkillRoutines();
-    }
-
-    private void OnDestroy()
-    {
-        if (_strikeSprite != null)
-        {
-            Destroy(_strikeSprite);
-        }
-
-        if (_strikeTexture != null)
-        {
-            Destroy(_strikeTexture);
-        }
     }
 
     private void OnAttackPerformed(InputAction.CallbackContext context)
@@ -193,6 +188,16 @@ public class PlayerCombat : MonoBehaviour
     private void OnUltimatePerformed(InputAction.CallbackContext context)
     {
         TryUltimate();
+    }
+    
+    private void OnSkill1Performed(InputAction.CallbackContext context)
+    {
+        OnSkill1Executed?.Invoke();
+    }
+
+    private void HandleSkill1Canceled(InputAction.CallbackContext context)
+    {
+        OnSkill1Canceled?.Invoke();
     }
 
     public int GetSkillLevel(int slotIndex)
@@ -219,7 +224,7 @@ public class PlayerCombat : MonoBehaviour
 
         _damagedTargets.Clear();
         Vector2 attackCenter = GetAttackCenter();
-        DamageInBox(attackCenter, _attackSize, BasicDamage, _damagedTargets);
+        CombatDamageQuery.DamageInBox(attackCenter, _attackSize, BasicDamage, _enemyLayer, _damagedTargets, transform.position);
         CombatFeedback.Instance?.PlaySlash(attackCenter, _attackSize);
     }
 
@@ -274,54 +279,15 @@ public class PlayerCombat : MonoBehaviour
         return level == 1 ? _level2Cost : _level3Cost;
     }
 
-    public string GetSkillName(int slotIndex)
+    public SkillInfo GetSkillInfo(int slotIndex)
     {
         switch (slotIndex)
         {
-            case 0: return "ĐÁNH TAY (J)";
-            case 1: return "DASH XUYÊN QUÁI (K)";
-            case 2: return "MƯA KIẾM (L)";
-            default: return string.Empty;
+            case 0: return new SkillInfo(_basicLevel, _maxSkillLevel, BasicDamage, 0, BasicCooldown, AttackCooldownRemaining);
+            case 1: return new SkillInfo(_dashLevel, _maxSkillLevel, DashDamage, 0, DashCooldownValue, DashCooldownRemaining);
+            case 2: return new SkillInfo(_ultimateLevel, _maxSkillLevel, UltimateDamageValue, UltimateStrikes, _ultimateCooldown, UltimateCooldownRemaining);
+            default: return default;
         }
-    }
-
-    public string GetSkillEffectText(int slotIndex)
-    {
-        switch (slotIndex)
-        {
-            case 0: return $"Sát thương {BasicDamage} · Cooldown {BasicCooldown:0.00}s";
-            case 1: return $"Sát thương {DashDamage} · Cooldown {DashCooldownValue:0.0}s";
-            case 2: return $"{UltimateStrikes} nhát · Sát thương {UltimateDamageValue}/nhát · Cooldown {_ultimateCooldown:0}s";
-            default: return string.Empty;
-        }
-    }
-
-    public float GetSkillCooldownRemaining(int slotIndex)
-    {
-        switch (slotIndex)
-        {
-            case 0: return AttackCooldownRemaining;
-            case 1: return DashCooldownRemaining;
-            case 2: return UltimateCooldownRemaining;
-            default: return 0f;
-        }
-    }
-
-    public float GetSkillCooldownDuration(int slotIndex)
-    {
-        switch (slotIndex)
-        {
-            case 0: return BasicCooldown;
-            case 1: return DashCooldownValue;
-            case 2: return _ultimateCooldown;
-            default: return 0f;
-        }
-    }
-
-    public float GetSkillCooldownFraction(int slotIndex)
-    {
-        float duration = GetSkillCooldownDuration(slotIndex);
-        return duration > 0f ? Mathf.Clamp01(GetSkillCooldownRemaining(slotIndex) / duration) : 0f;
     }
 
     public bool TryUpgradeSkill(int slotIndex)
@@ -371,7 +337,7 @@ public class PlayerCombat : MonoBehaviour
         while (Time.time < endTime)
         {
             Vector2 center = (Vector2)transform.position + new Vector2(direction * _dashHitOffset, 0f);
-            DamageInBox(center, _dashHitSize, DashDamage, _dashTargets);
+            CombatDamageQuery.DamageInBox(center, _dashHitSize, DashDamage, _enemyLayer, _dashTargets, transform.position);
             CombatFeedback.Instance?.PlayDashTrail(transform.position, _playerController != null && !_playerController.IsFacingRight);
             yield return null;
         }
@@ -389,9 +355,9 @@ public class PlayerCombat : MonoBehaviour
             float offsetX = Mathf.Lerp(-_ultimateRadius, _ultimateRadius, t);
             Vector2 strikePosition = (Vector2)transform.position + new Vector2(offsetX, 0.5f);
 
-            SpawnStrikeEffect(strikePosition);
+            CombatFeedback.Instance?.PlayUltimateStrike(strikePosition, _ultimateEffectColor);
             _strikeTargets.Clear();
-            DamageInCircle(strikePosition, _ultimateStrikeRadius, UltimateDamageValue, _strikeTargets);
+            CombatDamageQuery.DamageInCircle(strikePosition, _ultimateStrikeRadius, UltimateDamageValue, _enemyLayer, _strikeTargets, transform.position);
 
             yield return new WaitForSeconds(Mathf.Max(0f, _ultimateInterval));
         }
@@ -441,74 +407,9 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
-    private void DamageInBox(Vector2 center, Vector2 size, int damage, HashSet<IDamageable> visited)
-    {
-        Collider2D[] hits = Physics2D.OverlapBoxAll(center, size, 0f, _enemyLayer);
-        DamageTargets(hits, damage, visited);
-    }
-
-    private void DamageInCircle(Vector2 center, float radius, int damage, HashSet<IDamageable> visited)
-    {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(center, radius, _enemyLayer);
-        DamageTargets(hits, damage, visited);
-    }
-
-    private void DamageTargets(Collider2D[] hits, int damage, HashSet<IDamageable> visited)
-    {
-        for (int i = 0; i < hits.Length; i++)
-        {
-            Collider2D hit = hits[i];
-            if (hit == null)
-            {
-                continue;
-            }
-
-            IDamageable damageable = hit.GetComponentInParent<IDamageable>();
-            if (damageable == null || !visited.Add(damageable))
-            {
-                continue;
-            }
-
-            damageable.TakeDamage(damage, transform.position);
-        }
-    }
-
-    private void SpawnStrikeEffect(Vector2 position)
-    {
-        if (_strikeSprite == null)
-        {
-            return;
-        }
-
-        GameObject effect = new GameObject("UltimateStrike");
-        effect.transform.position = new Vector3(position.x, position.y + 1.5f, 0f);
-        effect.transform.localScale = new Vector3(0.3f, 2.2f, 1f);
-
-        SpriteRenderer renderer = effect.AddComponent<SpriteRenderer>();
-        renderer.sprite = _strikeSprite;
-        renderer.color = _ultimateEffectColor;
-        renderer.sortingOrder = 5;
-
-        Destroy(effect, 0.15f);
-    }
-
-    private void CreateStrikeSprite()
-    {
-        _strikeTexture = new Texture2D(1, 1);
-        _strikeTexture.SetPixel(0, 0, Color.white);
-        _strikeTexture.Apply();
-        _strikeSprite = Sprite.Create(_strikeTexture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
-    }
- 
     private Vector2 GetAttackCenter()
     {
-        Vector2 offset = (Vector2)_attackPoint.position - (Vector2)transform.position;
-        if (_playerController != null && !_playerController.IsFacingRight)
-        {
-            offset.x = -offset.x;
-        }
-
-        return (Vector2)transform.position + offset;
+        return _attackPoint != null ? (Vector2)_attackPoint.position : (Vector2)transform.position;
     }
 
     private void OnDrawGizmosSelected()

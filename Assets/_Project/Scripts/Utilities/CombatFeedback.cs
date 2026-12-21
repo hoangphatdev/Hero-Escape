@@ -16,6 +16,9 @@ public class CombatFeedback : MonoBehaviour
     [SerializeField] private float _dashTrailInterval = 0.03f;
     [SerializeField] private float _dashTrailLifetime = 0.2f;
 
+    [Header("Ultimate")]
+    [SerializeField] private float _ultimateStrikeLifetime = 0.15f;
+
     private Sprite _squareSprite;
     private Texture2D _squareTexture;
     private SpriteRenderer _playerSprite;
@@ -87,6 +90,14 @@ public class CombatFeedback : MonoBehaviour
     public void PlayLandingDust(Vector2 position)
     {
         SpawnParticles(position, new Color(0.9f, 0.9f, 0.9f, 0.8f), 4, 0.45f);
+    }
+
+    public void PlayUltimateStrike(Vector2 position, Color color)
+    {
+        GameObject strike = CreateSquare("UltimateStrike", position + Vector2.up * 1.5f, color, 1f);
+        strike.transform.localScale = new Vector3(0.3f, 2.2f, 1f);
+        strike.GetComponent<SpriteRenderer>().sortingOrder = 5;
+        Destroy(strike, _ultimateStrikeLifetime);
     }
 
     private void SpawnParticles(Vector2 position, Color color, int count = -1, float speedMultiplier = 1f)

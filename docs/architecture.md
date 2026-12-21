@@ -20,7 +20,7 @@ Keyboard (New Input System, PlayerInput - Invoke C# Events)
         ▼
 PlayerController (move/jump/coyote/buffer/variable jump) ──► Rigidbody2D + Ground LayerMask
         │
-        ├──► PlayerAnimation (flip sprite, flash màu khi bất tử) [đơn giản, không Animator]
+        ├──► PlayerAnimationController (flip sprite, flash màu khi bất tử) [có Animator]
         │
         ├──► PlayerCombat (Attack, cooldown, OverlapBox layer Enemy)
         │          └──► IDamageable.TakeDamage(1, playerPos)
@@ -60,13 +60,13 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 ### 3.2 PlayerCombat (`Gameplay/Player/PlayerCombat.cs`)
 
 - **Input**: `Attack` (J), `Dash` (K), `Ultimate` (L) qua `PlayerInput.actions.FindAction(...)`; subscribe `performed` trong `OnEnable`, unsubscribe trong `OnDisable`.
-- **Đánh tay (`J`)**: `TryAttack()` kiểm tra cooldown `0.35s`; `Physics2D.OverlapBoxAll` tại tâm attack (vị trí `_attackPoint` mirror theo `PlayerController.IsFacingRight`, mặc định lệch `0.65` về phía trước) với `_attackSize=(1, 0.8)` trên `_enemyLayer` (layer Enemy); mỗi `GetComponentInParent<IDamageable>()` gọi `TakeDamage(1, transform.position)` một lần duy nhất (`HashSet<IDamageable>` chống trùng collider).
+- **Đánh tay (`J`)**: `TryAttack()` kiểm tra cooldown `0.35s`; `CombatDamageQuery.DamageInBox` (helper dùng chung ở `Gameplay/Combat/CombatDamageQuery.cs`) quét `Physics2D.OverlapBoxAll` tại tâm attack (vị trí `_attackPoint` mirror theo `PlayerController.IsFacingRight`, mặc định lệch `0.65` về phía trước) với `_attackSize=(1, 0.8)` trên `_enemyLayer` (layer Enemy); mỗi `GetComponentInParent<IDamageable>()` gọi `TakeDamage(1, transform.position)` một lần duy nhất (`HashSet<IDamageable>` chống trùng collider).
 - **Dash xuyên quái (`K`)**: `TryDash()` (cooldown `2.5s`) gọi `PlayerController.StartDash(facing, 16, 0.16s)` rồi chạy coroutine: trong suốt cú lướt quét `OverlapBox` (`_dashHitSize=(1.2, 1.2)`, lệch `0.3` theo hướng lướt) mỗi frame, mỗi enemy chỉ nhận damage `1` một lần cho cả cú dash (`HashSet` riêng). Trong lúc dash, `Collider2D.excludeLayers` của Player được OR thêm layer Enemy để xuyên qua quái, khôi phục giá trị gốc khi kết thúc/hủy. `PlayerController.StartDash` đặt gravity 0, khóa điều khiển ngang và giữ vận tốc dash; kết thúc dash trả gravity bình thường và clamp vận tốc ngang về `moveSpeed`.
-- **Mưa kiếm (`L`, ultimate)**: `TryUltimate()` (cooldown `8s`) chạy coroutine `6` nhát trong `~0.7s` (`_ultimateInterval=0.12s`), vị trí nhát trải đều từ `-3..3` quanh Player; mỗi nhát vẽ effect placeholder (SpriteRenderer 1x1 màu vàng nhạt, tự hủy sau 0.15s) và `OverlapCircleAll` bán kính `1.1`, damage `1` mỗi enemy mỗi nhát (`HashSet` clear từng nhát).
+- **Mưa kiếm (`L`, ultimate)**: `TryUltimate()` (cooldown `8s`) chạy coroutine `6` nhát trong `~0.7s` (`_ultimateInterval=0.12s`), vị trí nhát trải đều từ `-3..3` quanh Player; mỗi nhát gọi `CombatFeedback.PlayUltimateStrike(position, color)` (effect placeholder SpriteRenderer 1x1 dùng chung sprite vuông của `CombatFeedback`, tự hủy sau 0.15s) và `CombatDamageQuery.DamageInCircle` bán kính `1.1`, damage `1` mỗi enemy mỗi nhát (`HashSet` clear từng nhát).
 - **Cooldown/UI**: property `AttackCooldownRemaining`, `DashCooldownRemaining`, `UltimateCooldownRemaining` để HUD đọc và hiển thị.
-- **Nâng cấp bằng xu (M12)**: level `1..3` cho mỗi kỹ năng (`_maxSkillLevel=3`, giá `_level2Cost=3`, `_level3Cost=6`). `TryUpgradeSkill(slot)` chỉ chạy khi `GameManager.CurrentState == Playing` và `GameManager.SpendScore(cost)` thành công; API cho HUD: `GetSkillLevel`, `GetUpgradeCost`, `GetSkillName`, `GetSkillEffectText`, `MaxSkillLevel`. Hiệu ứng hiệu lực: Đánh tay damage `1 + (lv-1)`, cooldown ×0.7 ở Lv.3; Dash damage `1 + (lv-1)`, cooldown ×0.8 ở Lv.3; Mưa kiếm +2 nhát ở Lv.2, +1 damage/nhát ở Lv.3.
+- **Nâng cấp bằng xu (M12)**: level `1..3` cho mỗi kỹ năng (`_maxSkillLevel=3`, giá `_level2Cost=3`, `_level3Cost=6`). `TryUpgradeSkill(slot)` chỉ chạy khi `GameManager.CurrentState == Playing` và `GameManager.SpendScore(cost)` thành công; API cho HUD: `GetSkillInfo(slot)` trả `SkillInfo` (level/maxLevel/damage/strikes/cooldown/cooldownRemaining/cooldownFraction), `GetUpgradeCost`, `MaxSkillLevel`; tên và mô tả hiển thị do `UI/SkillDisplay` format. Hiệu ứng hiệu lực: Đánh tay damage `1 + (lv-1)`, cooldown ×0.7 ở Lv.3; Dash damage `1 + (lv-1)`, cooldown ×0.8 ở Lv.3; Mưa kiếm +2 nhát ở Lv.2, +1 damage/nhát ở Lv.3.
 - **Config**: `_attackPoint`, `_attackSize`, `_attackDamage=1`, `_attackCooldown=0.35`; `_dashDamage=1`, `_dashCooldown=2.5`, `_dashSpeed=16`, `_dashDuration=0.16`, `_dashHitSize`, `_dashHitOffset=0.3`; `_ultimateDamage=1`, `_ultimateCooldown=8`, `_ultimateStrikes=6`, `_ultimateInterval=0.12`, `_ultimateRadius=3`, `_ultimateStrikeRadius=1.1`; `_enemyLayer`, `_playerInput`, `_playerController`.
-- **Không** dùng animation event; damage xảy ra ngay khi bấm. Có `TryAttack()/TryDash()/TryUltimate()` public, `ResetAttackCooldown()` (gọi từ `PlayerHealth.Respawn`) và gizmo vẽ hitbox/ultimate khi chọn Player.
+- **Có** dùng animation event; damage xảy ra ngay khi bấm. Có `TryAttack()/TryDash()/TryUltimate()` public, `ResetAttackCooldown()` (gọi từ `PlayerHealth.Respawn`) và gizmo vẽ hitbox/ultimate khi chọn Player.
 - **Feedback**: EnemyHealth tự flash màu khi trúng đòn; ultimate có effect placeholder.
 
 ### 3.3 PlayerHealth (`Gameplay/Player/PlayerHealth.cs`, implement `IDamageable`)
@@ -159,7 +159,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `Key Text`: `Key: No/Yes` (xám khi chưa có, xanh lá khi có).
   - `Message Text` (giữa màn): rỗng lúc đầu; hiện "Cần chìa khóa!" trong 2s rồi tự ẩn; hiện `VICTORY!` vĩnh viễn khi Victory (không tự ẩn).
   - `Hint Text` (góc dưới phải): `Nhấn R để chơi lại` (luôn hiển thị).
-- **Skill Bar (`SkillSlotUI`, M18)**: thanh 3 ô ở giữa dưới màn (`Skill Slot J/K/L`, mỗi ô 84x84, viền `Outline` vàng). Mỗi slot gồm: `Icon` (màu theo kỹ năng + số 1/2/3), `Cooldown Overlay` (`Image` Filled Radial360, đen alpha 0.72), `Cooldown Text` (số giây), `Key Label` (J/K/L), `Level Text` (`Lv.n` hoặc `MAX`), `Name Text`. `HUDController._skillSlots[3]` cập nhật mỗi frame từ `PlayerCombat.GetSkillLevel/GetSkillCooldownRemaining/GetSkillCooldownFraction`; viền chuyển xám khi đang cooldown, vàng khi sẵn sàng.
+- **Skill Bar (`SkillSlotUI`, M18)**: thanh 3 ô ở giữa dưới màn (`Skill Slot J/K/L`, mỗi ô 84x84, viền `Outline` vàng). Mỗi slot gồm: `Icon` (màu theo kỹ năng + số 1/2/3), `Cooldown Overlay` (`Image` Filled Radial360, đen alpha 0.72), `Cooldown Text` (số giây), `Key Label` (J/K/L), `Level Text` (`Lv.n` hoặc `MAX`), `Name Text`. `HUDController._skillSlots[3]` cập nhật mỗi frame từ `PlayerCombat.GetSkillInfo(i)`; viền chuyển xám khi đang cooldown, vàng khi sẵn sàng.
 - **Skill Panel (M9, nâng cấp M12)**: (giữa màn, 1100x640, nền tối) là "cây kỹ năng": title `CÂY KỸ NĂNG`, 3 entry (`_skillEntryTexts`) hiển thị tên, `Lv.n/3`, hiệu ứng hiện tại và giá nâng cấp; hint `Nhấn 1/2/3 để nâng cấp · Tab để đóng`; mặc định ẩn, toggle bằng action `SkillPanel` (Tab) khi state = `Playing`; tự ẩn khi Paused/Victory. Trong panel, action `UpgradeSkill1/2/3` (phím 1/2/3) gọi `PlayerCombat.TryUpgradeSkill(0/1/2)`; entry cập nhật mỗi frame khi panel mở.
 - **Pause Panel (M8)**: GameObject con phủ toàn màn (RectTransform stretch, `Image` đen alpha 0.7, raycastTarget off) chứa `Pause Title` ("TẠM DỪNG", 80pt, vàng) và `Pause Hint` ("Nhấn Esc để tiếp tục", 40pt, trắng). Mặc định ẩn; HUD bật/tắt theo state; luôn là sibling cuối để đè lên Skill Panel.
 - **Victory Panel (M23)**: GameObject con phủ toàn màn (RectTransform stretch, `Image` đen alpha 0.78, raycastTarget off), mặc định ẩn. Chứa `Victory Title` ("CHIẾN THẮNG!", 96pt, vàng), `Victory Stats` (44pt, trắng; HUD điền `Xu`, `Số lần chết`, `Thời gian mm:ss` từ `GameManager.Score/DeathCount/LevelElapsedTime`) và `Victory Hint` ("Nhấn R để chơi lại", 36pt). `HUDController.HandleVictory` bật panel (fallback sang `Message Text` nếu chưa gán panel), xoá message và ẩn hint góc; state khác Victory thì tắt panel.
@@ -241,27 +241,27 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 
 ## 4. Entity & state
 
-| Entity | States | Chuyển state chính | Ghi chú |
-|---|---|---|---|
-| Player (movement) | đứng/chạy, bay lên, rơi | input Move; grounded; Space; hết coyote/buffer | Không Animator trong MVP |
-| Player (health) | Sống, Bất tử tạm thời, Chết→Respawn | nhận damage; hết invuln; HP=0/kill | Invuln 1s sau hit |
-| Player (combat) | Sẵn sàng / cooldown từng kỹ năng, đang dash, đang ultimate | J/K/L; hết cooldown; dash/ultimate kết thúc | 3 kỹ năng; panel cây kỹ năng Tab |
-| Enemy Orc | Patrol, Chase, Attack, Hurt, Dead | thấy player trong range; ở gần; nhận damage; HP=0 | 3 instance trong màn |
-| Enemy Slime | Idle/hop, Hurt, Dead | hop theo nhịp; thấy player → nhảy về phía player; contact damage; HP=0 | 2 instance; HP 2; không rơi mép nền |
-| GameManager | Playing, Paused, Victory | Esc toggle pause; ExitDoor + có key; R reload | Victory khóa player + enemy; Pause đặt timeScale 0 và khóa player + enemy; R reload luôn được phép |
+| Entity            | States                                                            | Chuyển state chính                                                         | Ghi chú                                                                                                     |
+| ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Player (movement) | đứng/chạy, bay lên, rơi                                      | input Move; grounded; Space; hết coyote/buffer                              | Không Animator trong MVP                                                                                    |
+| Player (health)   | Sống, Bất tử tạm thời, Chết→Respawn                        | nhận damage; hết invuln; HP=0/kill                                         | Invuln 1s sau hit                                                                                            |
+| Player (combat)   | Sẵn sàng / cooldown từng kỹ năng, đang dash, đang ultimate | J/K/L; hết cooldown; dash/ultimate kết thúc                               | 3 kỹ năng; panel cây kỹ năng Tab                                                                        |
+| Enemy Orc         | Patrol, Chase, Attack, Hurt, Dead                                 | thấy player trong range; ở gần; nhận damage; HP=0                        | 3 instance trong màn                                                                                        |
+| Enemy Slime       | Idle/hop, Hurt, Dead                                              | hop theo nhịp; thấy player → nhảy về phía player; contact damage; HP=0 | 2 instance; HP 2; không rơi mép nền                                                                      |
+| GameManager       | Playing, Paused, Victory                                          | Esc toggle pause; ExitDoor + có key; R reload                               | Victory khóa player + enemy; Pause đặt timeScale 0 và khóa player + enemy; R reload luôn được phép |
 
 ## 5. Layer / Tag / Physics
 
 Giữ layer hiện có: 3 `Enemy`, 5 `UI`, 6 `Ground`. **Thêm layer mới** trong TagManager: 7 `Player`, 9 `Hazard`, 10 `Collectible` (8 có thể để trống hoặc `OneWayPlatform` dự phòng).
 
-| Layer | Dùng cho | Quan hệ va chạm / query |
-|---|---|---|
-| Ground (6) | Tilemap sàn, platform | Player ground check; enemy mép nền; va chạm vật lý với Player/Enemy |
-| Player (7) | Player collider | Hazard/Collectible/Checkpoint/ExitDoor trigger; Enemy attack range |
-| Enemy (3) | Enemy collider | PlayerCombat OverlapBox; Player/Enemy va chạm |
-| Hazard (9) | Gai/bẫy | Trigger damage Player |
-| Collectible (10) | Coin/Potion/Key | Trigger với Player |
-| UI (5) | Canvas | Không va chạm physics |
+| Layer            | Dùng cho              | Quan hệ va chạm / query                                                 |
+| ---------------- | ---------------------- | ------------------------------------------------------------------------- |
+| Ground (6)       | Tilemap sàn, platform | Player ground check; enemy mép nền; va chạm vật lý với Player/Enemy |
+| Player (7)       | Player collider        | Hazard/Collectible/Checkpoint/ExitDoor trigger; Enemy attack range        |
+| Enemy (3)        | Enemy collider         | PlayerCombat OverlapBox; Player/Enemy va chạm                            |
+| Hazard (9)       | Gai/bẫy               | Trigger damage Player                                                     |
+| Collectible (10) | Coin/Potion/Key        | Trigger với Player                                                       |
+| UI (5)           | Canvas                 | Không va chạm physics                                                   |
 
 - Tag dùng: `Player` (và `Enemy`, `Ground` đã có) khi cần `CompareTag`; ưu tiên layer mask cho physics query.
 - Physics2D giữ cấu hình hiện tại (`QueriesHitTriggers = 1`, `QueriesStartInColliders = 1`) → query của PlayerCombat/ground check phải lọc layer chính xác để không tự trúng mình.
@@ -317,20 +317,20 @@ Level01.unity
 
 ## 8. Rủi ro, giả định, quyết định
 
-| Rủi ro | Giảm thiểu |
-|---|---|
-| Domain reload tắt gây lỗi static `GameManager.Instance` | Đề nghị user tắt Enter Play Mode Options khi học; code reset `Instance` trong `Awake`/`OnDestroy` |
-| Input action mới không hoạt động do PlayerInput chưa gán asset/map | Ghi rõ checklist setup Inspector trong báo cáo; test log tạm khi cần |
-| Ground check/attack trúng nhầm collider của chính mình | Dùng layer mask riêng (Ground/Enemy); đặt `AttackPoint`/`GroundCheck` đúng vị trí; tránh OverlapCircleAll trên layer Default |
-| Enemy rơi khỏi nền khi đuổi/tuần tra | Raycast mép nền trước khi di chuyển; giới hạn patrol point |
-| Player chết giữa không trung/khi đang attack | Respawn reset `linearVelocity`, `position`, gravity, input state, attack cooldown |
-| Player ép vào bậc/tường rồi nhảy bị dính, không đủ độ cao | Collider Player dùng `PhysicsMaterial2D` friction 0 (tạo runtime trong `PlayerController.Awake`) |
-| HUD subscribe trễ/không cập nhật | Gọi cập nhật ban đầu trong `Start`; subscribe trước khi event phát; unsubscribe trong `OnDisable` |
-| Rò rỉ event khi reload scene | Unsubscribe trong `OnDisable`/`OnDestroy`; GameManager reset static |
-| Đứng trên gai mà Rigidbody2D ngủ làm `OnTriggerStay2D` không bắn lại | `Hazard` quét `OverlapBox` chủ động trong `Update` |
-| Pause bằng `Time.timeScale = 0` nhưng `Update` vẫn chạy (Hazard, EnemyController) gây damage/đổi state khi đang pause | `GameManager` disable `PlayerController`/`PlayerCombat`/`EnemyController` khi pause; `Hazard` kiểm tra `IsPaused` trước khi quét |
-| Dash bị chặn bởi collider quái, không xuyên được | `PlayerCombat` tạm OR layer Enemy vào `Collider2D.excludeLayers` của Player trong lúc dash và khôi phục sau; damage dùng `OverlapBox` riêng nên vẫn trúng |
-| Ultimate/dash coroutine tiếp tục chạy sau pause/victory | `PlayerCombat.OnDisable` stop toàn bộ coroutine kỹ năng và khôi phục collision layers; `PlayerController.OnDisable` kết thúc dash |
+| Rủi ro                                                                                                                           | Giảm thiểu                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain reload tắt gây lỗi static `GameManager.Instance`                                                                      | Đề nghị user tắt Enter Play Mode Options khi học; code reset `Instance` trong `Awake`/`OnDestroy`                                                                |
+| Input action mới không hoạt động do PlayerInput chưa gán asset/map                                                         | Ghi rõ checklist setup Inspector trong báo cáo; test log tạm khi cần                                                                                                   |
+| Ground check/attack trúng nhầm collider của chính mình                                                                       | Dùng layer mask riêng (Ground/Enemy); đặt `AttackPoint`/`GroundCheck` đúng vị trí; tránh OverlapCircleAll trên layer Default                                  |
+| Enemy rơi khỏi nền khi đuổi/tuần tra                                                                                        | Raycast mép nền trước khi di chuyển; giới hạn patrol point                                                                                                           |
+| Player chết giữa không trung/khi đang attack                                                                                  | Respawn reset `linearVelocity`, `position`, gravity, input state, attack cooldown                                                                                       |
+| Player ép vào bậc/tường rồi nhảy bị dính, không đủ độ cao                                                           | Collider Player dùng `PhysicsMaterial2D` friction 0 (tạo runtime trong `PlayerController.Awake`)                                                                      |
+| HUD subscribe trễ/không cập nhật                                                                                              | Gọi cập nhật ban đầu trong `Start`; subscribe trước khi event phát; unsubscribe trong `OnDisable`                                                               |
+| Rò rỉ event khi reload scene                                                                                                    | Unsubscribe trong `OnDisable`/`OnDestroy`; GameManager reset static                                                                                                     |
+| Đứng trên gai mà Rigidbody2D ngủ làm `OnTriggerStay2D` không bắn lại                                                   | `Hazard` quét `OverlapBox` chủ động trong `Update`                                                                                                                |
+| Pause bằng `Time.timeScale = 0` nhưng `Update` vẫn chạy (Hazard, EnemyController) gây damage/đổi state khi đang pause | `GameManager` disable `PlayerController`/`PlayerCombat`/`EnemyController` khi pause; `Hazard` kiểm tra `IsPaused` trước khi quét                            |
+| Dash bị chặn bởi collider quái, không xuyên được                                                                         | `PlayerCombat` tạm OR layer Enemy vào `Collider2D.excludeLayers` của Player trong lúc dash và khôi phục sau; damage dùng `OverlapBox` riêng nên vẫn trúng |
+| Ultimate/dash coroutine tiếp tục chạy sau pause/victory                                                                        | `PlayerCombat.OnDisable` stop toàn bộ coroutine kỹ năng và khôi phục collision layers; `PlayerController.OnDisable` kết thúc dash                              |
 
 Các quyết định lớn được ghi trong `docs/decisions.md`.
 

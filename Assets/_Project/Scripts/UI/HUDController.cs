@@ -135,11 +135,8 @@ public class HUDController : MonoBehaviour
                 continue;
             }
 
-            slot.Refresh(
-                _playerCombat.GetSkillLevel(i),
-                _playerCombat.MaxSkillLevel,
-                _playerCombat.GetSkillCooldownRemaining(i),
-                _playerCombat.GetSkillCooldownFraction(i));
+            SkillInfo info = _playerCombat.GetSkillInfo(i);
+            slot.Refresh(info.Level, info.MaxLevel, info.CooldownRemaining, info.CooldownFraction);
         }
     }
 
@@ -437,10 +434,10 @@ public class HUDController : MonoBehaviour
                 continue;
             }
 
-            int level = _playerCombat.GetSkillLevel(i);
+            SkillInfo info = _playerCombat.GetSkillInfo(i);
             int cost = _playerCombat.GetUpgradeCost(i);
-            string header = $"{i + 1}. {_playerCombat.GetSkillName(i)}  <color=#7CFC7C>Lv.{level}/{_playerCombat.MaxSkillLevel}</color>";
-            string effect = _playerCombat.GetSkillEffectText(i);
+            string header = $"{i + 1}. {SkillDisplay.GetName(i)}  <color=#7CFC7C>Lv.{info.Level}/{info.MaxLevel}</color>";
+            string effect = SkillDisplay.GetEffectText(i, info);
             string upgrade;
 
             if (cost <= 0)

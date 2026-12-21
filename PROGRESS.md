@@ -46,3 +46,4 @@
 
 1. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune. Danh sách P0/P1 đầy đủ ở `docs/roadmap.md` mục 10.
 2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~14s nên người mới có thể lâu hơn do học/hồi sinh.
+3. Refactor tách `PlayerCombat`: HUD formatting → `UI/SkillDisplay` + `SkillInfo`, damage query → `Gameplay/Combat/CombatDamageQuery`, strike VFX → `CombatFeedback.PlayUltimateStrike`; cần Play test lại J/K/L + panel Tab trong Unity.
