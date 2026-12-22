@@ -6,7 +6,7 @@ public class HUDController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerHealth _playerHealth;
-    [SerializeField] private PlayerCombat _playerCombat;
+    [SerializeField] private PlayerSkillController _playerSkillController;
     [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private GameManager _gameManager;
 
@@ -16,8 +16,8 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Text _keyText;
     [SerializeField] private Text _messageText;
     [SerializeField] private Text _hintText;
-    [SerializeField] private SkillSlotUI[] _skillSlots = new SkillSlotUI[3];
-    [SerializeField] private Text[] _skillEntryTexts = new Text[3];
+    [SerializeField] private SkillSlotUI[] _skillSlots = new SkillSlotUI[6];
+    [SerializeField] private Text[] _skillEntryTexts = new Text[6];
     [SerializeField] private GameObject _skillPanel;
     [SerializeField] private GameObject _pausePanel;
     [SerializeField] private GameObject _victoryPanel;
@@ -26,7 +26,7 @@ public class HUDController : MonoBehaviour
     [Header("Messages")]
     [SerializeField] private string _lockedDoorMessage = "Cần chìa khóa!";
     [SerializeField] private string _victoryMessage = "VICTORY!";
-    [SerializeField] private string _restartHint = "Nhấn R để chơi lại";
+    [SerializeField] private string _controlsHint = "Tab: kỹ năng · Esc: tạm dừng";
     [SerializeField] private float _messageDuration = 2f;
 
     [Header("Polish")]
@@ -38,9 +38,6 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Color _keyOwnedColor = new Color(0.4f, 1f, 0.55f);
 
     private const string SkillPanelActionName = "SkillPanel";
-    private const string UpgradeSkill1ActionName = "UpgradeSkill1";
-    private const string UpgradeSkill2ActionName = "UpgradeSkill2";
-    private const string UpgradeSkill3ActionName = "UpgradeSkill3";
 
     private float _messageHideTime;
     private int _currentHealth;
@@ -48,9 +45,32 @@ public class HUDController : MonoBehaviour
     private bool _subscribed;
     private bool _skillPanelVisible;
     private InputAction _skillPanelAction;
-    private InputAction _upgradeSkill1Action;
-    private InputAction _upgradeSkill2Action;
-    private InputAction _upgradeSkill3Action;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (FindAnyObjectByType<HUDController>() != null)
+        {
+            return;
+        }
+
+        if (FindAnyObjectByType<GameManager>() == null)
+        {
+            return;
+        }
+
+        GameObject hudObject = new GameObject("HUD Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+
+        Canvas canvas = hudObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+        CanvasScaler scaler = hudObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        hudObject.AddComponent<HUDController>();
+    }
 
     private void Awake()
     {
@@ -59,9 +79,9 @@ public class HUDController : MonoBehaviour
             _playerHealth = FindAnyObjectByType<PlayerHealth>();
         }
 
-        if (_playerCombat == null)
+        if (_playerSkillController == null)
         {
-            _playerCombat = FindAnyObjectByType<PlayerCombat>();
+            _playerSkillController = FindAnyObjectByType<PlayerSkillController>();
         }
 
         if (_playerInput == null)
@@ -72,6 +92,11 @@ public class HUDController : MonoBehaviour
         if (_gameManager == null)
         {
             _gameManager = GameManager.Instance;
+        }
+
+        if (_healthText == null)
+        {
+            BuildRuntimeUI();
         }
     }
 
@@ -90,7 +115,7 @@ public class HUDController : MonoBehaviour
 
         Subscribe();
         RefreshAll();
-        SetHint(_restartHint);
+        SetHint(_controlsHint);
     }
 
     private void Update()
@@ -122,11 +147,12 @@ public class HUDController : MonoBehaviour
 
     private void UpdateSkillBar()
     {
-        if (_skillSlots == null || _playerCombat == null)
+        if (_skillSlots == null || _playerSkillController == null)
         {
             return;
         }
 
+        int skillCount = _playerSkillController.SkillCount;
         for (int i = 0; i < _skillSlots.Length; i++)
         {
             SkillSlotUI slot = _skillSlots[i];
@@ -135,8 +161,9 @@ public class HUDController : MonoBehaviour
                 continue;
             }
 
-            SkillInfo info = _playerCombat.GetSkillInfo(i);
-            slot.Refresh(info.Level, info.MaxLevel, info.CooldownRemaining, info.CooldownFraction);
+            float cooldownRemaining = i < skillCount ? _playerSkillController.GetCooldownRemaining(i) : 0f;
+            float cooldownFraction = i < skillCount ? _playerSkillController.GetCooldownFraction(i) : 0f;
+            slot.Refresh(cooldownRemaining, cooldownFraction);
         }
     }
 
@@ -320,7 +347,7 @@ public class HUDController : MonoBehaviour
             if (state == GameManager.GameState.Playing)
             {
                 ClearMessage();
-                SetHint(_restartHint);
+                SetHint(_controlsHint);
             }
         }
     }
@@ -341,20 +368,14 @@ public class HUDController : MonoBehaviour
         }
 
         _skillPanelAction = _playerInput.actions.FindAction(SkillPanelActionName, false);
-        _upgradeSkill1Action = _playerInput.actions.FindAction(UpgradeSkill1ActionName, false);
-        _upgradeSkill2Action = _playerInput.actions.FindAction(UpgradeSkill2ActionName, false);
-        _upgradeSkill3Action = _playerInput.actions.FindAction(UpgradeSkill3ActionName, false);
 
-        if (_skillPanelAction == null || _upgradeSkill1Action == null || _upgradeSkill2Action == null || _upgradeSkill3Action == null)
+        if (_skillPanelAction == null)
         {
-            Debug.LogWarning("HUDController: thiếu action SkillPanel/UpgradeSkill trong PlayerInput actions.", this);
+            Debug.LogWarning("HUDController: thiếu action SkillPanel trong PlayerInput actions.", this);
             return;
         }
 
         _skillPanelAction.performed += OnSkillPanelPerformed;
-        _upgradeSkill1Action.performed += OnUpgradeSkill1Performed;
-        _upgradeSkill2Action.performed += OnUpgradeSkill2Performed;
-        _upgradeSkill3Action.performed += OnUpgradeSkill3Performed;
     }
 
     private void UnsubscribeSkillActions()
@@ -363,24 +384,6 @@ public class HUDController : MonoBehaviour
         {
             _skillPanelAction.performed -= OnSkillPanelPerformed;
             _skillPanelAction = null;
-        }
-
-        if (_upgradeSkill1Action != null)
-        {
-            _upgradeSkill1Action.performed -= OnUpgradeSkill1Performed;
-            _upgradeSkill1Action = null;
-        }
-
-        if (_upgradeSkill2Action != null)
-        {
-            _upgradeSkill2Action.performed -= OnUpgradeSkill2Performed;
-            _upgradeSkill2Action = null;
-        }
-
-        if (_upgradeSkill3Action != null)
-        {
-            _upgradeSkill3Action.performed -= OnUpgradeSkill3Performed;
-            _upgradeSkill3Action = null;
         }
     }
 
@@ -394,39 +397,15 @@ public class HUDController : MonoBehaviour
         SetSkillPanelVisible(!_skillPanelVisible);
     }
 
-    private void OnUpgradeSkill1Performed(InputAction.CallbackContext context)
-    {
-        TryUpgradeSkill(0);
-    }
-
-    private void OnUpgradeSkill2Performed(InputAction.CallbackContext context)
-    {
-        TryUpgradeSkill(1);
-    }
-
-    private void OnUpgradeSkill3Performed(InputAction.CallbackContext context)
-    {
-        TryUpgradeSkill(2);
-    }
-
-    private void TryUpgradeSkill(int slotIndex)
-    {
-        if (!_skillPanelVisible || _playerCombat == null)
-        {
-            return;
-        }
-
-        _playerCombat.TryUpgradeSkill(slotIndex);
-    }
-
     private void UpdateSkillPanel()
     {
-        if (!_skillPanelVisible || _playerCombat == null || _skillEntryTexts == null)
+        if (!_skillPanelVisible || _playerSkillController == null || _skillEntryTexts == null)
         {
             return;
         }
 
-        for (int i = 0; i < _skillEntryTexts.Length && i < 3; i++)
+        int skillCount = _playerSkillController.SkillCount;
+        for (int i = 0; i < _skillEntryTexts.Length; i++)
         {
             Text entry = _skillEntryTexts[i];
             if (entry == null)
@@ -434,26 +413,15 @@ public class HUDController : MonoBehaviour
                 continue;
             }
 
-            SkillInfo info = _playerCombat.GetSkillInfo(i);
-            int cost = _playerCombat.GetUpgradeCost(i);
-            string header = $"{i + 1}. {SkillDisplay.GetName(i)}  <color=#7CFC7C>Lv.{info.Level}/{info.MaxLevel}</color>";
-            string effect = SkillDisplay.GetEffectText(i, info);
-            string upgrade;
-
-            if (cost <= 0)
+            if (i >= skillCount)
             {
-                upgrade = "<color=#9AD0FF>Đã tối đa</color>";
-            }
-            else if (_gameManager != null && _gameManager.Score >= cost)
-            {
-                upgrade = $"<color=#FFD34D>Nhấn {i + 1} để nâng cấp ({cost} xu)</color>";
-            }
-            else
-            {
-                upgrade = $"<color=#FF8080>Cần {cost} xu để nâng cấp</color>";
+                entry.text = string.Empty;
+                continue;
             }
 
-            entry.text = $"{header}\n{effect}\n{upgrade}";
+            SkillDataSO data = _playerSkillController.GetSkillData(i);
+            float cooldownRemaining = _playerSkillController.GetCooldownRemaining(i);
+            entry.text = SkillDisplay.GetEntryText(i, data, cooldownRemaining);
         }
     }
 
@@ -494,5 +462,259 @@ public class HUDController : MonoBehaviour
         {
             _hintText.text = hint;
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Runtime UI (HUD tự dựng khi scene chưa có HUD Canvas)
+    // ------------------------------------------------------------------
+
+    private static readonly Color PanelColor = new Color(0.05f, 0.06f, 0.09f, 0.94f);
+    private static readonly Color SlotColor = new Color(0.05f, 0.06f, 0.1f, 0.92f);
+    private static readonly Color GoldColor = new Color(1f, 0.85f, 0.3f, 1f);
+
+    private static readonly string[] SkillKeys = { "J", "K", "L", "U", "I", "O" };
+    private static readonly string[] SkillShortNames = { "Chém", "Lướt", "Nổ", "Kiếm khí", "Vùng lửa", "Khiên" };
+
+    private static readonly Color[] SkillIconColors =
+    {
+        new Color(0.95f, 0.75f, 0.3f, 1f),
+        new Color(0.35f, 0.75f, 1f, 1f),
+        new Color(1f, 0.5f, 0.25f, 1f),
+        new Color(0.65f, 0.9f, 0.45f, 1f),
+        new Color(0.9f, 0.35f, 0.3f, 1f),
+        new Color(0.55f, 0.65f, 1f, 1f)
+    };
+
+    private void BuildRuntimeUI()
+    {
+        Transform root = transform;
+
+        _healthText = CreateText(root, "Health Text", new Vector2(0f, 1f), new Vector2(0f, 1f),
+            new Vector2(24f, -20f), new Vector2(500f, 44f), 34, TextAnchor.MiddleLeft,
+            _healthColor, FontStyle.Bold, "HP: 5/5");
+
+        _scoreText = CreateText(root, "Score Text", new Vector2(0f, 1f), new Vector2(0f, 1f),
+            new Vector2(24f, -70f), new Vector2(500f, 44f), 34, TextAnchor.MiddleLeft,
+            _scoreColor, FontStyle.Bold, "Coins: 0");
+
+        _keyText = CreateText(root, "Key Text", new Vector2(0f, 1f), new Vector2(0f, 1f),
+            new Vector2(24f, -120f), new Vector2(500f, 44f), 34, TextAnchor.MiddleLeft,
+            _keyIdleColor, FontStyle.Bold, "Key: No");
+
+        _messageText = CreateText(root, "Message Text", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 40f), new Vector2(1200f, 120f), 60, TextAnchor.MiddleCenter,
+            GoldColor, FontStyle.Bold);
+
+        _hintText = CreateText(root, "Hint Text", new Vector2(1f, 0f), new Vector2(1f, 0f),
+            new Vector2(-24f, 24f), new Vector2(500f, 44f), 28, TextAnchor.LowerRight,
+            new Color(1f, 1f, 1f, 0.85f), FontStyle.Normal);
+
+        BuildSkillBar(root);
+        BuildSkillPanel(root);
+        BuildPausePanel(root);
+        BuildVictoryPanel(root);
+    }
+
+    private void BuildSkillBar(Transform root)
+    {
+        GameObject barObject = new GameObject("Skill Bar", typeof(RectTransform));
+        barObject.transform.SetParent(root, false);
+
+        RectTransform barRect = barObject.GetComponent<RectTransform>();
+        barRect.anchorMin = new Vector2(0.5f, 0f);
+        barRect.anchorMax = new Vector2(0.5f, 0f);
+        barRect.pivot = new Vector2(0.5f, 0f);
+        barRect.anchoredPosition = new Vector2(0f, 16f);
+        barRect.sizeDelta = new Vector2(620f, 120f);
+
+        _skillSlots = new SkillSlotUI[SkillKeys.Length];
+        for (int i = 0; i < SkillKeys.Length; i++)
+        {
+            _skillSlots[i] = BuildSkillSlot(barRect, i);
+        }
+    }
+
+    private SkillSlotUI BuildSkillSlot(Transform parent, int index)
+    {
+        GameObject slotObject = new GameObject($"Skill Slot {SkillKeys[index]}",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline));
+        slotObject.transform.SetParent(parent, false);
+
+        RectTransform slotRect = slotObject.GetComponent<RectTransform>();
+        slotRect.anchorMin = new Vector2(0.5f, 0f);
+        slotRect.anchorMax = new Vector2(0.5f, 0f);
+        slotRect.pivot = new Vector2(0.5f, 0f);
+        slotRect.anchoredPosition = new Vector2((index - 2.5f) * 100f, 26f);
+        slotRect.sizeDelta = new Vector2(84f, 84f);
+
+        Image background = slotObject.GetComponent<Image>();
+        background.color = SlotColor;
+
+        Outline outline = slotObject.GetComponent<Outline>();
+        outline.effectColor = GoldColor;
+        outline.effectDistance = new Vector2(2f, -2f);
+
+        Image icon = CreateImage(slotRect, "Icon", SkillIconColors[index]);
+        CreateText(icon.transform, "Icon Letter", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+            40, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold, (index + 1).ToString());
+
+        Image overlay = CreateImage(slotRect, "Cooldown Overlay", new Color(0f, 0f, 0f, 0.72f));
+        overlay.type = Image.Type.Filled;
+        overlay.fillMethod = Image.FillMethod.Radial360;
+        overlay.fillOrigin = (int)Image.Origin360.Top;
+        overlay.fillClockwise = false;
+        overlay.fillAmount = 0f;
+
+        CreateText(slotRect, "Cooldown Text", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero,
+            24, TextAnchor.MiddleCenter, GoldColor, FontStyle.Bold);
+
+        CreateText(slotRect, "Key Label", new Vector2(1f, 0f), new Vector2(1f, 0f),
+            new Vector2(-4f, 4f), new Vector2(40f, 20f), 16, TextAnchor.MiddleRight,
+            GoldColor, FontStyle.Bold, SkillKeys[index]);
+
+        CreateText(slotRect, "Level Text", new Vector2(0f, 1f), new Vector2(0f, 1f),
+            new Vector2(4f, -4f), new Vector2(40f, 18f), 12, TextAnchor.MiddleLeft,
+            Color.white, FontStyle.Bold);
+
+        CreateText(slotRect, "Name Text", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+            new Vector2(0f, -16f), new Vector2(120f, 16f), 13, TextAnchor.MiddleCenter,
+            new Color(0.85f, 0.85f, 0.9f), FontStyle.Normal, SkillShortNames[index]);
+
+        return slotObject.AddComponent<SkillSlotUI>();
+    }
+
+    private void BuildSkillPanel(Transform root)
+    {
+        GameObject panel = CreatePanel(root, "Skill Panel", PanelColor, false);
+        RectTransform rect = (RectTransform)panel.transform;
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(1100f, 720f);
+
+        CreateText(panel.transform, "Skill Title", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 290f), new Vector2(1000f, 80f), 54, TextAnchor.MiddleCenter,
+            GoldColor, FontStyle.Bold, "KỸ NĂNG");
+
+        _skillEntryTexts = new Text[SkillKeys.Length];
+        for (int i = 0; i < SkillKeys.Length; i++)
+        {
+            _skillEntryTexts[i] = CreateText(panel.transform, $"Skill Entry {i + 1}",
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 170f - i * 82f), new Vector2(1000f, 76f), 22,
+                TextAnchor.MiddleLeft, Color.white, FontStyle.Normal);
+        }
+
+        CreateText(panel.transform, "Skill Panel Hint", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -310f), new Vector2(1000f, 60f), 26, TextAnchor.MiddleCenter,
+            new Color(0.8f, 0.8f, 0.8f), FontStyle.Normal, "Tab để đóng");
+
+        _skillPanel = panel;
+        panel.SetActive(false);
+    }
+
+    private void BuildPausePanel(Transform root)
+    {
+        GameObject panel = CreatePanel(root, "Pause Panel", new Color(0f, 0f, 0f, 0.7f), true);
+
+        CreateText(panel.transform, "Pause Title", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 80f), new Vector2(1200f, 160f), 80, TextAnchor.MiddleCenter,
+            new Color(1f, 0.9f, 0.3f), FontStyle.Bold, "TẠM DỪNG");
+
+        CreateText(panel.transform, "Pause Hint", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -330f), new Vector2(1200f, 100f), 32, TextAnchor.MiddleCenter,
+            Color.white, FontStyle.Normal, "W/S chọn · Enter xác nhận");
+
+        panel.AddComponent<PauseMenuController>();
+
+        _pausePanel = panel;
+        panel.SetActive(false);
+    }
+
+    private void BuildVictoryPanel(Transform root)
+    {
+        GameObject panel = CreatePanel(root, "Victory Panel", new Color(0.02f, 0.02f, 0.04f, 0.78f), true);
+
+        CreateText(panel.transform, "Victory Title", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, 150f), new Vector2(1400f, 200f), 96, TextAnchor.MiddleCenter,
+            GoldColor, FontStyle.Bold, "CHIẾN THẮNG!");
+
+        _victoryStatsText = CreateText(panel.transform, "Victory Stats", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -10f), new Vector2(1200f, 240f), 44, TextAnchor.MiddleCenter,
+            Color.white, FontStyle.Normal, "Xu: 0\nSố lần chết: 0\nThời gian: 00:00");
+        _victoryStatsText.lineSpacing = 1.15f;
+
+        CreateText(panel.transform, "Victory Hint", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+            new Vector2(0f, -190f), new Vector2(1200f, 80f), 36, TextAnchor.MiddleCenter,
+            new Color(0.75f, 0.85f, 1f), FontStyle.Normal, "R: chơi lại · M: về Menu");
+
+        _victoryPanel = panel;
+        panel.SetActive(false);
+    }
+
+    private GameObject CreatePanel(Transform root, string name, Color color, bool stretch)
+    {
+        GameObject panel = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        panel.transform.SetParent(root, false);
+
+        RectTransform rect = (RectTransform)panel.transform;
+        if (stretch)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        Image image = panel.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return panel;
+    }
+
+    private static Image CreateImage(Transform parent, string name, Color color)
+    {
+        GameObject imageObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        imageObject.transform.SetParent(parent, false);
+
+        RectTransform rect = (RectTransform)imageObject.transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        Image image = imageObject.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private static Text CreateText(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax,
+        Vector2 anchoredPosition, Vector2 sizeDelta, int fontSize, TextAnchor alignment,
+        Color color, FontStyle style, string content = "")
+    {
+        GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+        textObject.transform.SetParent(parent, false);
+
+        RectTransform rect = (RectTransform)textObject.transform;
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.anchoredPosition = anchoredPosition;
+        rect.sizeDelta = sizeDelta;
+
+        Text text = textObject.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = fontSize;
+        text.alignment = alignment;
+        text.color = color;
+        text.fontStyle = style;
+        text.text = content;
+        text.raycastTarget = false;
+
+        Shadow shadow = textObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.5f);
+        shadow.effectDistance = new Vector2(1f, -1f);
+
+        return text;
     }
 }

@@ -33,17 +33,18 @@
 | M24 | HUD polish + bot playtest Level 1 (F28) | Xong | Tim máu ♥/♡, màu trạng thái, pulse HP thấp; bot 13.7s/0 deaths/maxX 53.19; 12 check pass |
 | M25 | Main Menu + scene flow + fade + settings + pause menu nút (F29) | Xong | `MainMenu.unity`, `SceneFader`, `GameSettings` (PlayerPrefs), pause 4 nút, Victory `M` về Menu; smoke test 29 pass / 0 fail |
 | M26 | Bug bash toàn game + sửa bug (F30) | Xong | Harness Play mode 62 check pass / 0 fail; sửa 4 bug Victory/Pause; báo cáo `docs/bugbash-report.md` |
+| M27 | Refactor kỹ năng Player: 6 skill data-driven (SO + prefab + behavior) | Gần xong | `PlayerSkillController` + `SkillDataSO`; HUD 6 ô khôi phục; smoke test Play mode 13 check pass; còn layer `PlayerProjectile` + test phím thật |
 
-## Phase gần nhất: M26 — Bug bash toàn game
+## Phase gần nhất: M27 — Refactor hệ thống kỹ năng Player
 
-- Trạng thái: Xong; harness Play mode tạm trong Unity batchmode `6000.6.12f1`: **62 pass / 0 fail**, EXIT=0, không Error/Exception từ game.
-- Đã sửa 4 bug: Slime chạy/damage sau Pause–Victory; đá bay damage sau Victory; Hazard damage sau Victory; Esc trong Settings resume ngoài ý muốn.
-- File sửa: `GameManager.cs`, `PlayerHealth.cs`, `RockProjectile.cs`, `Hazard.cs`, `PauseMenuController.cs`; báo cáo `docs/bugbash-report.md`.
-- Ghi chú: batchmode không inject được phím Esc thật nên nhánh Esc kiểm tra gián tiếp qua state/API; harness tạm đã xoá.
-- Hướng tiếp theo: build PC, README/video/slide, playtest người thật.
+- Trạng thái: HUD khôi phục + project compile lại OK; smoke test Play mode `6000.6.12f1`: **13 check pass / 0 fail**, không Error/Exception; chưa test phím thật.
+- Kiến trúc mới: 6 skill từ `SkillDataSO` (`Assets/_Project/Data/Skills/`) + prefab (`Assets/_Project/Prefabs/PlayerSkills/`); behavior `SkillHitbox`/`ProjectileSkill`/`DotZoneSkill`/`DashAttackSkill`/`ParryShieldSkill`; input `Skill1..6` = J/K/L/U/I/O.
+- HUD: `HUDController` tự dựng `HUD Canvas` bằng code ở runtime (`Bootstrap` khi scene có `GameManager`), 6 ô skill + panel Tab (chỉ xem); `SkillSlotUI`/`SkillDisplay` theo dữ liệu `PlayerSkillController`; nâng cấp kỹ năng bằng xu tạm gỡ.
+- Đã dọn: `PlayerHealth`/`GameManager` dùng `PlayerSkillController` thay `PlayerCombat`; xoá file tạm `HudRestoreTool.cs`, `__OldLevel01.unity`. Còn dở: `SkillInfo`/`CombatDamageQuery` chưa dùng; layer `PlayerProjectile` chưa có; chưa test 6 kỹ năng bằng phím thật.
+- File đã sửa: `Gameplay/Player/PlayerSkillController.cs`, `Gameplay/Player/PlayerHealth.cs`, `Core/GameManager.cs`, `UI/HUDController.cs`, `UI/SkillDisplay.cs`, `UI/SkillSlotUI.cs`; docs: `PROGRESS.md`, `docs/architecture.md`, `docs/GDD.md`, `docs/decisions.md`, `docs/backlog.md`, `docs/roadmap.md`.
 
 ## Bước tiếp theo
 
-1. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune. Danh sách P0/P1 đầy đủ ở `docs/roadmap.md` mục 10.
-2. Nếu playtest tay thấy quá ngắn/dễ, tune `moveSpeed`/`jumpForce`/HP quái trong Inspector (`Player`, `Enemy.prefab`, `Slime.prefab`); bot tối ưu hoàn thành ~14s nên người mới có thể lâu hơn do học/hồi sinh.
-3. Refactor tách `PlayerCombat`: HUD formatting → `UI/SkillDisplay` + `SkillInfo`, damage query → `Gameplay/Combat/CombatDamageQuery`, strike VFX → `CombatFeedback.PlayUltimateStrike`; cần Play test lại J/K/L + panel Tab trong Unity.
+1. Tạo layer `PlayerProjectile`; xoá `SkillInfo`/`CombatDamageQuery` nếu xác nhận không dùng.
+2. Play test 6 kỹ năng J/K/L/U/I/O + panel Tab trong Unity: hướng spawn, cooldown, parry projectile, HUD 6 ô.
+3. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune. Danh sách P0/P1 đầy đủ ở `docs/roadmap.md` mục 10.

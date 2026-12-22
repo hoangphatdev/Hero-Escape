@@ -28,7 +28,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private Rigidbody2D _rigidbody;
     private PlayerController _playerController;
-    private PlayerCombat _playerCombat;
+    private PlayerSkillController _playerSkillController;
     private Vector3 _respawnPosition;
     private float _invulnerableUntil;
 
@@ -36,7 +36,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         _rigidbody = GetComponent<Rigidbody2D>();
         _playerController = GetComponent<PlayerController>();
-        _playerCombat = GetComponent<PlayerCombat>();
+        _playerSkillController = GetComponent<PlayerSkillController>();
 
         if (_spriteRenderer == null)
         {
@@ -152,9 +152,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             _playerController.ResetMovementState();
         }
 
-        if (_playerCombat != null)
+        if (_playerSkillController != null)
         {
-            _playerCombat.ResetAttackCooldown();
+            _playerSkillController.ResetCooldowns();
         }
 
         if (_spriteRenderer != null)

@@ -1,6 +1,6 @@
 # Backlog — Hero Escape (Vertical Slice MVP)
 
-Cập nhật: 2026-12-20. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
+Cập nhật: 2026-12-23 (M27 refactor kỹ năng Player). Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 
 > Vai trò: backlog này là danh sách việc **đã commit** cho đồ án (F-ID). Master plan dài hơi cho bản "professional" nằm ở `docs/roadmap.md` với ID riêng (`PM/CB/EB/WP/SV/UX/AU/AR/CM/IN/TC/QA`); không copy roadmap vào đây để tránh 2 nguồn sự thật.
 
@@ -20,7 +20,7 @@ Cập nhật: 2026-12-20. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F02 | Player movement & jump feel | P0 | M1 | Xong — đã test di chuyển/nhảy trong Play mode |
 | F03 | Level placeholder + bẫy + kill zone | P0 | M2 | Xong — Tilemap + Hazard + KillZone đã test Play mode |
 | F04 | Camera follow & confiner | P0 | M2 | Xong — follow + confiner đã test Play mode |
-| F05 | Player combat (cận chiến) | P0 | M3 | Xong — `PlayerCombat` + `AttackPoint` đã test Play mode (J, cooldown, hướng, dedup) |
+| F05 | Player combat (cận chiến) | P0 | M3 | Xong, refactor M27 — `PlayerSkillController` + `SkillDataSO` + prefab kỹ năng (J); cần Play test lại |
 | F06 | Player health, damage & respawn | P0 | M3/M5 | Xong — `PlayerHealth` + `EnemyHealth`; M5 nối checkpoint/GameManager; smoke test Play mode pass |
 | F07 | Enemy Orc (FSM) | P0 | M4 | Xong — `EnemyController` + `Enemy.prefab` + 2 Orc; đã test Play mode |
 | F08 | Coin, Health Pickup, Key Pickup | P0 | M5 | Xong — `Coin`/`HealthPickup`/`KeyPickup` + prefab + 10 Coin/1 Health/1 Key; smoke test Play mode pass |
@@ -29,16 +29,16 @@ Cập nhật: 2026-12-20. Tham chiếu: `docs/GDD.md`, `docs/architecture.md`.
 | F11 | HUD & Victory/Restart flow | P0 | M6 | Xong — `HUDController` + `HUD Canvas`; smoke test Play mode pass |
 | F12 | Playtest, tune số liệu, sửa edge case | P0 | M7 | Xong — bot full màn + 68 check edge case pass (Unity 6000.6.12f1 batchmode); giữ nguyên số liệu, sửa dính tường khi nhảy / trượt cooldown sau respawn / Hazard khi rb ngủ |
 | F13 | Pause game (`Esc`) + UI pause/resume | P1 | M8 | Xong — `GameManager` state `Paused`, `Time.timeScale = 0`, khóa Player/Enemy, `Pause Panel` trên HUD; smoke test 27 pass / 0 fail |
-| F14 | Bộ 3 kỹ năng combat + cây kỹ năng | P1 | M9 | Xong — `J` đánh tay, `K` dash xuyên quái, `L` mưa kiếm ultimate; panel cây kỹ năng (`Tab`) + HUD cooldown; smoke test 26 pass / 0 fail |
+| F14 | Bộ 3 kỹ năng combat + cây kỹ năng | P1 | M9 | Xong → mở rộng M27 — 6 kỹ năng data-driven `J/K/L/U/I/O` thay bộ 3 cũ; panel `Tab` chỉ xem; cần Play test lại |
 | F15 | Polish màn 1 (nhóm 2a): nhịp độ, địa hình, tutorial, feedback | P1 | M10 | Xong 2a — thêm Orc_3, one-way platform, khu bí mật, tutorial hint, checkpoint/cửa phản hồi; 18 check pass + bot full màn 18.3s |
 | F16 | Loại quái thứ 2: Slime nhảy (nhóm 2b) | P1 | M11 | Xong 2b — `SlimeController` (hop/chase, không rơi mép, contact damage), `Slime.prefab` + 2 instance; smoke test 11 pass / 0 fail |
-| F17 | Nâng cấp kỹ năng bằng xu (nhóm 2c) | P1 | M12 | Xong 2c — panel `Tab`, phím `1/2/3`, tối đa Lv.3, giá 3/6 xu, `GameManager.SpendScore`; smoke test 20 pass / 0 fail |
+| F17 | Nâng cấp kỹ năng bằng xu (nhóm 2c) | P1 | M12 | Tạm gỡ (M27) — nâng cấp bằng xu chưa nối lại; panel `Tab` chỉ hiển thị; phím `1/2/3` còn trong input asset |
 | F18 | Game feel/juice: hit stop, screen shake, particle, damage number (nhóm 1a) | P1 | M13 | Xong 1a — `CameraShake` + `CombatFeedback`, hook vào hit/attack/dash/landing; smoke test 16 pass / 0 fail |
 | F19 | SFX + nhạc nền (nhóm 1b) | P1 | M14 | Xong 1b — `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code, hook toàn bộ sự kiện; smoke test 21 pass / 0 fail |
 | F20 | Art/parallax/ánh sáng (nhóm 1c) | P1 | M15 | Xong 1c — terrain shading, 3 lớp parallax, decor + đuốc flicker, camera dusk; smoke test 14 pass / 0 fail |
 | F21 | Animation procedural cho actor | P1 | M16 | Xong — `ActorAnimation` (squash/stretch/bob/attack punch) trên child `Visual` cho Player/Orc/Slime; smoke test 16 pass / 0 fail |
 | F22 | 2D lighting thật cho Level 1 | P2 | M17 | Xong — `Sprite-Lit-Default` cho tilemap/decor, 4 point light ở đuốc, flicker cường độ; smoke test 11 pass / 0 fail |
-| F23 | Skill HUD kiểu LoL (ô kỹ năng + cooldown radial) | P1 | M18 | Xong — Skill Bar 3 slot có icon, viền, overlay radial, phím/cấp; smoke test 12 pass / 0 fail |
+| F23 | Skill HUD kiểu LoL (ô kỹ năng + cooldown radial) | P1 | M18 | Xong, mở rộng M27 — Skill Bar 6 slot (icon, viền, overlay radial, phím J/K/L/U/I/O) dựng runtime; cần Play test lại |
 | F24 | Moving platform cho Level 1 | P2 | M19 | Xong — `MovingPlatform` ping-pong, mang Player cả 2 trục; 2 instance ở hố 1/hố 2; smoke test 18 pass / 0 fail |
 | F25 | Thanh máu trên đầu enemy | P1 | M20 | Xong — `EnemyHealthBar` world-space cho Orc/Slime, fill + màu theo HP, ẩn khi chết; smoke test 83 pass / 0 fail (gộp M19+M20) |
 | F26 | Orc ném đá (quái tầm xa) | P2 | M22 | Xong — `OrcThrower` windup + `RockProjectile` parabol gây 1 damage; cooldown 2.5s; smoke test 20 pass / 0 fail (gộp M22+M23) |
@@ -106,7 +106,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 
 ### F05 — Player combat (cận chiến)
 
-- `PlayerCombat`: action `Attack` (J), cooldown 0.35s; hitbox trước mặt tại `AttackPoint` (OverlapBox/OverlapCircle trên layer Enemy); gây 1 sát thương qua `IDamageable.TakeDamage(1, playerPos)`; không trúng nhiều lần cùng 1 enemy trong 1 đòn.
+- `PlayerSkillController` (M27): action `Skill1` (J) → `Basic Slash`; `SkillDataSO` cấu hình damage/cooldown/prefab; prefab `BasicSlashSkill` chứa `SkillHitbox` (trigger layer Enemy) gây sát thương qua `IDamageable.TakeDamage(damage, skillPos)`; `HashSet` chống trùng mỗi enemy trong 1 đòn.
 - Có flash/feedback đơn giản khi đánh (tùy chọn) và khi trúng enemy (đổi màu sprite enemy ngắn).
 
 **Acceptance criteria**
@@ -202,16 +202,16 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 ## Should — sau khi xong vertical slice
 
 - ~~Pause game (`Esc`) + UI pause/resume.~~ **Xong (F13/M8)** — `GameManager.TogglePause()`, `Pause Panel` hiện "TẠM DỪNG / Nhấn Esc để tiếp tục"; `R` trong lúc pause vẫn reload và reset `Time.timeScale`.
-- ~~Bộ 3 kỹ năng combat + cây kỹ năng.~~ **Xong (F14/M9)** — `J` đánh tay, `K` dash xuyên quái, `L` mưa kiếm ultimate; `Skill Panel` mở bằng `Tab`, HUD hiện cooldown.
+- ~~Bộ 3 kỹ năng combat + cây kỹ năng.~~ **Xong (F14/M9), mở rộng (M27)** — 6 kỹ năng data-driven `J/K/L/U/I/O`; `Skill Panel` mở bằng `Tab`, HUD hiện cooldown 6 ô.
 - ~~Animation đơn giản (squash/stretch hoặc Animator Idle/Run/Jump/Fall/Attack).~~ **Xong (F21/M16)** — `ActorAnimation` procedural: squash/stretch, run bob, attack punch, landing squash trên child `Visual`. Animator/sprite sheet vẫn là hướng nâng cấp sau.
 - ~~Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.~~ **Xong (F19/M14)** — `AudioManager` tổng hợp procedural 13 SFX + nhạc loop; pause/resume theo game state.
 - Gamepad support (bind thêm trong `PlayerInput.inputactions`).
 - One-way platform (**đã làm ở F15**) + moving platform (**đã làm ở F24/M19**).
-- ~~Loại quái thứ 2~~ **Xong 2b (F16/M11): Slime nhảy**; ~~nâng cấp kỹ năng bằng xu~~ **Xong 2c (F17/M12)**: panel Tab + phím 1/2/3, Lv.3, giá 3/6 xu. Còn Orc ném đá (tùy chọn).
+- ~~Loại quái thứ 2~~ **Xong 2b (F16/M11): Slime nhảy**; ~~nâng cấp kỹ năng bằng xu~~ **Xong 2c (F17/M12) nhưng tạm gỡ ở M27**: panel Tab hiện chỉ hiển thị, phím 1/2/3 chưa nối lại. Orc ném đá đã xong (M22).
 - ~~Screen shake/hit stop/particle hit feedback.~~ **Xong (F18/M13)** — `CameraShake` + `CombatFeedback` (hit stop, shake, particle, damage number, slash, dash trail, landing dust).
 - Main Menu + chuyển scene nhiều màn.
 - Quái tầm xa (Orc ném đá) → `EB-02` trong roadmap; Slime nhảy đã xong (F16/M11).
-- ~~HUD trực quan~~ **Một phần (F23/M18)**: skill bar kiểu LoL (icon, viền, cooldown radial, phím, cấp); icon trái tim/font pixel vẫn để ngỏ.
+- ~~HUD trực quan~~ **Một phần (F23/M18 → M27)**: skill bar kiểu LoL 6 ô (icon, viền, cooldown radial, phím); icon trái tim/font pixel vẫn để ngỏ.
 - Thiết kế màn đẹp hơn với pixel art/tileset thay placeholder.
 
 ## Could — nice-to-have
@@ -226,7 +226,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 ## Won't — không làm trong đợt này
 
 - Nhặt/thay đổi vũ khí.
-- Hệ thống RPG, nâng cấp chỉ số (bộ 3 kỹ năng cơ bản đã làm ở F14).
+- Hệ thống RPG, nâng cấp chỉ số (bộ 6 kỹ năng data-driven đã có ở M27).
 - Cốt truyện dài, hội thoại, cắt cảnh.
 - Multiplayer, online leaderboard, analytics.
 - Build phát hành chính thức/multi-platform (chỉ cân nhắc sau khi xong đồ án).

@@ -1,7 +1,7 @@
 # Hero Escape — GDD (Vertical Slice MVP)
 
 > Trạng thái: Draft đã chốt theo phỏng vấn Quick mode ngày 2026-12-19. Các mục đánh dấu `[ASSUMPTION]` là giả định tạm thời, có thể chỉnh khi playtest.
-> Cập nhật 2026-12-20 cho khớp build hiện tại (M0–M20); tiến độ xem `PROGRESS.md`, kế hoạch phát triển xem `docs/roadmap.md`.
+> Cập nhật 2026-12-23 cho refactor hệ thống kỹ năng Player (M27: 6 kỹ năng data-driven); tiến độ xem `PROGRESS.md`, kế hoạch phát triển xem `docs/roadmap.md`.
 
 ## 1. Tóm tắt
 
@@ -17,7 +17,7 @@
 
 - Điều khiển dễ hiểu, phản hồi nhanh, nhảy "đã tay": có coyote time, jump buffer, nhảy cao/thấp tùy thời gian giữ nút.
 - Màn chơi ngắn, tuyến tính, nhịp độ rõ: di chuyển → né bẫy → đánh quái → nhặt đồ → tới checkpoint → lấy chìa khóa → mở cửa thoát.
-- Không cốt truyện dài, không RPG/chỉ số nâng cấp, không đổi vũ khí. Cây kỹ năng cơ bản (3 kỹ năng, nâng cấp bằng xu) đã có từ M9/M12.
+- Không cốt truyện dài, không RPG/chỉ số nâng cấp, không đổi vũ khí. Bộ 6 kỹ năng combat (data-driven, M27) đã có; nâng cấp kỹ năng bằng xu tạm gỡ để đợi thiết kế lại.
 
 ## 3. Core loop
 
@@ -31,11 +31,13 @@
 |---|---|---|
 | Move | `A` / `D` hoặc `←` / `→` | Di chuyển ngang |
 | Jump | `Space` | Giữ lâu nhảy cao hơn; có coyote time + jump buffer |
-| Attack | `J` | Đánh cận chiến trước mặt, có cooldown |
-| Dash | `K` | Lướt xuyên quái, gây sát thương, cooldown 2.5s |
-| Ultimate | `L` | Mưa kiếm, cooldown 8s |
-| Skill panel | `Tab` | Mở/đóng panel xem & nâng cấp kỹ năng |
-| Upgrade skill 1/2/3 | `1` / `2` / `3` | Chỉ khi Skill Panel đang mở |
+| Skill 1 | `J` | Chém cơ bản (cận chiến), cooldown 0.35s |
+| Skill 2 | `K` | Lướt chém (dash gây sát thương), cooldown 1.5s |
+| Skill 3 | `L` | Nổ diện rộng, cooldown 1s |
+| Skill 4 | `U` | Kiếm khí (projectile), cooldown 1s |
+| Skill 5 | `I` | Vùng lửa (DoT zone), cooldown 1s |
+| Skill 6 | `O` | Khiên phản đòn (parry), cooldown 1s |
+| Skill panel | `Tab` | Mở/đóng panel xem thông tin 6 kỹ năng (chưa nâng cấp) |
 | Pause | `Esc` | Tạm dừng / tiếp tục |
 | Restart level | `R` | Dùng ở màn hình Victory (và tiện test) — `[ASSUMPTION]` |
 
@@ -60,17 +62,19 @@
 
 ### 5.2 Combat
 
-- **Attack**: bấm `J` khi hết cooldown 0.35s `[ASSUMPTION]` → quét hitbox trước mặt (OverlapBox/OverlapCircle trên layer Enemy) → gây 1 sát thương `[ASSUMPTION]`.
-- Mỗi đòn đánh chỉ gây sát thương cho mỗi enemy tối đa 1 lần.
+- **6 kỹ năng Player (M27, data-driven)**: mỗi kỹ năng cấu hình bằng `SkillDataSO` (tên, loại, damage, cooldown, offset spawn, prefab) và gắn vào `PlayerSkillController` theo 6 ô:
+  - `J` — Chém cơ bản (AttachedMelee): hitbox cận chiến trước mặt, damage 1, cooldown 0.35s.
+  - `K` — Lướt chém (DashAttack): lướt nhanh, gây damage 2, cooldown 1.5s.
+  - `L` — Nổ diện rộng (AoeBurst): hitbox nổ tại chỗ, damage 3, cooldown 1s.
+  - `U` — Kiếm khí (Projectile): bắn projectile ngang, damage 3, cooldown 1s.
+  - `I` — Vùng lửa (DotZone): vùng gây damage lặp theo tick, cooldown 1s.
+  - `O` — Khiên phản đòn (ParryShield): bật khiên ngắn, phản lại projectile của quái, cooldown 1s.
+- Mỗi đòn/kỹ năng chỉ gây sát thương cho mỗi enemy tối đa 1 lần mỗi lần kích hoạt (riêng Dot Zone lặp theo tick).
 - `PlayerHealth` và `EnemyHealth` cùng implement interface `IDamageable` (`TakeDamage(int damageAmount, Vector2 sourcePosition)`).
 - Có hit feedback cơ bản: flash màu sprite khi trúng đòn.
 - **Game feel (M13)**: hit stop rất ngắn khi trúng đòn, screen shake theo mức sát thương, particle khi hit, damage number nổi, effect chém, vệt dash và bụi khi tiếp đất.
-- **Bộ 3 kỹ năng (M9)**:
-  - `J` — Đánh tay: đòn cận chiến cơ bản, cooldown 0.35s, damage 1.
-  - `K` — Dash xuyên quái: lướt nhanh về hướng mặt, bỏ qua va chạm với quái trong lúc lướt, gây damage 1 cho mỗi quái trúng tối đa 1 lần; cooldown 2.5s.
-  - `L` — Mưa kiếm (ultimate): 6 nhát kiếm rơi quanh người trong ~0.7s, mỗi nhát gây damage 1 trong bán kính 1.1; cooldown 8s.
-- **Cây kỹ năng**: cả 3 kỹ năng mở sẵn từ đầu; panel xem/nâng cấp bằng `Tab`; HUD có **skill bar kiểu LoL**: 3 ô vuông icon (1/2/3) với viền vàng, overlay cooldown hình quạt + số giây, nhãn phím `J/K/L` và cấp kỹ năng (`Lv.n`/`MAX`).
-- **Nâng cấp kỹ năng bằng xu (M12)**: trong panel `Tab`, bấm `1/2/3` để nâng cấp kỹ năng tương ứng, tối đa Lv.3; Lv.2 giá 3 xu, Lv.3 giá 6 xu. Hiệu ứng: Đánh tay Lv.2 +1 damage, Lv.3 giảm cooldown 30%; Dash Lv.2 +1 damage, Lv.3 giảm cooldown 20%; Mưa kiếm Lv.2 +2 nhát, Lv.3 +1 damage/nhát.
+- **HUD kỹ năng**: skill bar 6 ô với overlay cooldown hình quạt + số giây + nhãn phím; panel `Tab` hiển thị tên/damage/cooldown từng kỹ năng (hiện chỉ xem).
+- **Nâng cấp kỹ năng bằng xu (M12)**: tạm gỡ trong M27; action `1/2/3` còn trong input asset nhưng panel chưa nối lại.
 
 ### 5.3 Kẻ địch
 
@@ -112,7 +116,7 @@
 ### 5.6 Game flow & UI
 
 - **Trạng thái game**: `Playing` ↔ `Paused` (Esc, M8) → `Victory`.
-- **HUD (M24)**: tim máu ♥/♡ + HP hiện tại/tối đa (đỏ và nhấp nháy khi HP thấp), điểm (số xu, màu vàng), trạng thái chìa khóa (đổi màu khi có), skill bar 3 kỹ năng với cooldown.
+- **HUD (M24 → M27)**: tim máu ♥/♡ + HP hiện tại/tối đa (đỏ và nhấp nháy khi HP thấp), điểm (số xu, màu vàng), trạng thái chìa khóa (đổi màu khi có), skill bar 6 kỹ năng với cooldown (J/K/L/U/I/O).
 - **Victory (M23)**: panel phủ toàn màn với tiêu đề "CHIẾN THẮNG!", thống kê (xu, số lần chết, thời gian) + hướng dẫn `R` chơi lại / `M` về Menu; trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
 - **Main Menu (M25)**: scene `MainMenu` với tiêu đề, 3 lựa chọn bàn phím `Chơi / Cài đặt / Thoát` (W/S hoặc ↑/↓, Enter/Space).
 - **Pause menu (M25)**: `Pause Panel` có 4 nút `Tiếp tục / Chơi lại / Cài đặt / Về Menu` (W/S + Enter, có EventSystem cho chuột).
@@ -125,7 +129,7 @@
 
 - Placeholder: sprite vuông/chữ nhật màu (`Player` xanh, `Enemy` đỏ, `Coin` vàng, `Key` vàng cam, `Health` xanh lá, `Ground` xám, `Hazard` đỏ sẫm, `ExitDoor` tím…).
 - **Animation procedural (M16)**: squash/stretch khi nhảy/rơi/tiếp đất, bob nhẹ khi chạy, punch khi ra đòn; áp dụng cho Player, Orc và Slime qua child `Visual` (không ảnh hưởng collider).
-- **Sprite animation Player (M21)**: bộ samurai 4 trạng thái Idle/Run/Attack/Hurt qua `PlayerSpriteAnimation` (ưu tiên Hurt > Attack > Run/Idle); Orc/Slime vẫn dùng animation procedural, chưa có Animator/clip.
+- **Animation Player (M21 → M27)**: `PlayerAnimationController` điều khiển Animator cho sprite samurai (Idle/Run/Attack; Hurt xử lý qua `PlayerHealth` flash); Orc/Slime vẫn dùng `ActorAnimation` procedural.
 - **Audio (M14)**: SFX + nhạc nền chiptune được tổng hợp procedurally bằng code (không cần file âm thanh ngoài): nhảy, tiếp đất, đánh, dash, ultimate, trúng đòn, nhận sát thương, nhặt xu/máu/chìa khóa, checkpoint, cửa khóa, thắng. Nhạc nền loop; tự pause khi tạm dừng và dừng khi thắng. Có thể thay bằng audio asset thật sau.
 - **Presentation (M15/M17)**: địa hình tô màu theo độ sâu (mặt cỏ xanh, thân đất nâu tối dần), background parallax 3 lớp, decor cây/đá/cỏ/đuốc nhấp nháy, camera nền xanh hoàng hôn. Đuốc có **2D point light thật** (URP Light2D, cường độ flicker); tilemap/decor dùng material `Sprite-Lit-Default`, actor/background giữ unlit để luôn rõ.
 - PPU/tỉ lệ: 1 tile = 1 unit, màn hình mục tiêu 16:9 `[ASSUMPTION]`.
@@ -138,7 +142,7 @@
 
 **Không bao gồm (out of scope MVP)**:
 
-- Nhặt/thay đổi vũ khí, hệ thống RPG/chỉ số nâng cấp sâu (cây kỹ năng cơ bản 3 kỹ năng đã có).
+- Nhặt/thay đổi vũ khí, hệ thống RPG/chỉ số nâng cấp sâu (bộ 6 kỹ năng data-driven đã có).
 - Cốt truyện dài, hội thoại, cắt cảnh.
 - Nhiều màn, chuyển scene, save/load, main menu, settings.
 - Boss, projectile, quái tầm xa (one-way platform, moving platform, Slime đã có).

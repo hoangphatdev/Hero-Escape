@@ -17,7 +17,7 @@ public class GameManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private PlayerHealth _playerHealth;
     [SerializeField] private PlayerController _playerController;
-    [SerializeField] private PlayerCombat _playerCombat;
+    [SerializeField] private PlayerSkillController _playerSkillController;
     [SerializeField] private PlayerInput _playerInput;
 
     public static GameManager Instance { get; private set; }
@@ -73,9 +73,9 @@ public class GameManager : MonoBehaviour
                 _playerController = _playerHealth.GetComponent<PlayerController>();
             }
 
-            if (_playerCombat == null)
+            if (_playerSkillController == null)
             {
-                _playerCombat = _playerHealth.GetComponent<PlayerCombat>();
+                _playerSkillController = _playerHealth.GetComponent<PlayerSkillController>();
             }
 
             if (_playerInput == null)
@@ -335,9 +335,9 @@ public class GameManager : MonoBehaviour
             _playerController.enabled = false;
         }
 
-        if (_playerCombat != null)
+        if (_playerSkillController != null)
         {
-            _playerCombat.enabled = false;
+            _playerSkillController.enabled = false;
         }
     }
 
@@ -348,9 +348,9 @@ public class GameManager : MonoBehaviour
             _playerController.enabled = true;
         }
 
-        if (_playerCombat != null)
+        if (_playerSkillController != null)
         {
-            _playerCombat.enabled = true;
+            _playerSkillController.enabled = true;
         }
     }
 

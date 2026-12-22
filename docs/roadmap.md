@@ -1,6 +1,6 @@
 # Roadmap — Hero Escape
 
-Cập nhật: 2026-12-20. Lịch sử từng bước: `PROGRESS.md`. Danh sách feature gốc: `docs/backlog.md`. Quyết định lớn: `docs/decisions.md`. Kiến trúc hiện tại: `docs/architecture.md`.
+Cập nhật: 2026-12-23 (M27 refactor kỹ năng Player). Lịch sử từng bước: `PROGRESS.md`. Danh sách feature gốc: `docs/backlog.md`. Quyết định lớn: `docs/decisions.md`. Kiến trúc hiện tại: `docs/architecture.md`.
 
 Tài liệu có 2 lớp:
 
@@ -41,13 +41,14 @@ Số liệu này để định hướng, có thể chỉnh sau playtest.
 - [x] MVP M0–M7: movement, combat, Orc, pickups, checkpoint, cửa thoát, HUD, Victory/Restart.
 - [x] Pause (M8), 3 kỹ năng + cây kỹ năng (M9).
 - [x] Polish màn 1 (M10): 3 Orc, one-way platform, khu bí mật, tutorial hint, feedback checkpoint/cửa.
-- [x] Slime nhảy (M11), nâng cấp kỹ năng bằng xu (M12).
+- [x] Slime nhảy (M11), nâng cấp kỹ năng bằng xu (M12, tạm gỡ ở M27).
 - [x] Game feel/juice (M13): hit stop, shake, particle, damage number, slash, dash trail, landing dust.
 - [x] Audio procedural (M14): 13 SFX + nhạc loop, pause/resume theo state.
 - [x] Art/parallax (M15): terrain shading, 3 lớp parallax, decor, đuốc flicker, camera dusk.
 - [x] Animation procedural (M16): squash/stretch/bob/attack punch trên child `Visual`.
 - [x] 2D lighting thật (M17): `Sprite-Lit-Default`, 4 point light ở đuốc.
-- [x] Skill HUD kiểu LoL (M18): 3 ô kỹ năng, cooldown radial, phím J/K/L, cấp Lv/MAX.
+- [x] Skill HUD kiểu LoL (M18): 3 ô kỹ năng, cooldown radial, phím J/K/L, cấp Lv/MAX → nâng thành 6 ô ở M27.
+- [x] Refactor kỹ năng Player (M27): 6 kỹ năng data-driven (`SkillDataSO` + prefab + behavior), phím J/K/L/U/I/O, HUD 6 ô; nâng cấp bằng xu tạm gỡ.
 - [x] Moving platform (M19), thanh máu trên đầu enemy (M20).
 - [x] Orc ném đá (M22), Victory screen (M23).
 - [x] HUD polish + bot playtest Level 1 (M24), Main Menu + fade + settings + pause menu nút (M25).
@@ -96,7 +97,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 
 | ID | Thành phần / tính năng | Tham chiếu | Ưu tiên | Trạng thái | Ghi chú |
 |---|---|---|---|---|---|
-| PM-01 | Player state machine tường minh (Idle/Run/Jump/Fall/Attack/Dash/Hurt/Dead) | Chung | P1 | Chưa | Hiện tách trong `PlayerController`/`PlayerCombat`/`PlayerHealth`; FSM giúp khóa input đúng lúc |
+| PM-01 | Player state machine tường minh (Idle/Run/Jump/Fall/Attack/Dash/Hurt/Dead) | Chung | P1 | Chưa | Hiện tách trong `PlayerController`/`PlayerSkillController`/`PlayerHealth`; FSM giúp khóa input đúng lúc |
 | PM-02 | Pogo: đánh xuống trúng enemy/gai → nảy lên | HK, SK | P1 | Chưa | "Chữ ký" của cả 2 game; mở ra level design nhảy trên đầu quái/gai |
 | PM-03 | Đánh 4 hướng (ngang/trên/xuống) | HK | P1 | Chưa | Cần cho pogo; hitbox chọn theo hướng |
 | PM-04 | Wall slide + wall jump | HK | P1 | Chưa | Traversal dọc, mở khóa khu vực |
@@ -116,13 +117,13 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | CB-01 | Tách hitbox/hurtbox + layer matrix | Chung | P1 | Một phần | Hiện dùng `IDamageable` + `OverlapBox` layer Enemy |
 | CB-02 | Resource Soul/Mana: tích khi đánh trúng, tiêu để hồi máu/cast | HK, SK | P1 | Chưa | Tạo vòng lặp combat có chủ đích |
 | CB-03 | Focus heal (giữ phím, đứng yên, tốn resource) | HK | P2 | Chưa | Bổ sung cho `HealthPickup` |
-| CB-04 | Relic/Spell mở rộng + chọn trang bị | SK | P2 | Chưa | Ngoài 3 skill hiện có |
+| CB-04 | Relic/Spell mở rộng + chọn trang bị | SK | P2 | Một phần | 6 skill data-driven (M27) đã có nền `SkillDataSO`; chưa có chọn/trang bị |
 | CB-05 | Projectile system + object pool | Chung | P1 | Một phần | M22 có `RockProjectile` đơn giản; chưa pool, chưa dùng cho quái bay/spell |
 | CB-06 | Combo counter + timer + thưởng điểm | Chung | P2 | Chưa | |
 | CB-07 | Damage type + phản ứng riêng từng quái | Chung | P2 | Một phần | `EnemyHealth` đã flash + knockback |
 | CB-08 | Recoil nhẹ khi đánh trúng | HK | P2 | Chưa | Tăng cảm giác va chạm |
 | CB-09 | Feedback theo loại đòn (hit spark màu, freeze frame, slow-mo kill) | Chung | P1 | Một phần | M13 đã có hit stop/shake/particle/damage number |
-| CB-10 | Gắn nâng cấp skill vào shop/bench thay vì panel Tab | SK | P2 | Một phần | M12 đang dùng panel Tab |
+| CB-10 | Gắn nâng cấp skill vào shop/bench thay vì panel Tab | SK | P2 | Một phần | M12 dùng panel Tab; M27 tạm gỡ nâng cấp, panel chỉ hiển thị |
 
 ### 6.3 Enemy & Boss
 
@@ -159,7 +160,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | WP-10 | Ability gate (dash → double jump → wall cling) | HK | P2 | Chưa | Cốt lõi metroidvania |
 | WP-11 | Bẫy đa dạng (cưa, chày, acid, gai di động) | Chung | P1 | Một phần | Mới có gai + kill zone |
 | WP-12 | Prop tương tác (cần gạt, nút, cửa, elevator) | Chung | P1 | Chưa | |
-| WP-13 | Shop + kinh tế + mua nâng cấp | SK | P1 | Chưa | Xu hiện chỉ để nâng skill |
+| WP-13 | Shop + kinh tế + mua nâng cấp | SK | P1 | Chưa | Xu hiện chưa có chỗ tiêu sau khi tạm gỡ nâng cấp kỹ năng (M27) |
 | WP-14 | Mất tiền khi chết + nhặt lại (Shade) | HK | P2 | Chưa | Tạo stakes |
 | WP-15 | Charm/Relic slot + UI trang bị | HK/SK | P2 | Chưa | |
 | WP-16 | Collectible (mask shard, soul vessel, charm, map fragment, music sheet) | HK | P2 | Chưa | |
@@ -177,7 +178,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | SV-03 | Save tại bench + autosave | Chung | P1 | Chưa | |
 | SV-04 | Lưu tiến trình (ability, relic, max HP, currency, vị trí, map) | Chung | P1 | Chưa | |
 | SV-05 | Save settings + version migration | Chung | P1 | Một phần | M25 lưu âm lượng SFX/nhạc + fullscreen bằng PlayerPrefs; chưa migration |
-| SV-06 | ScriptableObject data-driven (Item/Enemy/Dialogue/Level) | Chung | P1 | Chưa | Thay quyết định "không dùng SO" của MVP |
+| SV-06 | ScriptableObject data-driven (Item/Enemy/Dialogue/Level) | Chung | P1 | Một phần | M27 đã dùng `SkillDataSO` cho kỹ năng Player; các loại dữ liệu khác chưa |
 | SV-07 | Stats (số lần chết, thời gian, % hoàn thành) | Chung | P2 | Một phần | `GameManager` đếm số lần chết + thời gian cho Victory; chưa lưu |
 | SV-08 | Backup + xử lý file hỏng | Chung | P2 | Chưa | |
 
@@ -189,7 +190,7 @@ Nếu chỉ chọn 10 thứ để game "lên trình" giống HK/SK:
 | UX-02 | Save file select | Chung | P1 | Chưa | |
 | UX-03 | Pause menu dạng tab (Map/Charms/Skills/Options) + gamepad nav | HK | P1 | Một phần | M25 có 4 nút Tiếp tục/Chơi lại/Cài đặt/Về Menu + phím; chưa có tab/gamepad |
 | UX-04 | Settings: Audio, Video, Controls, Accessibility, Language | Chung | P1 | Một phần | M25 có âm lượng SFX/nhạc + fullscreen lưu PlayerPrefs; chưa controls/accessibility/language |
-| UX-05 | HUD cuối: masks, soul orb, currency, relic, boss bar | HK/SK | P1 | Một phần | M24 thêm tim máu ♥/♡, màu HP/xu/key, pulse HP thấp; vẫn chưa có icon art/soul orb |
+| UX-05 | HUD cuối: masks, soul orb, currency, relic, boss bar | HK/SK | P1 | Một phần | M24 thêm tim máu ♥/♡, màu HP/xu/key, pulse HP thấp; M27 có skill bar 6 ô; vẫn chưa có icon art/soul orb |
 | UX-06 | Dialogue box typewriter + portrait + lựa chọn | Chung | P1 | Chưa | |
 | UX-07 | Shop UI | SK | P1 | Chưa | |
 | UX-08 | Inventory/Charm UI | HK | P2 | Chưa | |

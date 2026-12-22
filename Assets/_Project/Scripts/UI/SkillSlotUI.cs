@@ -36,7 +36,7 @@ public class SkillSlotUI : MonoBehaviour
         }
     }
 
-    public void Refresh(int level, int maxLevel, float cooldownRemaining, float cooldownFraction)
+    public void Refresh(float cooldownRemaining, float cooldownFraction)
     {
         if (_cooldownOverlay != null)
         {
@@ -50,7 +50,7 @@ public class SkillSlotUI : MonoBehaviour
 
         if (_levelText != null)
         {
-            _levelText.text = level >= maxLevel ? "MAX" : "Lv." + level;
+            _levelText.text = string.Empty;
         }
 
         if (_outline != null)

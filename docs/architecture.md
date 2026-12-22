@@ -22,8 +22,10 @@ PlayerController (move/jump/coyote/buffer/variable jump) ──► Rigidbody2D +
         │
         ├──► PlayerAnimationController (flip sprite, flash màu khi bất tử) [có Animator]
         │
-        ├──► PlayerCombat (Attack, cooldown, OverlapBox layer Enemy)
-        │          └──► IDamageable.TakeDamage(1, playerPos)
+        ├──► PlayerSkillController (6 skill từ SkillDataSO + prefab)
+        │          ├──► SkillHitbox / ProjectileSkill / DotZoneSkill (prefab instantiate)
+        │          ├──► DashAttackSkill / ParryShieldSkill (component trên Player)
+        │          └──► IDamageable.TakeDamage(damage, skillPos)
         │                   └──► EnemyHealth ──► event OnDamaged/OnDied ──► EnemyController (Hurt/Dead)
         │
         └──► PlayerHealth : IDamageable (5 HP, invulnerability 1s, knockback, Heal)
@@ -57,17 +59,21 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Config (Inspector)**: `moveSpeed=6`, `jumpForce=12.5`, `gravityScaleNormal=3`, `gravityScaleFall=4.5`, `coyoteTime=0.1`, `jumpBufferTime=0.1`, `jumpCutMultiplier=0.5`, `groundCheck`, `groundCheckSize`, `groundLayer`.
 - **Rủi ro/edge case**: nhả Space trước khi rời đất; bấm Space khi đang ở trên không (buffer); chết khi đang nhảy (respawn phải reset velocity + gravity); ép vào bậc 1 ô rồi nhảy (đã xử lý bằng vật liệu friction 0; không còn dính tường).
 
-### 3.2 PlayerCombat (`Gameplay/Player/PlayerCombat.cs`)
+### 3.2 Hệ thống kỹ năng Player (`Gameplay/Player/PlayerSkillController.cs` + `Skills/`)
 
-- **Input**: `Attack` (J), `Dash` (K), `Ultimate` (L) qua `PlayerInput.actions.FindAction(...)`; subscribe `performed` trong `OnEnable`, unsubscribe trong `OnDisable`.
-- **Đánh tay (`J`)**: `TryAttack()` kiểm tra cooldown `0.35s`; `CombatDamageQuery.DamageInBox` (helper dùng chung ở `Gameplay/Combat/CombatDamageQuery.cs`) quét `Physics2D.OverlapBoxAll` tại tâm attack (vị trí `_attackPoint` mirror theo `PlayerController.IsFacingRight`, mặc định lệch `0.65` về phía trước) với `_attackSize=(1, 0.8)` trên `_enemyLayer` (layer Enemy); mỗi `GetComponentInParent<IDamageable>()` gọi `TakeDamage(1, transform.position)` một lần duy nhất (`HashSet<IDamageable>` chống trùng collider).
-- **Dash xuyên quái (`K`)**: `TryDash()` (cooldown `2.5s`) gọi `PlayerController.StartDash(facing, 16, 0.16s)` rồi chạy coroutine: trong suốt cú lướt quét `OverlapBox` (`_dashHitSize=(1.2, 1.2)`, lệch `0.3` theo hướng lướt) mỗi frame, mỗi enemy chỉ nhận damage `1` một lần cho cả cú dash (`HashSet` riêng). Trong lúc dash, `Collider2D.excludeLayers` của Player được OR thêm layer Enemy để xuyên qua quái, khôi phục giá trị gốc khi kết thúc/hủy. `PlayerController.StartDash` đặt gravity 0, khóa điều khiển ngang và giữ vận tốc dash; kết thúc dash trả gravity bình thường và clamp vận tốc ngang về `moveSpeed`.
-- **Mưa kiếm (`L`, ultimate)**: `TryUltimate()` (cooldown `8s`) chạy coroutine `6` nhát trong `~0.7s` (`_ultimateInterval=0.12s`), vị trí nhát trải đều từ `-3..3` quanh Player; mỗi nhát gọi `CombatFeedback.PlayUltimateStrike(position, color)` (effect placeholder SpriteRenderer 1x1 dùng chung sprite vuông của `CombatFeedback`, tự hủy sau 0.15s) và `CombatDamageQuery.DamageInCircle` bán kính `1.1`, damage `1` mỗi enemy mỗi nhát (`HashSet` clear từng nhát).
-- **Cooldown/UI**: property `AttackCooldownRemaining`, `DashCooldownRemaining`, `UltimateCooldownRemaining` để HUD đọc và hiển thị.
-- **Nâng cấp bằng xu (M12)**: level `1..3` cho mỗi kỹ năng (`_maxSkillLevel=3`, giá `_level2Cost=3`, `_level3Cost=6`). `TryUpgradeSkill(slot)` chỉ chạy khi `GameManager.CurrentState == Playing` và `GameManager.SpendScore(cost)` thành công; API cho HUD: `GetSkillInfo(slot)` trả `SkillInfo` (level/maxLevel/damage/strikes/cooldown/cooldownRemaining/cooldownFraction), `GetUpgradeCost`, `MaxSkillLevel`; tên và mô tả hiển thị do `UI/SkillDisplay` format. Hiệu ứng hiệu lực: Đánh tay damage `1 + (lv-1)`, cooldown ×0.7 ở Lv.3; Dash damage `1 + (lv-1)`, cooldown ×0.8 ở Lv.3; Mưa kiếm +2 nhát ở Lv.2, +1 damage/nhát ở Lv.3.
-- **Config**: `_attackPoint`, `_attackSize`, `_attackDamage=1`, `_attackCooldown=0.35`; `_dashDamage=1`, `_dashCooldown=2.5`, `_dashSpeed=16`, `_dashDuration=0.16`, `_dashHitSize`, `_dashHitOffset=0.3`; `_ultimateDamage=1`, `_ultimateCooldown=8`, `_ultimateStrikes=6`, `_ultimateInterval=0.12`, `_ultimateRadius=3`, `_ultimateStrikeRadius=1.1`; `_enemyLayer`, `_playerInput`, `_playerController`.
-- **Có** dùng animation event; damage xảy ra ngay khi bấm. Có `TryAttack()/TryDash()/TryUltimate()` public, `ResetAttackCooldown()` (gọi từ `PlayerHealth.Respawn`) và gizmo vẽ hitbox/ultimate khi chọn Player.
-- **Feedback**: EnemyHealth tự flash màu khi trúng đòn; ultimate có effect placeholder.
+- **Kiến trúc data-driven**: mỗi kỹ năng là 1 `SkillDataSO` (`Skills/Data/SkillDataSO.cs`) gồm `skillName`, `skillType`, `damage`, `cooldown`, `spawnOffset`, `skillPrefab`; asset dữ liệu ở `Assets/_Project/Data/Skills/`, prefab đòn/hiệu ứng ở `Assets/_Project/Prefabs/PlayerSkills/`.
+- **`SkillType`** (6 nhóm): `AttachedMelee`, `Projectile`, `AoeBurst`, `DotZone`, `DashAttack`, `ParryShield`.
+- **`PlayerSkillController`** trên Player: serialize `_skills[6]`, `_spawnPoint`, các điểm top/center/bottom (dự phòng); đọc action `Skill1..Skill6` từ `PlayerInput` trong `OnEnable`/`OnDisable`; mỗi action gọi `CastSkillByName("<tên skill>")` (J=Basic Slash, K=Dash Attack, L=Aoe Burst, U=Projectile, I=Dot Zone, O=Parry Shield). Cooldown chạy theo index trong `Update`; API cho HUD: `SkillCount`, `GetSkillData(i)`, `GetCooldownRemaining(i)`, `GetCooldownFraction(i)`; event `OnSkillCooldownStarted(int,float)`, `OnSkillCast(int,SkillDataSO)`, `OnBasicSlashPerformed`.
+- **`CastSkill(index)`**: bỏ qua khi đang cooldown; xác định hướng mặt từ `PlayerController.IsFacingRight`; `DashAttack` → `DashAttackSkill.Execute(dir, damage)`; `ParryShield` → `ParryShieldSkill.Execute()`; các loại còn lại instantiate `skillPrefab` tại `_spawnPoint + spawnOffset * facing` (AttachedMelee parent vào Player), lật scale theo hướng rồi gọi `Init`/`Launch` cho behavior tương ứng.
+- **Behavior components** (`Skills/Behaviors/`):
+  - `SkillHitbox`: trigger layer Enemy, `HashSet<IDamageable>` chống trùng, `Init(damage)`, auto-destroy 0.5s; hỗ trợ animation event `EnableHitbox`/`DisableHitbox`/`OnSkillFinished` (Basic Slash, Aoe Burst).
+  - `ProjectileSkill`: bay ngang theo hướng, damage 1 lần/enemy (xuyên nếu `_pierceEnemies`), tự hủy khi chạm Ground/enemy hoặc hết `_lifeTime`, có `_impactPrefab` (Kiếm khí).
+  - `DotZoneSkill`: vùng trigger gây damage lặp theo `_tickInterval` cho từng `IDamageable`, tồn tại `_duration`, có thể trôi (`_moveSpeed`) (Vùng lửa).
+  - `DashAttackSkill`: lướt `_dashSpeed` trong `_dashDuration`, tắt gravity, quét `OverlapCircleAll` layer Enemy mỗi `FixedUpdate`, mỗi enemy nhận damage 1 lần; khôi phục gravity/vận tốc khi hết.
+  - `ParryShieldSkill`: bật khiên `_activeDuration` (perfect window `_perfectParryWindow`), quét projectile layer để phản đòn (đảo vận tốc/scale, đổi layer nếu có `PlayerProjectile`); expose `IsBlocking`/`IsPerfectParry`.
+- **6 kỹ năng hiện có** (`Data/Skills` → prefab): Basic Slash (J, melee gắn người, damage 1, cd 0.35s); Dash Attack (K, damage 2, cd 1.5s, chạy trên Player); Aoe Burst (L, damage 3, cd 1s); Projectile (U, damage 3, cd 1s); Dot Zone (I, damage 1/tick, cd 1s, `spawnOffset=(5,-0.729)`); Parry Shield (O, damage 5 khai báo, cd 1s).
+- **HUD**: `HUDController` đọc `PlayerSkillController` để vẽ 6 ô `SkillSlotUI` (cooldown radial + số giây + viền) và panel `Tab` 6 entry (`SkillDisplay` format tên/sát thương/cooldown); panel hiện **chỉ để xem**, nâng cấp bằng xu chưa nối lại.
+- **Ghi chú migration**: `PlayerCombat`, `PlayerSkills`, `Skill1Hitbox` đã bị xoá; `PlayerHealth` và `GameManager` đã chuyển sang `PlayerSkillController`; `SkillInfo`/`CombatDamageQuery` còn trong repo nhưng chưa dùng (xem `PROGRESS.md`).
 
 ### 3.3 PlayerHealth (`Gameplay/Player/PlayerHealth.cs`, implement `IDamageable`)
 
@@ -76,7 +82,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **Hành vi**:
   - `TakeDamage(int amount, Vector2 sourcePosition)`: bỏ qua nếu game không ở state `Playing` (M26), đang bất tử hoặc đã chết; trừ máu; bật bất tử 1s; knockback từ `sourcePosition`; flash sprite; invoke `OnHealthChanged`; nếu `CurrentHealth <= 0` → invoke `OnDied`.
   - `Heal(int amount)`: cộng máu, cap tại max, invoke `OnHealthChanged`.
-  - `Respawn(Vector3 position)`: reset vị trí (`_rigidbody.position` + `transform.position`), `linearVelocity = zero`, `angularVelocity = 0`, `CurrentHealth = max`, bật bất tử ngắn, reset trạng thái movement và attack cooldown (`PlayerCombat.ResetAttackCooldown()`), reset trạng thái chết.
+  - `Respawn(Vector3 position)`: reset vị trí (`_rigidbody.position` + `transform.position`), `linearVelocity = zero`, `angularVelocity = 0`, `CurrentHealth = max`, bật bất tử ngắn, reset trạng thái movement, reset trạng thái chết, gọi `PlayerSkillController.ResetCooldowns()`.
   - `Kill()` (dùng cho kill zone/fall): nếu chưa chết và game đang `Playing` (M26) → đặt máu về 0 và invoke `OnDied` (không cần knockback).
 - **Event**: `event Action<int, int> OnHealthChanged` (current, max), `event Action OnDied`.
 - **Ai gọi**: `Hazard`, `EnemyController` (attack), `KillZone` (hoặc PlayerHealth tự check `transform.position.y < killY`), `HealthPickup`.
@@ -146,25 +152,26 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **State**: `enum GameState { Playing, Paused, Victory }`; `bool IsPaused`; `int Score`; `int DeathCount` (M23, đếm qua `PlayerHealth.OnDied`, subscribe trong `Start`, unsubscribe `OnDestroy`); `bool HasKey`; `Vector3 CurrentRespawnPoint` (khởi tạo = vị trí start của Player lúc `Start`); `float LevelElapsedTime => Time.timeSinceLevelLoad` (M23, dùng cho Victory stats).
 - **Event**: `OnScoreChanged(int)`, `OnKeyChanged(bool)`, `OnStateChanged(GameState)`, `OnVictory`, `OnLockedDoorAttempt` (báo chạm ExitDoor khi chưa có key cho HUD).
 - **API**: `AddScore(int)`, `SpendScore(int)` (trừ xu khi đủ và state `Playing`, invoke `OnScoreChanged`, trả `bool`), `CollectKey()`, `SetCheckpoint(Vector3)` (cập nhật `CurrentRespawnPoint` + gọi `PlayerHealth.SetRespawnPoint`), `NotifyLockedDoorAttempt()`, `Win()`, `RestartLevel()` (`SceneManager.LoadScene` scene hiện tại). `AddScore/SpendScore/CollectKey/SetCheckpoint` bỏ qua khi state != `Playing`.
-- **Victory (M5, mở rộng M26)**: `Win()` chuyển state `Victory`, zero velocity + disable `PlayerController`/`PlayerCombat`, đóng băng `Rigidbody2D` (`simulated = false`) + disable toàn bộ `EnemyController` **và `SlimeController`**, rồi invoke `OnStateChanged`/`OnVictory`. `PlayerHealth`/`RockProjectile`/`Hazard` đều bỏ qua damage khi không còn `Playing`.
-- **Pause (M8, mở rộng M26)**: subscribe action `Pause` (Esc) trong `Start` (unsubscribe trong `OnDestroy`). `TogglePause()`: `Playing ↔ Paused` (bỏ qua khi `Victory`). `PauseGame()` đặt `Time.timeScale = 0`, disable `PlayerController`/`PlayerCombat` và mọi `EnemyController` **lẫn `SlimeController`** (lưu list `Behaviour` để bật lại), invoke `OnStateChanged(Paused)`. `ResumeGame()` đặt `Time.timeScale = 1`, bật lại các component đã tắt, invoke `OnStateChanged(Playing)`. `Hazard` bỏ qua quét damage khi state khác `Playing` (M26). `SetPauseInputEnabled(bool)` tạm gỡ/gắn lại handler Esc khi mở modal Settings (M26).
+- **Victory (M5, mở rộng M26)**: `Win()` chuyển state `Victory`, zero velocity + disable `PlayerController`/`PlayerSkillController`, đóng băng `Rigidbody2D` (`simulated = false`) + disable toàn bộ `EnemyController` **và `SlimeController`**, rồi invoke `OnStateChanged`/`OnVictory`. `PlayerHealth`/`RockProjectile`/`Hazard` đều bỏ qua damage khi không còn `Playing`.
+- **Pause (M8, mở rộng M26)**: subscribe action `Pause` (Esc) trong `Start` (unsubscribe trong `OnDestroy`). `TogglePause()`: `Playing ↔ Paused` (bỏ qua khi `Victory`). `PauseGame()` đặt `Time.timeScale = 0`, disable `PlayerController`/`PlayerSkillController` và mọi `EnemyController` **lẫn `SlimeController`** (lưu list `Behaviour` để bật lại), invoke `OnStateChanged(Paused)`. `ResumeGame()` đặt `Time.timeScale = 1`, bật lại các component đã tắt, invoke `OnStateChanged(Playing)`. `Hazard` bỏ qua quét damage khi state khác `Playing` (M26). `SetPauseInputEnabled(bool)` tạm gỡ/gắn lại handler Esc khi mở modal Settings (M26).
 - **Restart**: `GameManager` subscribe action `RestartLevel` (R) từ `PlayerInput` của Player trong `Start` (unsubscribe trong `OnDestroy`); reload scene, luôn cho phép kể cả chưa Victory hoặc đang pause (đặt `Time.timeScale = 1` trước khi load) để tiện test `[ASSUMPTION]`. Reload reset toàn bộ state (HP, score, key, checkpoint, enemy, coin).
 - **Về Menu (M25)**: subscribe action `ReturnToMenu` (M); chỉ khi `CurrentState == Victory` mới đặt `Time.timeScale = 1` và gọi `SceneFader.Instance.LoadScene("MainMenu")` (fallback `SceneManager.LoadScene`).
 
 ### 3.7 HUDController (`UI/HUDController.cs`)
 
-- **UI** (`HUD Canvas` trong `Level01`, Screen Space - Overlay, `CanvasScaler` Scale With Screen Size 1920x1080 match 0.5): 5 `UnityEngine.UI.Text` (font built-in `LegacyRuntime.ttf`, thêm `Shadow`; không dùng TMP vì project chưa import TMP Essentials):
+- **UI** (`HUD Canvas` dựng runtime từ M27, Screen Space - Overlay, `CanvasScaler` Scale With Screen Size 1920x1080 match 0.5): 5 `UnityEngine.UI.Text` (font built-in `LegacyRuntime.ttf`, thêm `Shadow`; không dùng TMP vì project chưa import TMP Essentials):
   - `Health Text` (góc trên trái, M24): `♥♥♥♥♥  5/5` (tim đầy/rỗng theo HP); màu kem bình thường, đỏ + nhấp nháy alpha khi HP ≤ `_lowHealthThreshold=2`.
   - `Score Text`: `Coins: n` (ban đầu `Coins: 0`, màu vàng).
   - `Key Text`: `Key: No/Yes` (xám khi chưa có, xanh lá khi có).
   - `Message Text` (giữa màn): rỗng lúc đầu; hiện "Cần chìa khóa!" trong 2s rồi tự ẩn; hiện `VICTORY!` vĩnh viễn khi Victory (không tự ẩn).
-  - `Hint Text` (góc dưới phải): `Nhấn R để chơi lại` (luôn hiển thị).
-- **Skill Bar (`SkillSlotUI`, M18)**: thanh 3 ô ở giữa dưới màn (`Skill Slot J/K/L`, mỗi ô 84x84, viền `Outline` vàng). Mỗi slot gồm: `Icon` (màu theo kỹ năng + số 1/2/3), `Cooldown Overlay` (`Image` Filled Radial360, đen alpha 0.72), `Cooldown Text` (số giây), `Key Label` (J/K/L), `Level Text` (`Lv.n` hoặc `MAX`), `Name Text`. `HUDController._skillSlots[3]` cập nhật mỗi frame từ `PlayerCombat.GetSkillInfo(i)`; viền chuyển xám khi đang cooldown, vàng khi sẵn sàng.
-- **Skill Panel (M9, nâng cấp M12)**: (giữa màn, 1100x640, nền tối) là "cây kỹ năng": title `CÂY KỸ NĂNG`, 3 entry (`_skillEntryTexts`) hiển thị tên, `Lv.n/3`, hiệu ứng hiện tại và giá nâng cấp; hint `Nhấn 1/2/3 để nâng cấp · Tab để đóng`; mặc định ẩn, toggle bằng action `SkillPanel` (Tab) khi state = `Playing`; tự ẩn khi Paused/Victory. Trong panel, action `UpgradeSkill1/2/3` (phím 1/2/3) gọi `PlayerCombat.TryUpgradeSkill(0/1/2)`; entry cập nhật mỗi frame khi panel mở.
-- **Pause Panel (M8)**: GameObject con phủ toàn màn (RectTransform stretch, `Image` đen alpha 0.7, raycastTarget off) chứa `Pause Title` ("TẠM DỪNG", 80pt, vàng) và `Pause Hint` ("Nhấn Esc để tiếp tục", 40pt, trắng). Mặc định ẩn; HUD bật/tắt theo state; luôn là sibling cuối để đè lên Skill Panel.
-- **Victory Panel (M23)**: GameObject con phủ toàn màn (RectTransform stretch, `Image` đen alpha 0.78, raycastTarget off), mặc định ẩn. Chứa `Victory Title` ("CHIẾN THẮNG!", 96pt, vàng), `Victory Stats` (44pt, trắng; HUD điền `Xu`, `Số lần chết`, `Thời gian mm:ss` từ `GameManager.Score/DeathCount/LevelElapsedTime`) và `Victory Hint` ("Nhấn R để chơi lại", 36pt). `HUDController.HandleVictory` bật panel (fallback sang `Message Text` nếu chưa gán panel), xoá message và ẩn hint góc; state khác Victory thì tắt panel.
-- **Reference serialize**: `_playerHealth`, `_playerCombat`, `_playerInput`, `_gameManager`, các text trên, `_skillSlots`, `_skillEntryTexts`, `_skillPanel`, `_pausePanel`; `_lockedDoorMessage`, `_victoryMessage`, `_restartHint`, `_messageDuration=2`.
-- **Vòng đời**: `Awake` fallback tìm `PlayerHealth`/`PlayerCombat`/`PlayerInput`/`GameManager.Instance`; `OnEnable` subscribe event + action `SkillPanel` (cờ `_subscribed` chống trùng); `Start` subscribe lại nếu cần + `RefreshAll()` + set hint; `OnDisable` unsubscribe toàn bộ; `Update` tự ẩn message hết hạn + cập nhật skill bar/panel.
+  - `Hint Text` (góc dưới phải): `Tab: kỹ năng · Esc: tạm dừng` (M27).
+- **Skill Bar (`SkillSlotUI`, M18 → M27)**: thanh **6 ô** ở giữa dưới màn (`Skill Slot J/K/L/U/I/O`, mỗi ô 84x84, viền `Outline` vàng). Mỗi slot gồm: `Icon` (màu theo kỹ năng + số 1–6), `Cooldown Overlay` (`Image` Filled Radial360, đen alpha 0.72), `Cooldown Text` (số giây), `Key Label` (J/K/L/U/I/O), `Name Text`; `Level Text` để trống (chưa có hệ thống cấp sau refactor). `HUDController._skillSlots[6]` cập nhật mỗi frame từ `PlayerSkillController` (`GetCooldownRemaining/GetCooldownFraction`); viền xám khi cooldown, vàng khi sẵn sàng.
+- **Skill Panel (M9 → M27)**: (giữa màn, 1100x720, nền tối) title `KỸ NĂNG`, 6 entry (`_skillEntryTexts`) hiển thị tên + sát thương + cooldown + trạng thái (sẵn sàng/còn n.xs) qua `SkillDisplay.GetEntryText`; hint `Tab để đóng`; mặc định ẩn, toggle bằng action `SkillPanel` (Tab) khi state = `Playing`; tự ẩn khi Paused/Victory. Panel hiện **chỉ để xem**, không còn nâng cấp bằng phím `1/2/3` (action `UpgradeSkill1/2/3` còn trong input asset nhưng chưa được dùng).
+- **Runtime UI fallback (M27)**: nếu `_healthText` chưa gán, `HUDController.Awake` gọi `BuildRuntimeUI()` dựng toàn bộ Text/Skill Bar/Skill Panel/Pause Panel/Victory Panel bằng code; `[RuntimeInitializeOnLoadMethod] Bootstrap` tạo `HUD Canvas` nếu scene chưa có `HUDController` (scene `Level01` hiện không chứa HUD Canvas — UI dựng lúc chạy).
+- **Pause Panel (M8 → M27)**: GameObject con phủ toàn màn (RectTransform stretch, `Image` đen alpha 0.7, raycastTarget off) chứa `Pause Title` ("TẠM DỪNG", 80pt, vàng), `Pause Hint` ("W/S chọn · Enter xác nhận", 32pt) và `PauseMenuController` (tự dựng 4 nút: Tiếp tục/Chơi lại/Cài đặt/Về Menu, tự tạo `EventSystem`). Mặc định ẩn; HUD bật/tắt theo state.
+- **Victory Panel (M23)**: GameObject con phủ toàn màn (RectTransform stretch, `Image` đen alpha 0.78, raycastTarget off), mặc định ẩn. Chứa `Victory Title` ("CHIẾN THẮNG!", 96pt, vàng), `Victory Stats` (44pt, trắng; HUD điền `Xu`, `Số lần chết`, `Thời gian mm:ss` từ `GameManager.Score/DeathCount/LevelElapsedTime`) và `Victory Hint` ("R: chơi lại · M: về Menu", 36pt). `HUDController.HandleVictory` bật panel (fallback sang `Message Text` nếu chưa gán panel), xoá message và ẩn hint góc; state khác Victory thì tắt panel.
+- **Reference serialize**: `_playerHealth`, `_playerSkillController`, `_playerInput`, `_gameManager`, các text trên, `_skillSlots`, `_skillEntryTexts`, `_skillPanel`, `_pausePanel`, `_victoryPanel`; `_lockedDoorMessage`, `_victoryMessage`, `_controlsHint` (`Tab: kỹ năng · Esc: tạm dừng`), `_messageDuration=2`.
+- **Vòng đời**: `Awake` fallback tìm `PlayerHealth`/`PlayerSkillController`/`PlayerInput`/`GameManager.Instance` (và dựng runtime UI nếu thiếu); `OnEnable` subscribe event + action `SkillPanel` (cờ `_subscribed` chống trùng); `Start` subscribe lại nếu cần + `RefreshAll()` + set hint; `OnDisable` unsubscribe toàn bộ; `Update` tự ẩn message hết hạn + cập nhật skill bar/panel.
 - **Event**: `PlayerHealth.OnHealthChanged`; `GameManager.OnScoreChanged/OnKeyChanged/OnStateChanged/OnVictory/OnLockedDoorAttempt`. `OnStateChanged(Victory)`/`OnVictory` đều gọi hiển thị `VICTORY!` (idempotent); `OnStateChanged(Paused)` bật `Pause Panel`, `OnStateChanged(Playing)` tắt panel và xoá message; `OnLockedDoorAttempt` hiện thông báo khóa 2s.
 - **Tutorial (M10)**: `TutorialHint` gọi `ShowTutorialMessage(message, duration)` (public) → hiện trong `Message Text` 2.5s, bỏ qua khi đã Victory.
 - **Không** dùng button/click trong MVP → chưa cần EventSystem; nếu thêm UI click sau này phải dùng `InputSystemUIInputModule`.
@@ -180,12 +187,12 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - Action map `Player`:
   - `Move` (Value, Vector2): composite WASD (chỉ A/D) + Arrow Left/Right.
   - `Jump` (Button): Space.
-  - `Attack` (Button): J.
   - `RestartLevel` (Button): R.
-  - `Pause` (Button): Esc (M8).
-  - `Dash` (Button): K, `Ultimate` (Button): L, `SkillPanel` (Button): Tab (M9).
-  - `UpgradeSkill1/2/3` (Button): 1/2/3 — chỉ dùng khi `Skill Panel` đang mở (M12).
-  - `ReturnToMenu` (Button): M — chỉ xử lý khi Victory (M25).
+  - `Pause` (Button): Esc.
+  - `SkillPanel` (Button): Tab.
+  - `ReturnToMenu` (Button): M — chỉ xử lý khi Victory.
+  - `Skill1..Skill6` (Button): J / K / L / U / I / O — 6 kỹ năng Player (M27, thay cho `Attack`/`Dash`/`Ultimate` cũ).
+  - `UpgradeSkill1/2/3` (Button): 1/2/3 — còn trong asset nhưng chưa dùng sau refactor M27 (nâng cấp bằng xu tạm gỡ).
 - `PlayerInput` trên Player: Actions = asset trên, Default Map = `Player`, Behavior = **Invoke C# Events**.
 
 ### 3.10 Game feel & feedback (`Utilities/`, M13)
@@ -197,15 +204,14 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `PlaySlash(center, size)`, `PlayDashTrail(position, flipX)`, `PlayLandingDust(position)`.
   - Effect dùng `Time.unscaledDeltaTime` nên vẫn chạy trong hit stop; tự destroy sau lifetime (particle 0.35s, damage text 0.6s, slash 0.12s, trail 0.2s).
 - **`GameManager.TriggerHitStop(duration)`**: coroutine `Time.timeScale = 0` trong `duration` realtime rồi trả `1` (trừ khi đang Paused); bỏ qua khi không ở state `Playing`.
-- **Hook**: `EnemyHealth.TakeDamage` → `PlayEnemyHit`; `PlayerHealth.TakeDamage` → `PlayPlayerHit`; `PlayerCombat.TryAttack` → `PlaySlash`; `PlayerCombat` dash coroutine → `PlayDashTrail`; `PlayerController` khi tiếp đất → `PlayLandingDust`.
+- **Hook hiện tại**: `EnemyHealth.TakeDamage` → `PlayEnemyHit`; `PlayerHealth.TakeDamage` → `PlayPlayerHit`. `PlaySlash`/`PlayDashTrail`/`PlayLandingDust`/`PlayUltimateStrike` còn API nhưng chưa được nối lại sau refactor kỹ năng (M27).
 
 ### 3.11 Audio (`Core/AudioManager.cs`, M14)
 
-- **`AudioManager`** singleton trên object `GameManager`; 2 `AudioSource` (SFX, Music) tự tạo trong `Awake` nếu chưa gán; volume serialize (`_sfxVolume=0.7`, `_musicVolume=0.18`).
-- **Tổng hợp clip bằng code** (44.1kHz mono, không cần file ngoài): 13 SFX (`Jump`, `Attack`, `Hit`, `Hurt`, `Dash`, `Ultimate`, `Coin`, `Health`, `Key`, `Checkpoint`, `Locked`, `Victory`, `Landing`) bằng sóng vuông/sine/tam giác/saw/noise + envelope; nhạc nền loop ~17s (8 bar, 112 BPM, bass triangle + lead square + hat noise + kick).
-- **API**: `PlayJump/PlayAttack/.../PlayVictory`; `LastPlayedSfx`, `GetPlayCount(name)` (phục vụ test); `MusicClip`, `SfxClipCount`, `MusicPaused`.
-- **Vòng đời**: `Start` phát nhạc; subscribe `GameManager.OnStateChanged` (Pause/UnPause/Stop theo `Paused`/`Playing`/`Victory`) và `OnVictory` (fanfare); hủy toàn bộ `AudioClip` trong `OnDestroy`.
-- **Hook**: `PlayerController` (jump/landing), `PlayerCombat` (attack/dash/ultimate), `EnemyHealth` (hit), `PlayerHealth` (hurt/kill), `Coin`/`HealthPickup`/`KeyPickup`/`Checkpoint`/`ExitDoor`.
+- **`AudioManager`** singleton trên object `GameManager`; 3 `AudioSource` (SFX, Music, loop SFX) + volume serialize (`_sfxVolume=0.7`, `_musicVolume=0.18`); các clip gán trong Inspector (`_attackClip`, `_runClip`, `_musicClip`, `_hitClip`, …).
+- **API**: `PlayJump/PlayAttack/PlayHit/PlayHurt/PlayDash/PlayUltimate/PlayCoin/PlayHealth/PlayKey/PlayCheckpoint/PlayLocked/PlayVictory/PlayLanding`, `PlayRun` (loop SFX); `LastPlayedSfx`, `MusicClip`, `MusicPaused`.
+- **Vòng đời**: `Start` phát nhạc; subscribe `GameManager.OnStateChanged` (pause/resume/stop theo `Paused`/`Playing`/`Victory`) và `OnVictory` (fanfare); unsubscribe trong `OnDestroy`.
+- **Hook**: `PlayerController` (`PlayJump`, `PlayLanding`, event move để phát/dừng run loop), `PlayerSkillController.OnBasicSlashPerformed` → `PlayAttack`, `EnemyHealth` (hit), `PlayerHealth` (hurt/kill), `Coin`/`HealthPickup`/`KeyPickup`/`Checkpoint`/`ExitDoor`.
 
 ### 3.12 Visual presentation (`Utilities/ParallaxLayer.cs`, `Utilities/TorchFlicker.cs`, M15)
 
@@ -221,7 +227,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - Trên không: stretch theo `linearVelocity.y`.
   - Chạy: bob dọc + squash nhẹ theo `Time.time`.
   - Tiếp đất: phát hiện `vy` từ < -3 về ~0 → squash ngắn.
-  - `PlayAttackPunch()` (gọi từ `PlayerCombat.TryAttack`) → punch ngang.
+  - `PlayAttackPunch()` (hiện gọi từ `OrcThrower` khi windup ném đá) → punch ngang.
 - Scale/position chỉ tác động `Visual`, không ảnh hưởng `BoxCollider2D` hay hitbox. Khi pause (`timeScale = 0`) animation đứng yên.
 
 ### 3.14 2D lighting (`TorchFlicker`, scene lighting, M17)
@@ -243,9 +249,9 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 
 | Entity            | States                                                            | Chuyển state chính                                                         | Ghi chú                                                                                                     |
 | ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Player (movement) | đứng/chạy, bay lên, rơi                                      | input Move; grounded; Space; hết coyote/buffer                              | Không Animator trong MVP                                                                                    |
+| Player (movement) | đứng/chạy, bay lên, rơi                                      | input Move; grounded; Space; hết coyote/buffer                              | Có Animator cho sprite samurai (Idle/Run/Attack) qua `PlayerAnimationController`                            |
 | Player (health)   | Sống, Bất tử tạm thời, Chết→Respawn                        | nhận damage; hết invuln; HP=0/kill                                         | Invuln 1s sau hit                                                                                            |
-| Player (combat)   | Sẵn sàng / cooldown từng kỹ năng, đang dash, đang ultimate | J/K/L; hết cooldown; dash/ultimate kết thúc                               | 3 kỹ năng; panel cây kỹ năng Tab                                                                        |
+| Player (skills)   | Sẵn sàng / cooldown từng kỹ năng, đang dash, đang parry | J/K/L/U/I/O; hết cooldown; dash/parry kết thúc                            | 6 kỹ năng data-driven (`SkillDataSO`); panel Tab chỉ xem                                              |
 | Enemy Orc         | Patrol, Chase, Attack, Hurt, Dead                                 | thấy player trong range; ở gần; nhận damage; HP=0                        | 3 instance trong màn                                                                                        |
 | Enemy Slime       | Idle/hop, Hurt, Dead                                              | hop theo nhịp; thấy player → nhảy về phía player; contact damage; HP=0 | 2 instance; HP 2; không rơi mép nền                                                                      |
 | GameManager       | Playing, Paused, Victory                                          | Esc toggle pause; ExitDoor + có key; R reload                               | Victory khóa player + enemy; Pause đặt timeScale 0 và khóa player + enemy; R reload luôn được phép |
@@ -258,13 +264,13 @@ Giữ layer hiện có: 3 `Enemy`, 5 `UI`, 6 `Ground`. **Thêm layer mới** tro
 | ---------------- | ---------------------- | ------------------------------------------------------------------------- |
 | Ground (6)       | Tilemap sàn, platform | Player ground check; enemy mép nền; va chạm vật lý với Player/Enemy |
 | Player (7)       | Player collider        | Hazard/Collectible/Checkpoint/ExitDoor trigger; Enemy attack range        |
-| Enemy (3)        | Enemy collider         | PlayerCombat OverlapBox; Player/Enemy va chạm                            |
+| Enemy (3)        | Enemy collider         | Skill hitbox/OverlapCircle; Player/Enemy va chạm                         |
 | Hazard (9)       | Gai/bẫy               | Trigger damage Player                                                     |
 | Collectible (10) | Coin/Potion/Key        | Trigger với Player                                                       |
 | UI (5)           | Canvas                 | Không va chạm physics                                                   |
 
 - Tag dùng: `Player` (và `Enemy`, `Ground` đã có) khi cần `CompareTag`; ưu tiên layer mask cho physics query.
-- Physics2D giữ cấu hình hiện tại (`QueriesHitTriggers = 1`, `QueriesStartInColliders = 1`) → query của PlayerCombat/ground check phải lọc layer chính xác để không tự trúng mình.
+- Physics2D giữ cấu hình hiện tại (`QueriesHitTriggers = 1`, `QueriesStartInColliders = 1`) → query của skill/ground check phải lọc layer chính xác để không tự trúng mình.
 - Rigidbody2D Player: Dynamic, gravityScale 3, Freeze Rotation Z, Interpolate, collision detection Continuous (tùy chọn). Enemy: Dynamic, Freeze Rotation Z, gravity 1, Interpolate.
 
 ## 6. Cấu trúc scene & prefab
@@ -275,8 +281,8 @@ Level01.unity
 │   ├── GameManager                (GameManager + CombatFeedback + AudioManager, refs Player/PlayerInput)
 │   ├── Main Camera                (Camera + CinemachineBrain + CameraShake)
 │   ├── CinemachineCamera          (target Player, PositionComposer, Confiner2D)
-│   ├── CameraBounds               (BoxCollider2D/PolygonCollider2D)
-│   └── HUD Canvas                 (Canvas Overlay + CanvasScaler + GraphicRaycaster + HUDController; 6 Text con: Health/Score/Key/Message/Hint/Skill; Skill Panel; Pause Panel)
+│   └── CameraBounds               (BoxCollider2D/PolygonCollider2D)
+│   (HUD Canvas không nằm trong scene từ M27: HUDController tự dựng UI runtime nếu thiếu)
 ├── --- LEVEL ---
 │   ├── Background                (3 parallax layer Far/Mid/Near, sorting -40..-30)
 │   ├── Decor                     (cây/đá/cỏ/đuốc, sorting -7..-4)
@@ -292,10 +298,11 @@ Level01.unity
 │   ├── Checkpoint                 (Checkpoint + SpriteRenderer + BoxCollider2D trigger 1x2, tại 24,1)
 │   └── ExitDoor                   (ExitDoor + SpriteRenderer + BoxCollider2D trigger 1x2, tại 54,1)
 ├── --- ACTORS ---c
-│   ├── Player  (prefab instance)  (Rigidbody2D, BoxCollider2D, PlayerInput, PlayerController, PlayerCombat, PlayerHealth)
-│   │   ├── Visual            (SpriteRenderer)
+│   ├── Player  (Rigidbody2D, BoxCollider2D, SpriteRenderer, Animator, PlayerInput, PlayerController, PlayerHealth, PlayerAnimationController, PlayerSkillController, DashAttackSkill, ParryShieldSkill)
 │   │   ├── GroundCheck
-│   │   └── AttackPoint
+│   │   ├── SpawnPoint
+│   │   ├── PlayerTopPosition / PlayerCenterPosition / PlayerBottomPosition
+│   │   └── ShieldVfx
 │   └── Enemies (3 Orc + 2 Slime prefab instances)
 └── Pickups                      (root chứa 13 prefab instance)
     ├── Coin_1..Coin_10          (Coin.prefab; 2 coin ở khu bí mật)
@@ -305,13 +312,13 @@ Level01.unity
 ```
 
 - **Prefab**: `Enemy.prefab`, `Coin.prefab`, `HealthPickup.prefab`, `KeyPickup.prefab` (Player, Checkpoint, ExitDoor, Hazard để trực tiếp trong scene; `Player.prefab` làm sau nếu cần).
-- **Assets**: `Assets/_Project/Sprites/Placeholder/` (sprite vuông màu, tile), `Assets/_Project/Prefabs/`, `Assets/_Project/Scenes/Level01.unity`, `Assets/_Project/Input/PlayerInput.inputactions`.
+- **Assets**: `Assets/_Project/Sprites/Placeholder/` (sprite vuông màu, tile), `Assets/_Project/Prefabs/` (+ `PlayerSkills/` chứa 6 prefab kỹ năng), `Assets/_Project/Data/Skills/` (6 `SkillDataSO`), `Assets/_Project/Scenes/Level01.unity`, `Assets/_Project/Input/PlayerInput.inputactions`.
 
 ## 7. Giao tiếp & dữ liệu
 
-- **Không dùng ScriptableObject trong MVP** để giữ đơn giản; mọi thông số để `[SerializeField] private` trên component, tune trong Inspector.
+- **ScriptableObject**: `SkillDataSO` cho dữ liệu 6 kỹ năng Player (M27, asset ở `Assets/_Project/Data/Skills/`); các thông số khác vẫn để `[SerializeField] private` trên component, tune trong Inspector.
 - **Event C#** cho HUD và GameManager; subscribe/unsubscribe đúng vòng đời.
-- **Singleton duy nhất**: `GameManager` (reset an toàn với domain reload).
+- **Singleton**: `GameManager`, `AudioManager`, `CombatFeedback`, `SceneFader`, `PlayerAnimationController` (đều reset an toàn với domain reload).
 - **Không** `FindObjectOfType`/`Find` trong Update; reference serialize trong Inspector hoặc lấy một lần lúc `Start`.
 - **Dữ liệu runtime**: HP, score, key, checkpoint nằm ở `PlayerHealth`/`GameManager`, reset khi reload scene (R).
 
@@ -328,9 +335,9 @@ Level01.unity
 | HUD subscribe trễ/không cập nhật                                                                                              | Gọi cập nhật ban đầu trong `Start`; subscribe trước khi event phát; unsubscribe trong `OnDisable`                                                               |
 | Rò rỉ event khi reload scene                                                                                                    | Unsubscribe trong `OnDisable`/`OnDestroy`; GameManager reset static                                                                                                     |
 | Đứng trên gai mà Rigidbody2D ngủ làm `OnTriggerStay2D` không bắn lại                                                   | `Hazard` quét `OverlapBox` chủ động trong `Update`                                                                                                                |
-| Pause bằng `Time.timeScale = 0` nhưng `Update` vẫn chạy (Hazard, EnemyController) gây damage/đổi state khi đang pause | `GameManager` disable `PlayerController`/`PlayerCombat`/`EnemyController` khi pause; `Hazard` kiểm tra `IsPaused` trước khi quét                            |
-| Dash bị chặn bởi collider quái, không xuyên được                                                                         | `PlayerCombat` tạm OR layer Enemy vào `Collider2D.excludeLayers` của Player trong lúc dash và khôi phục sau; damage dùng `OverlapBox` riêng nên vẫn trúng |
-| Ultimate/dash coroutine tiếp tục chạy sau pause/victory                                                                        | `PlayerCombat.OnDisable` stop toàn bộ coroutine kỹ năng và khôi phục collision layers; `PlayerController.OnDisable` kết thúc dash                              |
+| Pause bằng `Time.timeScale = 0` nhưng `Update` vẫn chạy (Hazard, EnemyController, skill) gây damage/đổi state khi đang pause | `GameManager` disable `PlayerController`/`EnemyController` khi pause; `Hazard` kiểm tra `IsPaused` trước khi quét; `PlayerSkillController` đã được disable khi pause |
+| Dash bị chặn bởi collider quái, không xuyên được                                                                         | `DashAttackSkill` hiện chỉ tăng tốc + quét damage, **chưa** đổi `excludeLayers`; nếu cần xuyên quái phải bổ sung lại logic cũ |
+| Skill/prefab tiếp tục chạy sau pause/victory                                                                                   | `PlayerSkillController` chưa chặn theo `GameState`; cần guard `Playing` + dọn instance khi pause/victory (tương tự bug M26)                              |
 
 Các quyết định lớn được ghi trong `docs/decisions.md`.
 
@@ -339,7 +346,7 @@ Các quyết định lớn được ghi trong `docs/decisions.md`.
 1. **M0 — Scaffold**: dựng thư mục `Assets/_Project`, layers/tags mới, input asset, placeholder sprites, scene `Level01` + URP 2D camera, tắt domain reload nếu user đồng ý.
 2. **M1 — Player movement**: `PlayerController` (move, jump, coyote, buffer, variable jump), ground check, flip sprite, test trong phòng đơn giản.
 3. **M2 — Level & camera**: Tilemap placeholder, bẫy/kill zone, camera follow + confiner.
-4. **M3 — Combat & health**: `IDamageable`, `PlayerCombat`, `PlayerHealth`, `EnemyHealth`, knockback/invulnerability/flash.
+4. **M3 — Combat & health**: `IDamageable`, hệ thống combat/kỹ năng Player (`PlayerSkillController` + `SkillDataSO`), `PlayerHealth`, `EnemyHealth`, knockback/invulnerability/flash.
 5. **M4 — Enemy AI**: `EnemyController` FSM, prefab Orc, đặt 2 con vào màn.
 6. **M5 — Interactables**: Coin, HealthPickup, KeyPickup, Checkpoint, ExitDoor, GameManager score/key/checkpoint/respawn.
 7. **M6 — Game flow & HUD**: HUDController, Victory state, R restart, hoàn thiện luồng thắng/thua/hồi sinh.

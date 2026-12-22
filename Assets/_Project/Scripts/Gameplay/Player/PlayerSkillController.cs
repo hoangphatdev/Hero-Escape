@@ -35,10 +35,12 @@ public class PlayerSkillController : MonoBehaviour
     public event Action<int, float> OnSkillCooldownStarted;
     public event Action<int, SkillDataSO> OnSkillCast;
 
+    public int SkillCount => _skills != null ? _skills.Length : 0;
+
     private void Awake()
     {
         if (_playerController == null) _playerController = GetComponent<PlayerController>();
-        if(_playerInput == null) _playerInput.GetComponent<PlayerInput>();
+        if (_playerInput == null) _playerInput = GetComponent<PlayerInput>();
         if (_dashAttackSkill == null) _dashAttackSkill = GetComponent<DashAttackSkill>();
         if (_parryShieldSkill == null) _parryShieldSkill = GetComponent<ParryShieldSkill>();
 
@@ -47,6 +49,12 @@ public class PlayerSkillController : MonoBehaviour
 
     private void OnEnable()
     {
+        if (_playerInput == null || _playerInput.actions == null)
+        {
+            Debug.LogWarning("PlayerSkillController: PlayerInput hoặc Actions asset chưa được gán.", this);
+            return;
+        }
+
         _skill1Action = _playerInput.actions.FindAction("Skill1");        
         _skill2Action = _playerInput.actions.FindAction("Skill2");
         _skill3Action = _playerInput.actions.FindAction("Skill3");
@@ -86,6 +94,42 @@ public class PlayerSkillController : MonoBehaviour
         {
             if (_cooldownTimers[i] > 0f)
                 _cooldownTimers[i] = Mathf.Max(0f, _cooldownTimers[i] - Time.deltaTime);
+        }
+    }
+
+    public SkillDataSO GetSkillData(int skillIndex)
+    {
+        return _skills != null && skillIndex >= 0 && skillIndex < _skills.Length ? _skills[skillIndex] : null;
+    }
+
+    public float GetCooldownRemaining(int skillIndex)
+    {
+        return _cooldownTimers != null && skillIndex >= 0 && skillIndex < _cooldownTimers.Length
+            ? _cooldownTimers[skillIndex]
+            : 0f;
+    }
+
+    public float GetCooldownFraction(int skillIndex)
+    {
+        SkillDataSO skill = GetSkillData(skillIndex);
+        if (skill == null || skill.cooldown <= 0f)
+        {
+            return 0f;
+        }
+
+        return Mathf.Clamp01(GetCooldownRemaining(skillIndex) / skill.cooldown);
+    }
+
+    public void ResetCooldowns()
+    {
+        if (_cooldownTimers == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _cooldownTimers.Length; i++)
+        {
+            _cooldownTimers[i] = 0f;
         }
     }
 
