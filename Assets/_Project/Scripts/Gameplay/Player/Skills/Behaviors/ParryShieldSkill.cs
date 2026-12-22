@@ -17,6 +17,7 @@ public class ParryShieldSkill : MonoBehaviour
 
     public void Execute()
     {
+        Debug.Log($"[Parry] Execute! shieldVfx={(_shieldVfx != null ? _shieldVfx.name : "NULL")}");
         _timer = _activeDuration;
         _elapsed = 0f;
         if (_shieldVfx != null) _shieldVfx.SetActive(true);

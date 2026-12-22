@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp-Editor::SkillDataSO
   skillName: Parry Shield
   skillType: 5
-  damage: 20
-  cooldown: 2
-  skillPrefab: {fileID: 0}
+  damage: 5
+  cooldown: 1
+  spawnOffset: {x: 0, y: 0}
+  skillPrefab: {fileID: 4314883914823581937, guid: 94380a9527b1dfe558802e8b72e8579f, type: 3}

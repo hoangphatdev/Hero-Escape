@@ -17,5 +17,7 @@ public class SkillDataSO : ScriptableObject
     public SkillType skillType;
     public int damage = 20;
     public float cooldown = 2f;
+    [Header("Spawn")] 
+    public Vector2 spawnOffset = Vector2.zero; //mac dinh la (0,0), xuat hien ngay tai _spawnPoint
     public GameObject skillPrefab; // Để trống nếu là DashAttack hoặc ParryShield
 }

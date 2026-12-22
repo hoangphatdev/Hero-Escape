@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp-Editor::SkillDataSO
   skillName: Dot Zone
   skillType: 3
-  damage: 20
-  cooldown: 2
-  skillPrefab: {fileID: 8568904570358347903, guid: dc833da0cdef263d8995a786ad7373d5, type: 3}
+  damage: 1
+  cooldown: 1
+  spawnOffset: {x: 5, y: -0.729}
+  skillPrefab: {fileID: 5342743157977517121, guid: 7d9c6ffb444f2e05f84d911b87d5b73c, type: 3}

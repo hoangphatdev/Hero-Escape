@@ -1,0 +1,308 @@
+fileFormatVersion: 2
+guid: 394c3863336783298be8e6cf06d7516b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7610284721310820720
+    second: FireLooping2_0
+  - first:
+      213: 8207941060347709258
+    second: FireLooping2_1
+  - first:
+      213: 7726371835043218411
+    second: FireLooping2_2
+  - first:
+      213: 6220552350415595241
+    second: FireLooping2_3
+  - first:
+      213: 8548310713798755216
+    second: FireLooping2_4
+  - first:
+      213: 3410287051575091439
+    second: FireLooping2_5
+  - first:
+      213: -9194850234650268207
+    second: FireLooping2_6
+  - first:
+      213: -66971211682942211
+    second: FireLooping2_7
+  - first:
+      213: 4513762184629659560
+    second: FireLooping2_8
+  - first:
+      213: -8929445458868927640
+    second: FireLooping2_9
+  - first:
+      213: -5473613870011720396
+    second: FireLooping2_10
+  - first:
+      213: 5185992967003666356
+    second: FireLooping2_11
+  - first:
+      213: 103536376494920290
+    second: FireLooping2_12
+  - first:
+      213: 6973960499801850976
+    second: FireLooping2_13
+  - first:
+      213: -3942340899301760943
+    second: FireLooping2_14
+  - first:
+      213: 3472438448618236348
+    second: FireLooping2_15
+  - first:
+      213: 3121156326381333235
+    second: FireLooping2_16
+  - first:
+      213: 8586677924191470463
+    second: FireLooping2_17
+  - first:
+      213: 4976620879521098635
+    second: FireLooping2_18
+  - first:
+      213: -5681250173723177501
+    second: FireLooping2_19
+  - first:
+      213: 8094549667593169955
+    second: FireLooping2_20
+  - first:
+      213: 8558298471791162264
+    second: FireLooping2_21
+  - first:
+      213: -3957937788809701860
+    second: FireLooping2_22
+  - first:
+      213: 3898553251971624617
+    second: FireLooping2_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FireLooping2_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 134
+        width: 78
+        height: 111
+      alignment: 9
+      pivot: {x: 0.5050019, y: 0.0030480623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0969fa2fd56d26690800000000000000
+      internalID: -7610284721310820720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireLooping2_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 135
+        width: 75
+        height: 111
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 1, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a474e5728e678e170800000000000000
+      internalID: 8207941060347709258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireLooping2_2
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 133
+        width: 71
+        height: 113
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 1, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be385567f36993b60800000000000000
+      internalID: 7726371835043218411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireLooping2_3
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 4
+        width: 73
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e62e31a767d35650800000000000000
+      internalID: 6220552350415595241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FireLooping2_4
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 0
+        width: 73
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09304a5ad43b1a670800000000000000
+      internalID: 8548310713798755216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a8e6ae5b9b1c30dc587d43b1b002a5a3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":2.0},"gridSpriteSize":{"x":85.0,"y":128.0},"gridSpriteOffset":{"x":1.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":1,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      FireLooping2_0: -7610284721310820720
+      FireLooping2_1: 8207941060347709258
+      FireLooping2_2: 7726371835043218411
+      FireLooping2_3: 6220552350415595241
+      FireLooping2_4: 8548310713798755216
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

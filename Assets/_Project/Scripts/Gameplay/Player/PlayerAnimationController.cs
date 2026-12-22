@@ -3,7 +3,7 @@ using UnityEngine;
 public class PlayerAnimationController : MonoBehaviour
 {
     [SerializeField] private Animator _animator;
-    [SerializeField] private PlayerCombat _playerCombat;
+    [SerializeField] private PlayerSkillController _playerSkillController;
 
     public static PlayerAnimationController Instance {get; private set;}
 
@@ -15,10 +15,6 @@ public class PlayerAnimationController : MonoBehaviour
             _animator = GetComponent<Animator>();
         }
 
-        if(_playerCombat == null){
-            _playerCombat = GetComponent<PlayerCombat>();
-        }
-
         if(Instance != null && Instance != this){
             Destroy(this);
         } else {
@@ -28,17 +24,17 @@ public class PlayerAnimationController : MonoBehaviour
 
     private void OnEnable()
     {
-        if(_playerCombat != null)
+        if(_playerSkillController != null)
         {
-            _playerCombat.OnAttackExecuted += PlayAttackAnimation;
+            _playerSkillController.OnBasicSlashPerformed += PlayAttackAnimation;
         }
     }
 
     private void OnDisable()
     {
-        if(_playerCombat != null)
+        if(_playerSkillController != null)
         {
-            _playerCombat.OnAttackExecuted -= PlayAttackAnimation;
+            _playerSkillController.OnBasicSlashPerformed -= PlayAttackAnimation;
         }
     }
 

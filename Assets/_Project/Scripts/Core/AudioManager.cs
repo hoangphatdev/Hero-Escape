@@ -6,7 +6,7 @@ public class AudioManager : MonoBehaviour
     public static AudioManager Instance { get; private set; }
     
     [Header("References")]
-    [SerializeField] private PlayerCombat _playerCombat;
+    [SerializeField] private PlayerSkillController _playerSkillController;
     [SerializeField] private PlayerController _playerController;
 
     [Header("Audio Sources")]
@@ -48,9 +48,9 @@ public class AudioManager : MonoBehaviour
 
     private void Awake()
     {
-        if(_playerCombat == null)
+        if(_playerSkillController == null)
         {
-            _playerCombat = FindAnyObjectByType<PlayerCombat>();
+            _playerSkillController = FindAnyObjectByType<PlayerSkillController>();
         }
 
         if(_playerController == null)
@@ -78,9 +78,9 @@ public class AudioManager : MonoBehaviour
 
     private void OnEnable()
     {
-        if(_playerCombat != null)
+        if(_playerSkillController != null)
         {
-            _playerCombat.OnAttackExecuted += HandleAttackExecuted;
+            _playerSkillController.OnBasicSlashPerformed += HandleAttackExecuted;
         }
 
         if(_playerController != null)
@@ -92,9 +92,9 @@ public class AudioManager : MonoBehaviour
 
     private void OnDisable()
     {
-        if(_playerCombat != null)
+        if(_playerSkillController != null)
         {
-            _playerCombat.OnAttackExecuted -= HandleAttackExecuted;
+            _playerSkillController.OnBasicSlashPerformed -= HandleAttackExecuted;
         }
 
         if(_playerController != null)

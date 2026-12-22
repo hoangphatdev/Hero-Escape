@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp-Editor::SkillDataSO
   skillName: Aoe Burst
   skillType: 2
-  damage: 20
-  cooldown: 2
-  skillPrefab: {fileID: 0}
+  damage: 3
+  cooldown: 1
+  spawnOffset: {x: 0, y: 0}
+  skillPrefab: {fileID: 526536759051433504, guid: c399238d725619d16a81c6b867995689, type: 3}

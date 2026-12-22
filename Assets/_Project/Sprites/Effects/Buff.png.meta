@@ -1,0 +1,722 @@
+fileFormatVersion: 2
+guid: 0d6721bdb0cdc6c22a91b678f4cffe58
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8291305821292071062
+    second: Buff_0
+  - first:
+      213: 7182465215531481018
+    second: Buff_1
+  - first:
+      213: -3284159247060632568
+    second: Buff_2
+  - first:
+      213: -2656705953758869006
+    second: Buff_3
+  - first:
+      213: -2642094047925634621
+    second: Buff_4
+  - first:
+      213: -3711398120928265552
+    second: Buff_5
+  - first:
+      213: 9157234632744129449
+    second: Buff_6
+  - first:
+      213: -6481324974565124718
+    second: Buff_7
+  - first:
+      213: 5457812720981728745
+    second: Buff_8
+  - first:
+      213: 7908772059794634105
+    second: Buff_9
+  - first:
+      213: 8138634661811796613
+    second: Buff_10
+  - first:
+      213: 8714395825876813516
+    second: Buff_11
+  - first:
+      213: -5247478119299280645
+    second: Buff_12
+  - first:
+      213: 6826864541233386364
+    second: Buff_13
+  - first:
+      213: 6813365781768421462
+    second: Buff_14
+  - first:
+      213: 77923718523571473
+    second: Buff_15
+  - first:
+      213: -1432648702509393636
+    second: Buff_16
+  - first:
+      213: -1385193104376821281
+    second: Buff_17
+  - first:
+      213: 7438085328626025381
+    second: Buff_18
+  - first:
+      213: -2998813180113022413
+    second: Buff_19
+  - first:
+      213: 2539876214052132370
+    second: Buff_20
+  - first:
+      213: 6056424802019602097
+    second: Buff_21
+  - first:
+      213: 1411959071602720906
+    second: Buff_22
+  - first:
+      213: 9085243041490135471
+    second: Buff_23
+  - first:
+      213: -241068074940618490
+    second: Buff_24
+  - first:
+      213: 1656895505863542363
+    second: Buff_25
+  - first:
+      213: 3106034375520147227
+    second: Buff_26
+  - first:
+      213: -2762679152519907297
+    second: Buff_27
+  - first:
+      213: 5203483302089870365
+    second: Buff_28
+  - first:
+      213: 7273456180493907854
+    second: Buff_29
+  - first:
+      213: -4715036831492089109
+    second: Buff_30
+  - first:
+      213: -4465663526874114054
+    second: Buff_31
+  - first:
+      213: 700073509684207401
+    second: Buff_32
+  - first:
+      213: 3389412169540365035
+    second: Buff_33
+  - first:
+      213: 1711140308785217750
+    second: Buff_34
+  - first:
+      213: -7394979287489251338
+    second: Buff_35
+  - first:
+      213: 5400145603151971294
+    second: Buff_36
+  - first:
+      213: -6307090521607193496
+    second: Buff_37
+  - first:
+      213: 1087376590255915842
+    second: Buff_38
+  - first:
+      213: -4166806190654400370
+    second: Buff_39
+  - first:
+      213: -8741713612071555866
+    second: Buff_40
+  - first:
+      213: -5677558255046717643
+    second: Buff_41
+  - first:
+      213: 259441675594786646
+    second: Buff_42
+  - first:
+      213: 6256924032797112435
+    second: Buff_43
+  - first:
+      213: 4843645995430232789
+    second: Buff_44
+  - first:
+      213: 9095301481285654621
+    second: Buff_45
+  - first:
+      213: -1813630190408466170
+    second: Buff_46
+  - first:
+      213: -8634915662018865873
+    second: Buff_47
+  - first:
+      213: 5169757290480659521
+    second: Buff_48
+  - first:
+      213: 7807737935795871665
+    second: Buff_49
+  - first:
+      213: 3011834533012661214
+    second: Buff_50
+  - first:
+      213: 848127666468489279
+    second: Buff_51
+  - first:
+      213: -7908990705602448471
+    second: Buff_52
+  - first:
+      213: 7507287093908493980
+    second: Buff_53
+  - first:
+      213: 8802838702021341583
+    second: Buff_54
+  - first:
+      213: -1719406459636168936
+    second: Buff_55
+  - first:
+      213: -4124769875731556399
+    second: Buff_56
+  - first:
+      213: -483394270002065824
+    second: Buff_57
+  - first:
+      213: -6808233004791804805
+    second: Buff_58
+  - first:
+      213: 4356679234265384872
+    second: Buff_59
+  - first:
+      213: 3909179466463612945
+    second: Buff_60
+  - first:
+      213: 8070283017081435144
+    second: Buff_61
+  - first:
+      213: 840603809538215371
+    second: Buff_62
+  - first:
+      213: -5296672459244102017
+    second: Buff_63
+  - first:
+      213: 8610492749138513343
+    second: Buff_64
+  - first:
+      213: 219817346164734273
+    second: Buff_65
+  - first:
+      213: -5252733994093945741
+    second: Buff_66
+  - first:
+      213: 2502428679953773093
+    second: Buff_67
+  - first:
+      213: -561938307636187244
+    second: Buff_68
+  - first:
+      213: -5854469378130399726
+    second: Buff_69
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Buff_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6980e3a17b2a01370800000000000000
+      internalID: 8291305821292071062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab77a572f0e3da360800000000000000
+      internalID: 7182465215531481018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_2
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80cf225a0925c62d0800000000000000
+      internalID: -3284159247060632568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_3
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f98989c20c712bd0800000000000000
+      internalID: -2656705953758869006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_4
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c9f73a3675655bd0800000000000000
+      internalID: -2642094047925634621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_5
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bab406a2177e7cc0800000000000000
+      internalID: -3711398120928265552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_6
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a35e91a168051f70800000000000000
+      internalID: 9157234632744129449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_7
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2959d217645bd06a0800000000000000
+      internalID: -6481324974565124718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_8
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ed59b4c0cb0ebb40800000000000000
+      internalID: 5457812720981728745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_9
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 975f791394a91cd60800000000000000
+      internalID: 7908772059794634105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_10
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58a39f5ca1d32f070800000000000000
+      internalID: 8138634661811796613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc6c88135d0cfe870800000000000000
+      internalID: 8714395825876813516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_12
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf0188ce3763d27b0800000000000000
+      internalID: -5247478119299280645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_13
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c731de54125edbe50800000000000000
+      internalID: 6826864541233386364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_14
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 650cb1b6410fd8e50800000000000000
+      internalID: 6813365781768421462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_15
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11dcc2a8537d41100800000000000000
+      internalID: 77923718523571473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Buff_16
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 64
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c19d00778953e1ce0800000000000000
+      internalID: -1432648702509393636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 01d97fabca80f386bb3c1e86b425df87
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":17.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":1,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      Buff_0: 8291305821292071062
+      Buff_1: 7182465215531481018
+      Buff_10: 8138634661811796613
+      Buff_11: 8714395825876813516
+      Buff_12: -5247478119299280645
+      Buff_13: 6826864541233386364
+      Buff_14: 6813365781768421462
+      Buff_15: 77923718523571473
+      Buff_16: -1432648702509393636
+      Buff_2: -3284159247060632568
+      Buff_3: -2656705953758869006
+      Buff_4: -2642094047925634621
+      Buff_5: -3711398120928265552
+      Buff_6: 9157234632744129449
+      Buff_7: -6481324974565124718
+      Buff_8: 5457812720981728745
+      Buff_9: 7908772059794634105
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

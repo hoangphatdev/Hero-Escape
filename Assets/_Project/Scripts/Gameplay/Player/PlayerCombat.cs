@@ -113,29 +113,10 @@ public class PlayerCombat : MonoBehaviour
         }
 
         _attackAction = _playerInput.actions.FindAction("Attack");
-        // _dashAction = _playerInput.actions.FindAction("Dash");
-        // _ultimateAction = _playerInput.actions.FindAction("Ultimate");
-        // _skill1Action = _playerInput.actions.FindAction("Skill1");
 
         if (_attackAction != null)
         {
             _attackAction.performed += OnAttackPerformed;
-        }
-
-        if (_dashAction != null)
-        {
-            _dashAction.performed += OnDashPerformed;
-        }
-
-        if (_ultimateAction != null)
-        {
-            _ultimateAction.performed += OnUltimatePerformed;
-        }
-
-        if (_skill1Action != null)
-        {
-            _skill1Action.performed += OnSkill1Performed;
-            _skill1Action.canceled += HandleSkill1Canceled;
         }
     }
 
@@ -145,27 +126,7 @@ public class PlayerCombat : MonoBehaviour
         {
             _attackAction.performed -= OnAttackPerformed;
         }
-
-        if (_dashAction != null)
-        {
-            _dashAction.performed -= OnDashPerformed;
-        }
-
-        if (_ultimateAction != null)
-        {
-            _ultimateAction.performed -= OnUltimatePerformed;
-        }
-
-        if(_skill1Action != null)
-        {
-            _skill1Action.performed -= OnSkill1Performed;
-            _skill1Action.canceled -= HandleSkill1Canceled;
-        }
-
         _attackAction = null;
-        _dashAction = null;
-        _ultimateAction = null;
-        _skill1Action = null;
 
         StopSkillRoutines();
     }
@@ -174,27 +135,7 @@ public class PlayerCombat : MonoBehaviour
     {
         TryAttack();
     }
-
-    private void OnDashPerformed(InputAction.CallbackContext context)
-    {
-        TryDash();
-    }
-
-    private void OnUltimatePerformed(InputAction.CallbackContext context)
-    {
-        TryUltimate();
-    }
-    
-    private void OnSkill1Performed(InputAction.CallbackContext context)
-    {
-        OnSkill1Executed?.Invoke();
-    }
-
-    private void HandleSkill1Canceled(InputAction.CallbackContext context)
-    {
-        OnSkill1Canceled?.Invoke();
-    }
-
+ 
     public int GetSkillLevel(int slotIndex)
     {
         switch (slotIndex)
@@ -220,45 +161,65 @@ public class PlayerCombat : MonoBehaviour
         CombatDamageQuery.DamageInBox(attackPosition, _attackSize, BasicDamage, _enemyLayer, _damagedTargets, transform.position);
     }
 
-    public void TryDash()
+    private Vector2 GetAttackPosition()
     {
-        if (_playerController == null || Time.time < _nextDashTime)
-        {
-            return;
-        }
-
-        _nextDashTime = Time.time + Mathf.Max(0f, DashCooldownValue);
-        AudioManager.Instance?.PlayDash();
-        _dashTargets.Clear();
-
-        float direction = _playerController.FacingDirection;
-        _playerController.StartDash(direction, _dashSpeed, _dashDuration);
-
-        if (_dashRoutine != null)
-        {
-            StopCoroutine(_dashRoutine);
-        }
-
-        _dashRoutine = StartCoroutine(DashRoutine(direction));
+        return _attackPoint != null ? (Vector2)_attackPoint.position : (Vector2)transform.position;
     }
 
-    public void TryUltimate()
+    private void OnDrawGizmosSelected()
     {
-        if (Time.time < _nextUltimateTime)
+        if (_attackPoint != null)
         {
-            return;
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireCube(GetAttackPosition(), _attackSize);
         }
 
-        _nextUltimateTime = Time.time + Mathf.Max(0f, _ultimateCooldown);
-        AudioManager.Instance?.PlayUltimate();
+        Gizmos.color = new Color(0f, 0.8f, 1f);
+        Gizmos.DrawWireCube((Vector2)transform.position + new Vector2(_dashHitOffset, 0f), _dashHitSize);
 
-        if (_ultimateRoutine != null)
-        {
-            StopCoroutine(_ultimateRoutine);
-        }
-
-        _ultimateRoutine = StartCoroutine(UltimateRoutine());
+        Gizmos.color = new Color(1f, 0.9f, 0.2f);
+        Gizmos.DrawWireSphere(transform.position, _ultimateRadius);
     }
+
+    // public void TryDash()
+    // {
+    //     if (_playerController == null || Time.time < _nextDashTime)
+    //     {
+    //         return;
+    //     }
+
+    //     _nextDashTime = Time.time + Mathf.Max(0f, DashCooldownValue);
+    //     AudioManager.Instance?.PlayDash();
+    //     _dashTargets.Clear();
+
+    //     float direction = _playerController.FacingDirection;
+    //     _playerController.StartDash(direction, _dashSpeed, _dashDuration);
+
+    //     if (_dashRoutine != null)
+    //     {
+    //         StopCoroutine(_dashRoutine);
+    //     }
+
+    //     _dashRoutine = StartCoroutine(DashRoutine(direction));
+    // }
+
+    // public void TryUltimate()
+    // {
+    //     if (Time.time < _nextUltimateTime)
+    //     {
+    //         return;
+    //     }
+
+    //     _nextUltimateTime = Time.time + Mathf.Max(0f, _ultimateCooldown);
+    //     AudioManager.Instance?.PlayUltimate();
+
+    //     if (_ultimateRoutine != null)
+    //     {
+    //         StopCoroutine(_ultimateRoutine);
+    //     }
+
+    //     _ultimateRoutine = StartCoroutine(UltimateRoutine());
+    // }
 
     public int GetUpgradeCost(int slotIndex)
     {
@@ -321,41 +282,41 @@ public class PlayerCombat : MonoBehaviour
         _nextAttackTime = float.NegativeInfinity;
     }
 
-    private IEnumerator DashRoutine(float direction)
-    {
-        float endTime = Time.time + Mathf.Max(0f, _dashDuration);
-        ApplyEnemyCollisionExclusion(true);
+    // private IEnumerator DashRoutine(float direction)
+    // {
+    //     float endTime = Time.time + Mathf.Max(0f, _dashDuration);
+    //     ApplyEnemyCollisionExclusion(true);
 
-        while (Time.time < endTime)
-        {
-            Vector2 center = (Vector2)transform.position + new Vector2(direction * _dashHitOffset, 0f);
-            CombatDamageQuery.DamageInBox(center, _dashHitSize, DashDamage, _enemyLayer, _dashTargets, transform.position);
-            CombatFeedback.Instance?.PlayDashTrail(transform.position, _playerController != null && !_playerController.IsFacingRight);
-            yield return null;
-        }
+    //     while (Time.time < endTime)
+    //     {
+    //         Vector2 center = (Vector2)transform.position + new Vector2(direction * _dashHitOffset, 0f);
+    //         CombatDamageQuery.DamageInBox(center, _dashHitSize, DashDamage, _enemyLayer, _dashTargets, transform.position);
+    //         CombatFeedback.Instance?.PlayDashTrail(transform.position, _playerController != null && !_playerController.IsFacingRight);
+    //         yield return null;
+    //     }
 
-        ApplyEnemyCollisionExclusion(false);
-        _dashRoutine = null;
-    }
+    //     ApplyEnemyCollisionExclusion(false);
+    //     _dashRoutine = null;
+    // }
 
-    private IEnumerator UltimateRoutine()
-    {
-        int strikes = UltimateStrikes;
-        for (int i = 0; i < strikes; i++)
-        {
-            float t = (i + 0.5f) / Mathf.Max(1, strikes);
-            float offsetX = Mathf.Lerp(-_ultimateRadius, _ultimateRadius, t);
-            Vector2 strikePosition = (Vector2)transform.position + new Vector2(offsetX, 0.5f);
+    // private IEnumerator UltimateRoutine()
+    // {
+    //     int strikes = UltimateStrikes;
+    //     for (int i = 0; i < strikes; i++)
+    //     {
+    //         float t = (i + 0.5f) / Mathf.Max(1, strikes);
+    //         float offsetX = Mathf.Lerp(-_ultimateRadius, _ultimateRadius, t);
+    //         Vector2 strikePosition = (Vector2)transform.position + new Vector2(offsetX, 0.5f);
 
-            CombatFeedback.Instance?.PlayUltimateStrike(strikePosition, _ultimateEffectColor);
-            _strikeTargets.Clear();
-            CombatDamageQuery.DamageInCircle(strikePosition, _ultimateStrikeRadius, UltimateDamageValue, _enemyLayer, _strikeTargets, transform.position);
+    //         CombatFeedback.Instance?.PlayUltimateStrike(strikePosition, _ultimateEffectColor);
+    //         _strikeTargets.Clear();
+    //         CombatDamageQuery.DamageInCircle(strikePosition, _ultimateStrikeRadius, UltimateDamageValue, _enemyLayer, _strikeTargets, transform.position);
 
-            yield return new WaitForSeconds(Mathf.Max(0f, _ultimateInterval));
-        }
+    //         yield return new WaitForSeconds(Mathf.Max(0f, _ultimateInterval));
+    //     }
 
-        _ultimateRoutine = null;
-    }
+    //     _ultimateRoutine = null;
+    // }
 
     private void StopSkillRoutines()
     {
@@ -397,25 +358,5 @@ public class PlayerCombat : MonoBehaviour
             _playerCollider.excludeLayers = _originalExcludeLayers;
             _excludeLayersApplied = false;
         }
-    }
-
-    private Vector2 GetAttackPosition()
-    {
-        return _attackPoint != null ? (Vector2)_attackPoint.position : (Vector2)transform.position;
-    }
-
-    private void OnDrawGizmosSelected()
-    {
-        if (_attackPoint != null)
-        {
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireCube(GetAttackPosition(), _attackSize);
-        }
-
-        Gizmos.color = new Color(0f, 0.8f, 1f);
-        Gizmos.DrawWireCube((Vector2)transform.position + new Vector2(_dashHitOffset, 0f), _dashHitSize);
-
-        Gizmos.color = new Color(1f, 0.9f, 0.2f);
-        Gizmos.DrawWireSphere(transform.position, _ultimateRadius);
-    }
+    }    
 }

@@ -12,8 +12,15 @@ public class PlayerSkillController : MonoBehaviour
     [SerializeField] private ParryShieldSkill _parryShieldSkill;
     [SerializeField] private Transform _spawnPoint;
 
+    [Header("Positon In Player")]
+    [SerializeField] private Transform _playerTopPosition;
+    [SerializeField] private Transform _playerCenterPosition;
+    [SerializeField] private Transform _playerBottomPosition;
+
     [Header("Skills Config")]
     [SerializeField] private SkillDataSO[] _skills;
+
+    public event Action OnBasicSlashPerformed;
 
     // -- input action 
     private InputAction _skill1Action;
@@ -21,6 +28,7 @@ public class PlayerSkillController : MonoBehaviour
     private InputAction _skill3Action;
     private InputAction _skill4Action;
     private InputAction _skill5Action;
+    private InputAction _skill6Action;
 
     private float[] _cooldownTimers;
 
@@ -44,12 +52,14 @@ public class PlayerSkillController : MonoBehaviour
         _skill3Action = _playerInput.actions.FindAction("Skill3");
         _skill4Action = _playerInput.actions.FindAction("Skill4");
         _skill5Action = _playerInput.actions.FindAction("Skill5");
+        _skill6Action = _playerInput.actions.FindAction("Skill6");
 
         if(_skill1Action != null) _skill1Action.performed += HandleSkill1Performed;
         if(_skill2Action != null) _skill2Action.performed += HandleSkill2Performed;
         if(_skill3Action != null) _skill3Action.performed += HandleSkill3Performed;
         if(_skill4Action != null) _skill4Action.performed += HandleSkill4Performed;
         if(_skill5Action != null) _skill5Action.performed += HandleSkill5Performed;
+        if(_skill6Action != null) _skill6Action.performed += HandleSkill6Performed;
         
     }
 
@@ -60,12 +70,14 @@ public class PlayerSkillController : MonoBehaviour
         if(_skill3Action != null) _skill3Action.performed -= HandleSkill3Performed;
         if(_skill4Action != null) _skill4Action.performed -= HandleSkill4Performed;
         if(_skill5Action != null) _skill5Action.performed -= HandleSkill5Performed;
+        if(_skill6Action != null) _skill6Action.performed -= HandleSkill6Performed;
 
         _skill1Action = null;
         _skill2Action = null;
         _skill3Action = null;
         _skill4Action = null;
         _skill5Action = null;
+        _skill6Action = null;
     }
 
     private void Update()
@@ -79,14 +91,14 @@ public class PlayerSkillController : MonoBehaviour
 
     private void HandleSkill1Performed(InputAction.CallbackContext context)
     {
-        Debug.Log("Skill1: Dash Attack");
-        CastSkillByName("Dash Attack");
+
+        CastSkillByName("Basic Slash");
+        OnBasicSlashPerformed?.Invoke();
     }
 
     private void HandleSkill2Performed(InputAction.CallbackContext context)
     {
-        Debug.Log("Skill2");
-        CastSkillByName("Dot Zone");
+        CastSkillByName("Dash Attack");
     }
 
     private void HandleSkill3Performed(InputAction.CallbackContext context)
@@ -101,11 +113,20 @@ public class PlayerSkillController : MonoBehaviour
 
     private void HandleSkill5Performed(InputAction.CallbackContext context)
     {
+        CastSkillByName("Dot Zone");
+    }
+
+    private void HandleSkill6Performed(InputAction.CallbackContext context)
+    {
+        Debug.Log("Parry");
         CastSkillByName("Parry Shield");
     }
 
+
+
     public void CastSkill(int skillIndex)
     {
+        // Debug.Log($"[CastSkill] index={skillIndex}, cd={_cooldownTimers[skillIndex]}, prefab={_skills[skillIndex]?.skillPrefab}, spawn={_spawnPoint}");
         if (_skills == null || skillIndex < 0 || skillIndex >= _skills.Length) return;
         if (_cooldownTimers[skillIndex] > 0f) return;
 
@@ -117,7 +138,6 @@ public class PlayerSkillController : MonoBehaviour
         // Nhóm 5: Dash Attack
         if (skill.skillType == SkillType.DashAttack && _dashAttackSkill != null)
         {
-            Debug.Log("CastSkill: Dash Attack");
             if (_dashAttackSkill.IsDashing) return;
             StartCooldown(skillIndex, skill.cooldown);
             _dashAttackSkill.Execute(facingDir, skill.damage);
@@ -140,8 +160,9 @@ public class PlayerSkillController : MonoBehaviour
 
         StartCooldown(skillIndex, skill.cooldown);
 
+        Vector3 spawnPos = _spawnPoint.position + new Vector3(skill.spawnOffset.x * facingDir, skill.spawnOffset.y, 0f);
         Transform parent = (skill.skillType == SkillType.AttachedMelee) ? transform : null;
-        GameObject instance = Instantiate(skill.skillPrefab, _spawnPoint.position, Quaternion.identity, parent);
+        GameObject instance = Instantiate(skill.skillPrefab, spawnPos, Quaternion.identity, parent);
 
         // Nếu không làm con Player thì tự lật theo hướng mặt
         if (parent == null)
@@ -182,16 +203,20 @@ public class PlayerSkillController : MonoBehaviour
     }
 
     public void CastSkillByName(string skillName)
-    {
-    if (_skills == null || string.IsNullOrEmpty(skillName)) return;
+{
+    if (string.IsNullOrWhiteSpace(skillName)) return;
 
     for (int i = 0; i < _skills.Length; i++)
     {
-        if (_skills[i] != null && _skills[i].skillName == skillName)
+        if (_skills[i] == null || string.IsNullOrWhiteSpace(_skills[i].skillName)) continue;
+
+        if (string.Equals(_skills[i].skillName.Trim(), skillName.Trim(), System.StringComparison.OrdinalIgnoreCase))
         {
             CastSkill(i);
             return;
         }
     }
-    }
+
+    Debug.LogWarning($"[CastSkillByName] Không tìm thấy skill tên: '{skillName}' trong mảng _skills!");
+}
 }
