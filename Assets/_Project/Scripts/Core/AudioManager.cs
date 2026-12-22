@@ -23,9 +23,10 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip _attackClip;
     [SerializeField] private AudioClip _runClip;
     [SerializeField] private AudioClip _musicClip;
+    [SerializeField]private AudioClip _hitClip;
 
     private AudioClip _jumpClip;
-    private AudioClip _hitClip;
+
     private AudioClip _hurtClip;
     private AudioClip _dashClip;
     private AudioClip _ultimateClip;

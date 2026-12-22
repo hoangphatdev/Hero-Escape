@@ -71,10 +71,10 @@ public class CombatFeedback : MonoBehaviour
         SpawnParticles(position, new Color(1f, 0.3f, 0.3f));
     }
 
-    public void PlaySlash(Vector2 center, Vector2 size)
-    {
-        StartCoroutine(SlashRoutine(center, size));
-    }
+    // public void PlaySlash(Vector2 center, Vector2 size)
+    // {
+    //     StartCoroutine(SlashRoutine(center, size));
+    // }
 
     public void PlayDashTrail(Vector2 position, bool flipX)
     {

@@ -57,26 +57,6 @@
                     "priority": 0
                 },
                 {
-                    "name": "Dash",
-                    "type": "Button",
-                    "id": "f5101aea-5a7e-4ad7-88c8-6efb29a2a05e",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "Ultimate",
-                    "type": "Button",
-                    "id": "3f4f56ab-5752-438b-ba90-5192bb4666e5",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
                     "name": "SkillPanel",
                     "type": "Button",
                     "id": "1023854a-9a60-4478-8f8d-8f34aff2b508",
@@ -129,7 +109,47 @@
                 {
                     "name": "Skill1",
                     "type": "Button",
-                    "id": "ba821391-6bd5-46f1-b2c2-89b912841c04",
+                    "id": "77596375-6f57-4548-8e10-9997a500cb36",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Skill2",
+                    "type": "Button",
+                    "id": "441f22bc-4ee1-49f0-9e12-db262a3e972a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Skill3",
+                    "type": "Button",
+                    "id": "100b8bb3-77e9-425c-aef9-2c91ec2a9c0c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Skill4",
+                    "type": "Button",
+                    "id": "0ad08b62-f347-46a2-8749-4f4767a3f353",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Skill5",
+                    "type": "Button",
+                    "id": "4f5c69cb-94ee-46fd-9fff-1695de00fc25",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -283,28 +303,6 @@
                 },
                 {
                     "name": "",
-                    "id": "88c8f8a6-e65c-4eca-98f8-57c33c691345",
-                    "path": "<Keyboard>/k",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Dash",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "89a0961f-54d6-42e7-a2c3-b08049916be5",
-                    "path": "<Keyboard>/l",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "Ultimate",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "e4db5acb-1e6a-441b-abb3-12b071cbfff9",
                     "path": "<Keyboard>/tab",
                     "interactions": "",
@@ -360,12 +358,56 @@
                 },
                 {
                     "name": "",
-                    "id": "4004afca-0768-48d2-90e6-280678405538",
-                    "path": "<Keyboard>/u",
+                    "id": "c7cca03e-f614-4aac-bfd2-42ad8c2d6e90",
+                    "path": "<Keyboard>/k",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "Skill1",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8e6b0276-36c6-455e-9b0f-1ab739294e4f",
+                    "path": "<Keyboard>/l",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Skill2",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f0e8cc23-45a6-48f4-9790-da3c45d9c101",
+                    "path": "<Keyboard>/u",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Skill3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "973088d5-1642-4879-bb76-4715d6324e77",
+                    "path": "<Keyboard>/i",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Skill4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a88cbb2a-9c79-49d3-9598-d789d1cc56e4",
+                    "path": "<Keyboard>/o",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Skill5",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

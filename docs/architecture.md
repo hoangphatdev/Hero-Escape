@@ -291,8 +291,8 @@ Level01.unity
 │   ├── Tutorial_*                 (5 trigger zone + TutorialHint)
 │   ├── Checkpoint                 (Checkpoint + SpriteRenderer + BoxCollider2D trigger 1x2, tại 24,1)
 │   └── ExitDoor                   (ExitDoor + SpriteRenderer + BoxCollider2D trigger 1x2, tại 54,1)
-├── --- ACTORS ---
-│   ├── Player  (prefab instance)  (Rigidbody2D, BoxCollider2D, PlayerInput, PlayerController, PlayerCombat, PlayerHealth, ActorAnimation)
+├── --- ACTORS ---c
+│   ├── Player  (prefab instance)  (Rigidbody2D, BoxCollider2D, PlayerInput, PlayerController, PlayerCombat, PlayerHealth)
 │   │   ├── Visual            (SpriteRenderer)
 │   │   ├── GroundCheck
 │   │   └── AttackPoint

@@ -39,11 +39,6 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private PlayerController _playerController;
 
-    private const string AttackActionName = "Attack";
-    private const string DashActionName = "Dash";
-    private const string UltimateActionName = "Ultimate";
-    private const string Skill1ActionName = "Skill1";
-
     private InputAction _attackAction;
     private InputAction _dashAction;
     private InputAction _ultimateAction;
@@ -117,10 +112,10 @@ public class PlayerCombat : MonoBehaviour
             return;
         }
 
-        _attackAction = _playerInput.actions.FindAction(AttackActionName);
-        _dashAction = _playerInput.actions.FindAction(DashActionName);
-        _ultimateAction = _playerInput.actions.FindAction(UltimateActionName);
-        _skill1Action = _playerInput.actions.FindAction(Skill1ActionName);
+        _attackAction = _playerInput.actions.FindAction("Attack");
+        // _dashAction = _playerInput.actions.FindAction("Dash");
+        // _ultimateAction = _playerInput.actions.FindAction("Ultimate");
+        // _skill1Action = _playerInput.actions.FindAction("Skill1");
 
         if (_attackAction != null)
         {
@@ -213,19 +208,16 @@ public class PlayerCombat : MonoBehaviour
 
     public void TryAttack()
     {
-        if (_attackPoint == null || Time.time < _nextAttackTime)
-        {
-            return;
-        }
-
+        if (_attackPoint == null || Time.time < _nextAttackTime) return;
+        
         _nextAttackTime = Time.time + Mathf.Max(0f, BasicCooldown);
-        // _actorAnimation?.PlayAttackPunch();
+
         OnAttackExecuted?.Invoke();
 
         _damagedTargets.Clear();
-        Vector2 attackCenter = GetAttackCenter();
-        CombatDamageQuery.DamageInBox(attackCenter, _attackSize, BasicDamage, _enemyLayer, _damagedTargets, transform.position);
-        CombatFeedback.Instance?.PlaySlash(attackCenter, _attackSize);
+
+        Vector2 attackPosition = GetAttackPosition();
+        CombatDamageQuery.DamageInBox(attackPosition, _attackSize, BasicDamage, _enemyLayer, _damagedTargets, transform.position);
     }
 
     public void TryDash()
@@ -407,7 +399,7 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
-    private Vector2 GetAttackCenter()
+    private Vector2 GetAttackPosition()
     {
         return _attackPoint != null ? (Vector2)_attackPoint.position : (Vector2)transform.position;
     }
@@ -417,7 +409,7 @@ public class PlayerCombat : MonoBehaviour
         if (_attackPoint != null)
         {
             Gizmos.color = Color.red;
-            Gizmos.DrawWireCube(GetAttackCenter(), _attackSize);
+            Gizmos.DrawWireCube(GetAttackPosition(), _attackSize);
         }
 
         Gizmos.color = new Color(0f, 0.8f, 1f);

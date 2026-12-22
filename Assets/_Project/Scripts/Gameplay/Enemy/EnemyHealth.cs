@@ -4,7 +4,7 @@ using UnityEngine;
 public class EnemyHealth : MonoBehaviour, IDamageable
 {
     [Header("Health")]
-    [SerializeField] private int _maxHealth = 3;
+    [SerializeField] private int _maxHealth = 10;
 
     [Header("Hit Flash")]
     [SerializeField] private Color _flashColor = new Color(1f, 0.35f, 0.35f, 1f);
