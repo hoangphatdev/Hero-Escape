@@ -6,6 +6,23 @@ public class HealthPickup : MonoBehaviour
     [SerializeField] private int _healAmount = 1;
 
     private bool _collected;
+    private string _saveId;
+
+    private void Awake()
+    {
+        _saveId = SaveSystem.GetObjectId(gameObject);
+    }
+
+    private void Start()
+    {
+        if (!SaveSystem.IsPickupCollected(_saveId))
+        {
+            return;
+        }
+
+        _collected = true;
+        Destroy(gameObject);
+    }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
@@ -31,6 +48,7 @@ public class HealthPickup : MonoBehaviour
         }
 
         _collected = true;
+        SaveSystem.MarkPickupCollected(_saveId);
         playerHealth.Heal(_healAmount);
         AudioManager.Instance?.PlayHealth();
         Destroy(gameObject);

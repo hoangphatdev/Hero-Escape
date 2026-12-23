@@ -144,6 +144,34 @@ public class PlayerSkillController : MonoBehaviour
             : 1;
     }
 
+    public int[] GetSkillLevels()
+    {
+        if (_skillLevels == null)
+        {
+            return Array.Empty<int>();
+        }
+
+        int[] copy = new int[_skillLevels.Length];
+        Array.Copy(_skillLevels, copy, _skillLevels.Length);
+        return copy;
+    }
+
+    // Khôi phục cấp kỹ năng từ save; kẹp trong [1, MaxSkillLevel].
+    public void RestoreSkillLevels(int[] levels)
+    {
+        if (_skillLevels == null || levels == null)
+        {
+            return;
+        }
+
+        int count = Mathf.Min(_skillLevels.Length, levels.Length);
+        for (int i = 0; i < count; i++)
+        {
+            _skillLevels[i] = Mathf.Clamp(levels[i], 1, MaxSkillLevel);
+            OnSkillUpgraded?.Invoke(i, _skillLevels[i]);
+        }
+    }
+
     public int GetEffectiveDamage(int skillIndex)
     {
         SkillDataSO skill = GetSkillData(skillIndex);

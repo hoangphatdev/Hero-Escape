@@ -28,7 +28,7 @@ public class GameManager : MonoBehaviour
     public int DeathCount { get; private set; }
     public bool HasKey { get; private set; }
     public Vector3 CurrentRespawnPoint { get; private set; }
-    public float LevelElapsedTime => Time.timeSinceLevelLoad;
+    public float LevelElapsedTime => _elapsedTimeOffset + Time.timeSinceLevelLoad;
 
     public event Action<int> OnScoreChanged;
     public event Action<bool> OnKeyChanged;
@@ -45,9 +45,13 @@ public class GameManager : MonoBehaviour
     private InputAction _returnToMenuAction;
     private readonly List<MonoBehaviour> _pausedEnemies = new List<MonoBehaviour>();
     private Coroutine _hitStopRoutine;
+    private float _elapsedTimeOffset;
 
     private void Awake()
     {
+        // Mỗi lần vào màn phải đọc lại save trên đĩa (tránh dữ liệu cũ trong bộ nhớ khi reload scene).
+        SaveSystem.ReloadFromDisk();
+
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
@@ -99,6 +103,7 @@ public class GameManager : MonoBehaviour
         SubscribeRestartAction();
         SubscribePauseAction();
         SubscribeReturnToMenuAction();
+        LoadSavedProgress();
     }
 
     private void OnDestroy()
@@ -135,6 +140,82 @@ public class GameManager : MonoBehaviour
     private void HandlePlayerDied()
     {
         DeathCount++;
+    }
+
+    // Ghi tiến trình hiện tại xuống đĩa. completed = true khi đã thắng màn.
+    public void SaveProgress(bool completed = false)
+    {
+        SaveData data = new SaveData
+        {
+            completed = completed,
+            score = Score,
+            deathCount = DeathCount,
+            hasKey = HasKey,
+            elapsedTime = LevelElapsedTime,
+            checkpoint = CurrentRespawnPoint,
+            currentHealth = _playerHealth != null ? _playerHealth.CurrentHealth : 0,
+            maxHealth = _playerHealth != null ? _playerHealth.MaxHealth : 0,
+            skillLevels = _playerSkillController != null ? _playerSkillController.GetSkillLevels() : Array.Empty<int>()
+        };
+
+        SaveSystem.Save(data);
+    }
+
+    private void LoadSavedProgress()
+    {
+        SaveData data = SaveSystem.Data;
+        if (data == null || data.completed)
+        {
+            return;
+        }
+
+        Score = Mathf.Max(0, data.score);
+        DeathCount = Mathf.Max(0, data.deathCount);
+        HasKey = data.hasKey;
+        _elapsedTimeOffset = Mathf.Max(0f, data.elapsedTime);
+        CurrentRespawnPoint = data.checkpoint;
+
+        if (_playerSkillController != null)
+        {
+            _playerSkillController.RestoreSkillLevels(data.skillLevels);
+        }
+
+        if (_playerHealth != null)
+        {
+            _playerHealth.SetRespawnPoint(CurrentRespawnPoint);
+            _playerHealth.Respawn(CurrentRespawnPoint);
+
+            if (data.currentHealth > 0 && data.currentHealth < _playerHealth.MaxHealth)
+            {
+                _playerHealth.RestoreHealth(data.currentHealth);
+            }
+        }
+
+        ActivateCheckpointVisual();
+
+        OnScoreChanged?.Invoke(Score);
+        OnKeyChanged?.Invoke(HasKey);
+    }
+
+    private void ActivateCheckpointVisual()
+    {
+        Checkpoint[] checkpoints = FindObjectsByType<Checkpoint>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < checkpoints.Length; i++)
+        {
+            if (checkpoints[i] != null)
+            {
+                checkpoints[i].ActivateIfAt(CurrentRespawnPoint);
+            }
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        // Victory đã ghi save completed; không ghi đè khi thoát.
+        if (CurrentState != GameState.Victory)
+        {
+            SaveProgress();
+        }
     }
 
     public void AddScore(int amount)
@@ -184,6 +265,8 @@ public class GameManager : MonoBehaviour
         {
             _playerHealth.SetRespawnPoint(position);
         }
+
+        SaveProgress();
     }
 
     public void NotifyLockedDoorAttempt()
@@ -206,6 +289,7 @@ public class GameManager : MonoBehaviour
         CurrentState = GameState.Victory;
         FreezePlayerForVictory();
         StopEnemiesForVictory();
+        SaveProgress(true);
         OnStateChanged?.Invoke(CurrentState);
         OnVictory?.Invoke();
     }

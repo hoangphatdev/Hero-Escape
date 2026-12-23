@@ -184,6 +184,7 @@ public class PauseMenuController : MonoBehaviour
                 OpenSettings();
                 break;
             case 3:
+                GameManager.Instance?.SaveProgress();
                 Time.timeScale = 1f;
                 SceneFader.Instance?.LoadScene("MainMenu");
                 break;

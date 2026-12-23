@@ -27,17 +27,18 @@ public class ExitDoor : MonoBehaviour
         }
     }
 
-    private void OnEnable()
-    {
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.OnKeyChanged += HandleKeyChanged;
-        }
-    }
-
     private void Start()
     {
-        if (GameManager.Instance != null && GameManager.Instance.HasKey)
+        if (GameManager.Instance == null)
+        {
+            return;
+        }
+
+        // Đăng ký ở Start (sau Awake của GameManager) để không lỡ event OnKeyChanged khi load save.
+        GameManager.Instance.OnKeyChanged -= HandleKeyChanged;
+        GameManager.Instance.OnKeyChanged += HandleKeyChanged;
+
+        if (GameManager.Instance.HasKey)
         {
             SetColor(_unlockedColor);
         }

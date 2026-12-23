@@ -133,6 +133,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         _respawnPosition = position;
     }
 
+    // Đặt máu sau khi load save (không kèm hiệu ứng hồi sinh).
+    public void RestoreHealth(int health)
+    {
+        CurrentHealth = Mathf.Clamp(health, 1, _maxHealth);
+        OnHealthChanged?.Invoke(CurrentHealth, _maxHealth);
+    }
+
     public void Respawn(Vector3 position)
     {
         transform.position = position;

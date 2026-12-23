@@ -19,6 +19,21 @@ public class Checkpoint : MonoBehaviour
         }
     }
 
+    // Gọi khi load save: bật hiển thị đã kích hoạt nếu checkpoint này là điểm hồi sinh hiện tại.
+    public void ActivateIfAt(Vector3 position)
+    {
+        if (_activated || (position - transform.position).sqrMagnitude > 0.0001f)
+        {
+            return;
+        }
+
+        _activated = true;
+        if (_spriteRenderer != null)
+        {
+            _spriteRenderer.color = _activatedColor;
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (_activated || !other.CompareTag("Player"))

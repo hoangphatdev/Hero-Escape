@@ -242,12 +242,23 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 
 ### 3.15 Menu, settings & scene flow (M24/M25)
 
-- **`MainMenuController`** (`UI/`, trên object `Main Menu` trong `MainMenu.unity`): dựng Canvas overlay + background + title "HERO ESCAPE" + 3 option text (`Chơi/Cài đặt/Thoát`) + hint bằng code trong `Awake`; tự tạo thêm Camera nếu scene chưa có. Điều hướng `Keyboard.current` W/S/↑/↓, xác nhận Enter/Space. `Chơi` → `SceneFader.LoadScene("Level01")`; `Cài đặt` → mở `SettingsPanel`; `Thoát` → `Application.Quit` (trong Editor dừng Play).
+- **`MainMenuController`** (`UI/`, trên object `Main Menu` trong `MainMenu.unity`): dựng Canvas overlay + background + title "HERO ESCAPE" + 3–4 option text (`Chơi` hoặc `Chơi tiếp/Chơi mới` khi có save, `Cài đặt`, `Thoát`) + hint bằng code trong `Awake`; tự tạo thêm Camera nếu scene chưa có. Điều hướng `Keyboard.current` W/S/↑/↓, xác nhận Enter/Space. `Chơi`/`Chơi tiếp` → `SceneFader.LoadScene("Level01")`; `Chơi mới` xoá save rồi vào màn; `Cài đặt` → mở `SettingsPanel`; `Thoát` → `Application.Quit` (trong Editor dừng Play).
 - **`SettingsPanel`** (`UI/`): UI dựng runtime (Image phủ màn, title, 4 dòng `Âm lượng SFX / Âm lượng nhạc / Toàn màn hình / Quay lại`, hint). `SettingsPanel.Show(parent, onClosed)` tạo panel dưới Canvas truyền vào và đặt lên trên cùng. Phím W/S chọn dòng, A/D chỉnh (âm lượng ±0.1, fullscreen bật/tắt), Enter xác nhận, Esc đóng. Dùng chung cho Main Menu và Pause menu. Nếu `GameManager` tồn tại và không còn `Paused` thì panel tự đóng.
 - **`PauseMenuController`** (`UI/`, gắn trên `Pause Panel`): khi panel được bật lần đầu, dời `Pause Hint` xuống `y=-330`, dựng 4 nút `Tiếp tục / Chơi lại / Cài đặt / Về Menu` (Button + Text runtime), tạo `EventSystem` + `InputSystemUIInputModule` (gọi `AssignDefaultActions`) nếu chưa có. Điều hướng W/S + Enter; các nút gọi `ResumeGame`, `RestartLevel`, mở `SettingsPanel`, hoặc `SceneFader.LoadScene("MainMenu")`. Khi mở Settings, controller gọi `GameManager.SetPauseInputEnabled(false)` để Esc chỉ đóng modal, bật lại khi đóng (M26).
 - **`SceneFader`** (`Core/`): singleton `DontDestroyOnLoad`, tự bootstrap bằng `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]`; dựng Canvas sorting 1000 + Image đen phủ màn. `LoadScene(name)`: fade đen `0.35s` (unscaled time) → `Time.timeScale = 1` → `SceneManager.LoadScene` → fade trong. `FadeIn()` cho đầu scene.
 - **`GameSettings`** (`Core/`, static): PlayerPrefs keys `settings.sfxVolume`, `settings.musicVolume`, `settings.fullscreen` (mặc định 0.7 / 0.18 / trạng thái hiện tại). Setter áp dụng ngay (`AudioManager.SetSfxVolume/SetMusicVolume`, `Screen.fullScreen`) và `Save()`. `Apply()` gọi khi `AudioManager` khởi tạo.
 - **Build Settings**: `MainMenu` index 0, `Level01` index 1.
+
+### 3.16 Save system (`Core/SaveSystem.cs`, `Core/SaveData.cs`, M30)
+
+- **File**: JSON (`JsonUtility`, pretty print) tại `Application.persistentDataPath/savegame.json`; ghi qua file tạm rồi thay thế. Settings vẫn ở `PlayerPrefs` (`GameSettings`), không gộp vào save.
+- **`SaveData`** (`[Serializable]`): `version`, `completed`, `score`, `deathCount`, `hasKey`, `elapsedTime`, `checkpoint` (Vector3), `currentHealth`, `maxHealth`, `skillLevels[]`, `collectedPickups` (List<string>), `savedAtUtc`.
+- **`SaveSystem`** (static): `SavePath`, `Data`, `HasContinuableSave` (có save và chưa `completed`), `ReloadFromDisk()` (bỏ cache khi đổi scene), `IsPickupCollected(id)`/`MarkPickupCollected(id)`, `Save(SaveData)`, `Delete()`, `GetObjectId(GameObject)` (ID pickup = đường dẫn hierarchy, ví dụ `Pickups/Coin_1`).
+- **Auto-save** (`GameManager.SaveProgress`): khi chạm `Checkpoint` (`SetCheckpoint`), khi `Win()` (`completed=true`) và khi thoát game (`OnApplicationQuit`, trừ Victory); pause menu "Về Menu" cũng gọi save.
+- **Load**: `GameManager.Start` → `LoadSavedProgress()` nếu save chưa `completed`: khôi phục score/deathCount/hasKey/thời gian (offset)/checkpoint, `PlayerSkillController.RestoreSkillLevels`, `PlayerHealth.Respawn(checkpoint)` + máu đã lưu, bật hiển thị `Checkpoint` tương ứng và phát event cho HUD.
+- **Pickup**: `Coin`/`HealthPickup`/`KeyPickup` tự huỷ khi vào màn nếu ID đã nằm trong save (không cộng lại xu); mark ID khi nhặt.
+- **Main Menu**: có save dở → `Chơi tiếp / Chơi mới / Cài đặt / Thoát`; `Chơi mới` xoá save. Save `completed` (đã thắng) không hiện "Chơi tiếp".
+- **Chưa lưu**: trạng thái enemy, vị trí player tức thời (load về checkpoint), cooldown kỹ năng.
 
 ## 4. Entity & state
 
@@ -324,7 +335,7 @@ Level01.unity
 - **Event C#** cho HUD và GameManager; subscribe/unsubscribe đúng vòng đời.
 - **Singleton**: `GameManager`, `AudioManager`, `CombatFeedback`, `SceneFader`, `PlayerAnimationController` (đều reset an toàn với domain reload).
 - **Không** `FindObjectOfType`/`Find` trong Update; reference serialize trong Inspector hoặc lấy một lần lúc `Start`.
-- **Dữ liệu runtime**: HP, score, key, checkpoint nằm ở `PlayerHealth`/`GameManager`, reset khi reload scene (R).
+- **Dữ liệu runtime**: HP, score, key, checkpoint nằm ở `PlayerHealth`/`GameManager`; M30 lưu/khôi phục qua `SaveSystem` (JSON), reload scene (R) đọc lại save gần nhất.
 
 ## 8. Rủi ro, giả định, quyết định
 

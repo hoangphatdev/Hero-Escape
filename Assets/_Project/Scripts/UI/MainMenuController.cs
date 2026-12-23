@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -8,18 +9,28 @@ using UnityEditor;
 
 public class MainMenuController : MonoBehaviour
 {
-    private static readonly string[] OptionLabels = { "Chơi", "Cài đặt", "Thoát" };
+    private readonly List<Text> _optionTexts = new List<Text>();
 
-    private readonly Text[] _optionTexts = new Text[OptionLabels.Length];
-
+    private string[] _optionLabels;
     private Transform _canvasTransform;
     private SettingsPanel _settings;
     private int _selected;
+    private bool _hasSave;
 
     private void Awake()
     {
+        SaveSystem.ReloadFromDisk();
+        BuildOptions();
         EnsureCamera();
         BuildUI();
+    }
+
+    private void BuildOptions()
+    {
+        _hasSave = SaveSystem.HasContinuableSave;
+        _optionLabels = _hasSave
+            ? new[] { "Chơi tiếp", "Chơi mới", "Cài đặt", "Thoát" }
+            : new[] { "Chơi", "Cài đặt", "Thoát" };
     }
 
     private void Start()
@@ -56,24 +67,56 @@ public class MainMenuController : MonoBehaviour
 
     private void MoveSelection(int direction)
     {
-        _selected = (_selected + direction + OptionLabels.Length) % OptionLabels.Length;
+        _selected = (_selected + direction + _optionLabels.Length) % _optionLabels.Length;
         RefreshSelection();
     }
 
     private void Confirm()
     {
+        if (_hasSave)
+        {
+            switch (_selected)
+            {
+                case 0:
+                    StartLevel();
+                    break;
+                case 1:
+                    SaveSystem.Delete();
+                    StartLevel();
+                    break;
+                case 2:
+                    OpenSettings();
+                    break;
+                case 3:
+                    QuitGame();
+                    break;
+            }
+
+            return;
+        }
+
         switch (_selected)
         {
             case 0:
-                SceneFader.Instance?.LoadScene("Level01");
+                StartLevel();
                 break;
             case 1:
-                _settings = SettingsPanel.Show(_canvasTransform, () => _settings = null);
+                OpenSettings();
                 break;
             case 2:
                 QuitGame();
                 break;
         }
+    }
+
+    private void StartLevel()
+    {
+        SceneFader.Instance?.LoadScene("Level01");
+    }
+
+    private void OpenSettings()
+    {
+        _settings = SettingsPanel.Show(_canvasTransform, () => _settings = null);
     }
 
     private void QuitGame()
@@ -86,7 +129,7 @@ public class MainMenuController : MonoBehaviour
 
     private void RefreshSelection()
     {
-        for (int i = 0; i < _optionTexts.Length; i++)
+        for (int i = 0; i < _optionTexts.Count; i++)
         {
             if (_optionTexts[i] == null)
             {
@@ -94,7 +137,7 @@ public class MainMenuController : MonoBehaviour
             }
 
             bool selected = i == _selected;
-            _optionTexts[i].text = (selected ? "▶ " : "   ") + OptionLabels[i];
+            _optionTexts[i].text = (selected ? "▶ " : "   ") + _optionLabels[i];
             _optionTexts[i].color = selected ? new Color(1f, 0.85f, 0.3f) : new Color(0.85f, 0.87f, 0.92f);
         }
     }
@@ -127,9 +170,9 @@ public class MainMenuController : MonoBehaviour
         CreateText("Title", "HERO ESCAPE", new Vector2(0f, 220f), 110, new Color(1f, 0.85f, 0.3f), FontStyle.Bold);
         CreateText("Subtitle", "2D Action Platformer", new Vector2(0f, 120f), 32, new Color(0.7f, 0.78f, 0.9f), FontStyle.Normal);
 
-        for (int i = 0; i < OptionLabels.Length; i++)
+        for (int i = 0; i < _optionLabels.Length; i++)
         {
-            _optionTexts[i] = CreateText($"Option {i}", OptionLabels[i], new Vector2(0f, 20f - i * 80f), 48, Color.white, FontStyle.Normal);
+            _optionTexts.Add(CreateText($"Option {i}", _optionLabels[i], new Vector2(0f, 20f - i * 80f), 48, Color.white, FontStyle.Normal));
         }
 
         CreateText("Hint", "W/S chọn · Enter xác nhận", new Vector2(0f, -280f), 26,

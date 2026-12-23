@@ -36,15 +36,15 @@
 | M27 | Refactor kỹ năng Player: 6 skill data-driven (SO + prefab + behavior) | Gần xong | `PlayerSkillController` + `SkillDataSO`; HUD 6 ô khôi phục; smoke test Play mode 13 check pass; còn layer `PlayerProjectile` + test phím thật |
 | M28 | HUD RPG chuyên nghiệp (hero frame, HP bar, hotbar, codex, toast) | Xong | `HudTheme` + `HudWidgets` + `RpgHUDBuilder` + `HUDController`; smoke test Play mode 18 check pass / 0 fail |
 | M29 | Nối lại nâng cấp kỹ năng Player bằng xu (F17, sau M27) | Xong | Lv.3/skill, giá 3/6 xu, +1 damage & -10% cooldown/cấp; panel Tab phím 1–6; smoke test 35 pass / 0 fail |
+| M30 | Save system thật (JSON) + Chơi tiếp/Chơi mới | Xong | `SaveSystem`/`SaveData`; auto-save checkpoint/thắng/thoát; Main Menu 2 lựa chọn; smoke test 31 check pass |
 
-## Phase gần nhất: M29 — Nâng cấp kỹ năng bằng xu
-
-- Trạng thái: `dotnet build` OK; smoke test Unity batchmode (chạy trên bản copy của project): **35 check pass / 0 fail**; chưa bấm phím thật trong Game view.
-- Kiến trúc: cấp nâng lưu runtime trong `PlayerSkillController` (reset khi reload màn), damage/cooldown hiệu dụng tính từ `SkillDataSO` gốc (không sửa asset); panel Tab hiện cấp/giá/phím, hotbar hiện Lv/MAX.
-- Còn dở: test cảm giác bằng phím thật (1–6 khi mở Tab); layer `PlayerProjectile`; playtest 6 kỹ năng.
+## Phase gần nhất: M30 — Save system
+- Trạng thái: `dotnet build` OK; smoke test Unity batchmode trên bản copy: **18 check Play mode + 13 check EditMode pass / 0 fail**; chưa bấm phím thật trong Game view.
+- Kiến trúc: `SaveSystem`/`SaveData` ghi JSON tại `Application.persistentDataPath/savegame.json` (settings vẫn PlayerPrefs); `GameManager` load khi vào màn, auto-save khi checkpoint/thắng/thoát; pickup nhớ theo hierarchy path; khôi phục xu/chìa khoá/cấp kỹ năng/máu/số lần chết/thời gian/checkpoint.
+- Còn dở: enemy chưa lưu trạng thái; cần playtest bằng phím thật.
 
 ## Bước tiếp theo
 
 1. Tạo layer `PlayerProjectile`; xoá `SkillInfo`/`CombatDamageQuery` nếu xác nhận không dùng.
-2. Play test 6 kỹ năng J/K/L/U/I/O + panel Tab trong Unity: hướng spawn, cooldown, parry projectile, HUD 6 ô.
+2. Play test trong Unity: 6 kỹ năng J/K/L/U/I/O + save (Chơi tiếp/Chơi mới, checkpoint, thắng, thoát).
 3. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune. Danh sách P0/P1 đầy đủ ở `docs/roadmap.md` mục 10.
