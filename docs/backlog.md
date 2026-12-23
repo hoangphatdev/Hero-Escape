@@ -29,10 +29,10 @@ Cập nhật: 2026-12-23 (M27 refactor kỹ năng Player). Tham chiếu: `docs/G
 | F11 | HUD & Victory/Restart flow | P0 | M6 | Xong — `HUDController` + `HUD Canvas`; smoke test Play mode pass |
 | F12 | Playtest, tune số liệu, sửa edge case | P0 | M7 | Xong — bot full màn + 68 check edge case pass (Unity 6000.6.12f1 batchmode); giữ nguyên số liệu, sửa dính tường khi nhảy / trượt cooldown sau respawn / Hazard khi rb ngủ |
 | F13 | Pause game (`Esc`) + UI pause/resume | P1 | M8 | Xong — `GameManager` state `Paused`, `Time.timeScale = 0`, khóa Player/Enemy, `Pause Panel` trên HUD; smoke test 27 pass / 0 fail |
-| F14 | Bộ 3 kỹ năng combat + cây kỹ năng | P1 | M9 | Xong → mở rộng M27 — 6 kỹ năng data-driven `J/K/L/U/I/O` thay bộ 3 cũ; panel `Tab` chỉ xem; cần Play test lại |
+| F14 | Bộ 3 kỹ năng combat + cây kỹ năng | P1 | M9 | Xong → mở rộng M27/M29 — 6 kỹ năng data-driven `J/K/L/U/I/O`, panel `Tab` nâng cấp bằng `1–6`; cần Play test lại |
 | F15 | Polish màn 1 (nhóm 2a): nhịp độ, địa hình, tutorial, feedback | P1 | M10 | Xong 2a — thêm Orc_3, one-way platform, khu bí mật, tutorial hint, checkpoint/cửa phản hồi; 18 check pass + bot full màn 18.3s |
 | F16 | Loại quái thứ 2: Slime nhảy (nhóm 2b) | P1 | M11 | Xong 2b — `SlimeController` (hop/chase, không rơi mép, contact damage), `Slime.prefab` + 2 instance; smoke test 11 pass / 0 fail |
-| F17 | Nâng cấp kỹ năng bằng xu (nhóm 2c) | P1 | M12 | Tạm gỡ (M27) — nâng cấp bằng xu chưa nối lại; panel `Tab` chỉ hiển thị; phím `1/2/3` còn trong input asset |
+| F17 | Nâng cấp kỹ năng bằng xu (nhóm 2c) | P1 | M12 → M29 | Xong (M29) — nâng từng kỹ năng Lv.1→3, giá 3/6 xu, mỗi cấp +1 damage & -10% cooldown; panel `Tab` dùng phím `1–6`; smoke test 35 pass / 0 fail |
 | F18 | Game feel/juice: hit stop, screen shake, particle, damage number (nhóm 1a) | P1 | M13 | Xong 1a — `CameraShake` + `CombatFeedback`, hook vào hit/attack/dash/landing; smoke test 16 pass / 0 fail |
 | F19 | SFX + nhạc nền (nhóm 1b) | P1 | M14 | Xong 1b — `AudioManager` tổng hợp 13 SFX + nhạc loop bằng code, hook toàn bộ sự kiện; smoke test 21 pass / 0 fail |
 | F20 | Art/parallax/ánh sáng (nhóm 1c) | P1 | M15 | Xong 1c — terrain shading, 3 lớp parallax, decor + đuốc flicker, camera dusk; smoke test 14 pass / 0 fail |
@@ -207,7 +207,7 @@ Quy ước: **Must** = bắt buộc cho vertical slice; **Should** = làm sau kh
 - ~~Âm thanh: SFX nhảy, đánh, trúng đòn, nhặt xu, chìa khóa, thắng/thua; nhạc nền.~~ **Xong (F19/M14)** — `AudioManager` tổng hợp procedural 13 SFX + nhạc loop; pause/resume theo game state.
 - Gamepad support (bind thêm trong `PlayerInput.inputactions`).
 - One-way platform (**đã làm ở F15**) + moving platform (**đã làm ở F24/M19**).
-- ~~Loại quái thứ 2~~ **Xong 2b (F16/M11): Slime nhảy**; ~~nâng cấp kỹ năng bằng xu~~ **Xong 2c (F17/M12) nhưng tạm gỡ ở M27**: panel Tab hiện chỉ hiển thị, phím 1/2/3 chưa nối lại. Orc ném đá đã xong (M22).
+- ~~Loại quái thứ 2~~ **Xong 2b (F16/M11): Slime nhảy**; ~~nâng cấp kỹ năng bằng xu~~ **Xong 2c (F17/M12), nối lại M29** cho 6 kỹ năng data-driven: panel Tab nâng bằng phím 1–6. Orc ném đá đã xong (M22).
 - ~~Screen shake/hit stop/particle hit feedback.~~ **Xong (F18/M13)** — `CameraShake` + `CombatFeedback` (hit stop, shake, particle, damage number, slash, dash trail, landing dust).
 - Main Menu + chuyển scene nhiều màn.
 - Quái tầm xa (Orc ném đá) → `EB-02` trong roadmap; Slime nhảy đã xong (F16/M11).

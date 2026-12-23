@@ -17,7 +17,8 @@ public static class SkillDisplay
         return slotIndex >= 0 && slotIndex < Names.Length ? Names[slotIndex] : string.Empty;
     }
 
-    public static string GetCardText(int slotIndex, SkillDataSO data, float cooldownRemaining)
+    public static string GetCardText(int slotIndex, SkillDataSO data, float cooldownRemaining,
+        int level, int maxLevel, int upgradeCost, int effectiveDamage, float effectiveCooldown)
     {
         if (data == null)
         {
@@ -28,6 +29,10 @@ public static class SkillDisplay
             ? $"<color=#FFB35C>Còn {cooldownRemaining:0.0}s</color>"
             : "<color=#7CFC7C>Sẵn sàng</color>";
 
-        return $"Sát thương {data.damage} · Cooldown {data.cooldown:0.##}s\n{status}";
+        string upgrade = level >= maxLevel
+            ? "<color=#FFD34D>Đã đạt cấp tối đa</color>"
+            : $"Nâng cấp: <color=#FFD34D>{upgradeCost} xu</color> · phím {slotIndex + 1}";
+
+        return $"Lv.{level}/{maxLevel} · Sát thương {effectiveDamage} · Cooldown {effectiveCooldown:0.##}s\n{status}\n{upgrade}";
     }
 }

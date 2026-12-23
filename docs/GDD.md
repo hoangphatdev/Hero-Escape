@@ -17,7 +17,7 @@
 
 - Điều khiển dễ hiểu, phản hồi nhanh, nhảy "đã tay": có coyote time, jump buffer, nhảy cao/thấp tùy thời gian giữ nút.
 - Màn chơi ngắn, tuyến tính, nhịp độ rõ: di chuyển → né bẫy → đánh quái → nhặt đồ → tới checkpoint → lấy chìa khóa → mở cửa thoát.
-- Không cốt truyện dài, không RPG/chỉ số nâng cấp, không đổi vũ khí. Bộ 6 kỹ năng combat (data-driven, M27) đã có; nâng cấp kỹ năng bằng xu tạm gỡ để đợi thiết kế lại.
+- Không cốt truyện dài, không RPG/chỉ số nâng cấp, không đổi vũ khí. Bộ 6 kỹ năng combat (data-driven, M27) đã có; nâng cấp kỹ năng bằng xu đã nối lại ở M29.
 
 ## 3. Core loop
 
@@ -37,7 +37,8 @@
 | Skill 4 | `U` | Kiếm khí (projectile), cooldown 1s |
 | Skill 5 | `I` | Vùng lửa (DoT zone), cooldown 1s |
 | Skill 6 | `O` | Khiên phản đòn (parry), cooldown 1s |
-| Skill panel | `Tab` | Mở/đóng panel xem thông tin 6 kỹ năng (chưa nâng cấp) |
+| Skill panel | `Tab` | Mở/đóng panel 6 kỹ năng |
+| Nâng cấp kỹ năng 1–6 | `1`–`6` | Trong panel Tab: nâng kỹ năng tương ứng bằng xu |
 | Pause | `Esc` | Tạm dừng / tiếp tục |
 | Restart level | `R` | Dùng ở màn hình Victory (và tiện test) — `[ASSUMPTION]` |
 
@@ -73,8 +74,8 @@
 - `PlayerHealth` và `EnemyHealth` cùng implement interface `IDamageable` (`TakeDamage(int damageAmount, Vector2 sourcePosition)`).
 - Có hit feedback cơ bản: flash màu sprite khi trúng đòn.
 - **Game feel (M13)**: hit stop rất ngắn khi trúng đòn, screen shake theo mức sát thương, particle khi hit, damage number nổi, effect chém, vệt dash và bụi khi tiếp đất.
-- **HUD kỹ năng**: skill bar 6 ô với overlay cooldown hình quạt + số giây + nhãn phím; panel `Tab` hiển thị tên/damage/cooldown từng kỹ năng (hiện chỉ xem).
-- **Nâng cấp kỹ năng bằng xu (M12)**: tạm gỡ trong M27; action `1/2/3` còn trong input asset nhưng panel chưa nối lại.
+- **HUD kỹ năng**: skill bar 6 ô với overlay cooldown hình quạt + số giây + nhãn phím + cấp; panel `Tab` hiển thị tên/damage/cooldown từng kỹ năng và nâng cấp bằng phím `1–6`.
+- **Nâng cấp kỹ năng bằng xu (M12 → M29)**: mỗi kỹ năng có cấp riêng Lv.1→3; trong panel `Tab`, phím `1–6` nâng kỹ năng tương ứng, giá 3 xu (Lv.2) và 6 xu (Lv.3). Mỗi cấp +1 sát thương và giảm 10% cooldown; cấp giữ khi chết/hồi sinh, reset khi reload màn.
 
 ### 5.3 Kẻ địch
 

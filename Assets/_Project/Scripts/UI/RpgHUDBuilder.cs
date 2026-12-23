@@ -234,6 +234,10 @@ public static class RpgHUDBuilder
             Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero,
             12, TextAnchor.MiddleCenter, HudTheme.Gold, FontStyle.Bold);
 
+        CreateText("Level Text", rect, "Lv.1",
+            new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
+            new Vector2(4f, -3f), new Vector2(44f, 16f), 11, TextAnchor.UpperLeft, HudTheme.Gold, FontStyle.Bold);
+
         return slotObject.AddComponent<SkillSlotUI>();
     }
 
@@ -267,7 +271,7 @@ public static class RpgHUDBuilder
             widgets.SkillEntryTexts[i] = BuildSkillCard(panel.transform, i, position);
         }
 
-        CreateText("Footer", panel.transform, "Tab để đóng",
+        widgets.SkillPanelFooterText = CreateText("Footer", panel.transform, "1–6: nâng cấp · Tab để đóng",
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
             new Vector2(0f, 26f), new Vector2(1000f, 24f), 18, TextAnchor.MiddleCenter, HudTheme.TextMuted);
 
@@ -297,8 +301,8 @@ public static class RpgHUDBuilder
 
         Text body = CreateText("Body", card.transform, string.Empty,
             new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-            new Vector2(96f, -46f), new Vector2(420f, 64f), 15, TextAnchor.UpperLeft, HudTheme.TextMuted);
-        body.lineSpacing = 1.2f;
+            new Vector2(96f, -46f), new Vector2(420f, 78f), 14, TextAnchor.UpperLeft, HudTheme.TextMuted);
+        body.lineSpacing = 1.15f;
 
         Image keyBadge = CreateImage("Key Badge", card.transform, HudTheme.RoundedRect, HudTheme.Background,
             new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-14f, -14f), new Vector2(38f, 26f));

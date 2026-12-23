@@ -35,13 +35,13 @@
 | M26 | Bug bash toàn game + sửa bug (F30) | Xong | Harness Play mode 62 check pass / 0 fail; sửa 4 bug Victory/Pause; báo cáo `docs/bugbash-report.md` |
 | M27 | Refactor kỹ năng Player: 6 skill data-driven (SO + prefab + behavior) | Gần xong | `PlayerSkillController` + `SkillDataSO`; HUD 6 ô khôi phục; smoke test Play mode 13 check pass; còn layer `PlayerProjectile` + test phím thật |
 | M28 | HUD RPG chuyên nghiệp (hero frame, HP bar, hotbar, codex, toast) | Xong | `HudTheme` + `HudWidgets` + `RpgHUDBuilder` + `HUDController`; smoke test Play mode 18 check pass / 0 fail |
+| M29 | Nối lại nâng cấp kỹ năng Player bằng xu (F17, sau M27) | Xong | Lv.3/skill, giá 3/6 xu, +1 damage & -10% cooldown/cấp; panel Tab phím 1–6; smoke test 35 pass / 0 fail |
 
-## Phase gần nhất: M28 — HUD RPG chuyên nghiệp
+## Phase gần nhất: M29 — Nâng cấp kỹ năng bằng xu
 
-- Trạng thái: `dotnet build` OK; smoke test Play mode `6000.6.12f1`: **18 check pass / 0 fail**, không Error/Exception; chưa ngắm bằng mắt trong Game view. Bug fix: nhấn R reload mất HUD → `HUDController` dựng lại HUD qua `SceneManager.sceneLoaded` (reset static khi vào Play); build OK, chưa chạy Play mode.
-- Kiến trúc: `HudTheme` (palette + sprite/icon vẽ procedural), `HudWidgets` (tham chiếu widget), `RpgHUDBuilder` (dựng cây UI), `HUDController` (logic + animation); M27 vẫn là 6 skill `SkillDataSO` + `PlayerSkillController`.
-- HUD: khung hero + HP bar (fill mượt, chip damage, pulse/vignette HP thấp), cụm xu/chìa khoá/thời gian, hotbar 6 ô (icon code, cooldown radial, phím), toast fade, codex Tab 2 cột, pause menu + victory panel.
-- Còn dở: test bằng phím thật + chỉnh layout trong Game view; layer `PlayerProjectile`; `SkillInfo`/`CombatDamageQuery` chưa dùng; file trùng `SkillDataSo.cs` đã move sang `/tmp/opencode/concurrent-backup/Scripts-Data/`.
+- Trạng thái: `dotnet build` OK; smoke test Unity batchmode (chạy trên bản copy của project): **35 check pass / 0 fail**; chưa bấm phím thật trong Game view.
+- Kiến trúc: cấp nâng lưu runtime trong `PlayerSkillController` (reset khi reload màn), damage/cooldown hiệu dụng tính từ `SkillDataSO` gốc (không sửa asset); panel Tab hiện cấp/giá/phím, hotbar hiện Lv/MAX.
+- Còn dở: test cảm giác bằng phím thật (1–6 khi mở Tab); layer `PlayerProjectile`; playtest 6 kỹ năng.
 
 ## Bước tiếp theo
 

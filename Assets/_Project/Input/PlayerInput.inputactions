@@ -87,6 +87,36 @@
                     "priority": 0
                 },
                 {
+                    "name": "UpgradeSkill4",
+                    "type": "Button",
+                    "id": "abfb1c83-1727-4b4f-9055-7be0a1d0f8ba",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "UpgradeSkill5",
+                    "type": "Button",
+                    "id": "d649a9ac-fadc-4058-802f-86380cdfc1f2",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "UpgradeSkill6",
+                    "type": "Button",
+                    "id": "957100b1-6116-4f98-9027-406f8df06077",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "ReturnToMenu",
                     "type": "Button",
                     "id": "5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e",
@@ -331,6 +361,39 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "UpgradeSkill3",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "15e809f1-6765-4ce2-b8da-ff0354b2b729",
+                    "path": "<Keyboard>/4",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "UpgradeSkill4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "cf7643d1-9e22-4a35-831a-8cc922850652",
+                    "path": "<Keyboard>/5",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "UpgradeSkill5",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "35f20ef1-4a77-4357-b7a3-b3bc40d43575",
+                    "path": "<Keyboard>/6",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "UpgradeSkill6",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

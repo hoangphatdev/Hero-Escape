@@ -20,6 +20,14 @@ public class PlayerSkillController : MonoBehaviour
     [Header("Skills Config")]
     [SerializeField] private SkillDataSO[] _skills;
 
+    [Header("Skill Upgrades")]
+    [SerializeField] private int _maxSkillLevel = 3;
+    [SerializeField] private int[] _upgradeCosts = { 3, 6 };
+    [SerializeField] private int _damagePerLevel = 1;
+    [SerializeField, Range(0f, 0.9f)] private float _cooldownReductionPerLevel = 0.1f;
+
+    private static readonly int[] DefaultUpgradeCosts = { 3, 6 };
+
     public event Action OnBasicSlashPerformed;
 
     // -- input action 
@@ -31,11 +39,14 @@ public class PlayerSkillController : MonoBehaviour
     private InputAction _skill6Action;
 
     private float[] _cooldownTimers;
+    private int[] _skillLevels;
 
     public event Action<int, float> OnSkillCooldownStarted;
     public event Action<int, SkillDataSO> OnSkillCast;
+    public event Action<int, int> OnSkillUpgraded;
 
     public int SkillCount => _skills != null ? _skills.Length : 0;
+    public int MaxSkillLevel => Mathf.Max(1, _maxSkillLevel);
 
     private void Awake()
     {
@@ -44,7 +55,13 @@ public class PlayerSkillController : MonoBehaviour
         if (_dashAttackSkill == null) _dashAttackSkill = GetComponent<DashAttackSkill>();
         if (_parryShieldSkill == null) _parryShieldSkill = GetComponent<ParryShieldSkill>();
 
-        _cooldownTimers = new float[_skills != null ? _skills.Length : 0];
+        int skillCount = _skills != null ? _skills.Length : 0;
+        _cooldownTimers = new float[skillCount];
+        _skillLevels = new int[skillCount];
+        for (int i = 0; i < skillCount; i++)
+        {
+            _skillLevels[i] = 1;
+        }
     }
 
     private void OnEnable()
@@ -111,13 +128,79 @@ public class PlayerSkillController : MonoBehaviour
 
     public float GetCooldownFraction(int skillIndex)
     {
+        float cooldown = GetEffectiveCooldown(skillIndex);
+        if (cooldown <= 0f)
+        {
+            return 0f;
+        }
+
+        return Mathf.Clamp01(GetCooldownRemaining(skillIndex) / cooldown);
+    }
+
+    public int GetSkillLevel(int skillIndex)
+    {
+        return _skillLevels != null && skillIndex >= 0 && skillIndex < _skillLevels.Length
+            ? _skillLevels[skillIndex]
+            : 1;
+    }
+
+    public int GetEffectiveDamage(int skillIndex)
+    {
+        SkillDataSO skill = GetSkillData(skillIndex);
+        if (skill == null)
+        {
+            return 0;
+        }
+
+        return Mathf.Max(0, skill.damage + (GetSkillLevel(skillIndex) - 1) * _damagePerLevel);
+    }
+
+    public float GetEffectiveCooldown(int skillIndex)
+    {
         SkillDataSO skill = GetSkillData(skillIndex);
         if (skill == null || skill.cooldown <= 0f)
         {
             return 0f;
         }
 
-        return Mathf.Clamp01(GetCooldownRemaining(skillIndex) / skill.cooldown);
+        float multiplier = 1f - _cooldownReductionPerLevel * (GetSkillLevel(skillIndex) - 1);
+        return Mathf.Max(0.05f, skill.cooldown * Mathf.Max(0.1f, multiplier));
+    }
+
+    // Trả về giá nâng cấp tiếp theo; 0 nghĩa là đã tối đa hoặc không hợp lệ.
+    public int GetUpgradeCost(int skillIndex)
+    {
+        if (GetSkillData(skillIndex) == null || GetSkillLevel(skillIndex) >= MaxSkillLevel)
+        {
+            return 0;
+        }
+
+        int costIndex = GetSkillLevel(skillIndex) - 1;
+        int[] costs = _upgradeCosts != null && _upgradeCosts.Length > 0 ? _upgradeCosts : DefaultUpgradeCosts;
+        return costs[Mathf.Clamp(costIndex, 0, costs.Length - 1)];
+    }
+
+    public bool TryUpgradeSkill(int skillIndex)
+    {
+        if (GetSkillData(skillIndex) == null || GetSkillLevel(skillIndex) >= MaxSkillLevel)
+        {
+            return false;
+        }
+
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameManager.GameState.Playing)
+        {
+            return false;
+        }
+
+        int cost = GetUpgradeCost(skillIndex);
+        if (cost <= 0 || !GameManager.Instance.SpendScore(cost))
+        {
+            return false;
+        }
+
+        _skillLevels[skillIndex]++;
+        OnSkillUpgraded?.Invoke(skillIndex, _skillLevels[skillIndex]);
+        return true;
     }
 
     public void ResetCooldowns()
@@ -162,7 +245,6 @@ public class PlayerSkillController : MonoBehaviour
 
     private void HandleSkill6Performed(InputAction.CallbackContext context)
     {
-        Debug.Log("Parry");
         CastSkillByName("Parry Shield");
     }
 
@@ -170,7 +252,6 @@ public class PlayerSkillController : MonoBehaviour
 
     public void CastSkill(int skillIndex)
     {
-        // Debug.Log($"[CastSkill] index={skillIndex}, cd={_cooldownTimers[skillIndex]}, prefab={_skills[skillIndex]?.skillPrefab}, spawn={_spawnPoint}");
         if (_skills == null || skillIndex < 0 || skillIndex >= _skills.Length) return;
         if (_cooldownTimers[skillIndex] > 0f) return;
 
@@ -178,13 +259,15 @@ public class PlayerSkillController : MonoBehaviour
         if (skill == null) return;
 
         float facingDir = (_playerController != null && !_playerController.IsFacingRight) ? -1f : 1f;
+        int damage = GetEffectiveDamage(skillIndex);
+        float cooldown = GetEffectiveCooldown(skillIndex);
 
         // Nhóm 5: Dash Attack
         if (skill.skillType == SkillType.DashAttack && _dashAttackSkill != null)
         {
             if (_dashAttackSkill.IsDashing) return;
-            StartCooldown(skillIndex, skill.cooldown);
-            _dashAttackSkill.Execute(facingDir, skill.damage);
+            StartCooldown(skillIndex, cooldown);
+            _dashAttackSkill.Execute(facingDir, damage);
             OnSkillCast?.Invoke(skillIndex, skill);
             return;
         }
@@ -193,7 +276,7 @@ public class PlayerSkillController : MonoBehaviour
         if (skill.skillType == SkillType.ParryShield && _parryShieldSkill != null)
         {
             if (_parryShieldSkill.IsBlocking) return;
-            StartCooldown(skillIndex, skill.cooldown);
+            StartCooldown(skillIndex, cooldown);
             _parryShieldSkill.Execute();
             OnSkillCast?.Invoke(skillIndex, skill);
             return;
@@ -202,7 +285,7 @@ public class PlayerSkillController : MonoBehaviour
         // Nhóm 1–4: Sinh Prefab
         if (skill.skillPrefab == null || _spawnPoint == null) return;
 
-        StartCooldown(skillIndex, skill.cooldown);
+        StartCooldown(skillIndex, cooldown);
 
         Vector3 spawnPos = _spawnPoint.position + new Vector3(skill.spawnOffset.x * facingDir, skill.spawnOffset.y, 0f);
         Transform parent = (skill.skillType == SkillType.AttachedMelee) ? transform : null;
@@ -217,11 +300,11 @@ public class PlayerSkillController : MonoBehaviour
         }
 
         if (instance.TryGetComponent<ProjectileSkill>(out var projectile))
-            projectile.Launch(facingDir, skill.damage);
+            projectile.Launch(facingDir, damage);
         else if (instance.TryGetComponent<SkillHitbox>(out var hitbox))
-            hitbox.Init(skill.damage);
+            hitbox.Init(damage);
         else if (instance.TryGetComponent<DotZoneSkill>(out var dotZone))
-            dotZone.Init(skill.damage, facingDir);
+            dotZone.Init(damage, facingDir);
 
         OnSkillCast?.Invoke(skillIndex, skill);
     }

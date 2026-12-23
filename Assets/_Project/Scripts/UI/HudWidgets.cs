@@ -28,6 +28,7 @@ public class HudWidgets
     public Text[] SkillEntryStatusTexts;
 
     public GameObject SkillPanel;
+    public Text SkillPanelFooterText;
     public GameObject PausePanel;
     public GameObject VictoryPanel;
     public Text VictoryStatsText;

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -25,6 +26,12 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Color _keyOwnedColor = new Color(0.95f, 0.78f, 0.38f);
 
     private const string SkillPanelActionName = "SkillPanel";
+    private const string SkillPanelFooterDefault = "1–6: nâng cấp · Tab để đóng";
+    private static readonly string[] UpgradeActionNames =
+    {
+        "UpgradeSkill1", "UpgradeSkill2", "UpgradeSkill3",
+        "UpgradeSkill4", "UpgradeSkill5", "UpgradeSkill6"
+    };
 
     private HudWidgets _widgets;
     private float _messageHideTime;
@@ -34,6 +41,9 @@ public class HUDController : MonoBehaviour
     private bool _subscribed;
     private bool _skillPanelVisible;
     private InputAction _skillPanelAction;
+    private InputAction[] _upgradeActions;
+    private Action<InputAction.CallbackContext>[] _upgradeHandlers;
+    private float _skillPanelFeedbackUntil;
 
     private float _healthTarget = 1f;
     private float _healthFill = 1f;
@@ -259,6 +269,7 @@ public class HUDController : MonoBehaviour
         }
 
         int skillCount = _playerSkillController.SkillCount;
+        int maxLevel = _playerSkillController.MaxSkillLevel;
         for (int i = 0; i < _widgets.SkillSlots.Length; i++)
         {
             SkillSlotUI slot = _widgets.SkillSlots[i];
@@ -269,18 +280,33 @@ public class HUDController : MonoBehaviour
 
             float remaining = i < skillCount ? _playerSkillController.GetCooldownRemaining(i) : 0f;
             float fraction = i < skillCount ? _playerSkillController.GetCooldownFraction(i) : 0f;
-            slot.Refresh(remaining, fraction);
+            int level = i < skillCount ? _playerSkillController.GetSkillLevel(i) : 1;
+            slot.Refresh(remaining, fraction, level, maxLevel);
         }
     }
 
     private void UpdateSkillPanel()
     {
-        if (!_skillPanelVisible || _playerSkillController == null || _widgets == null || _widgets.SkillEntryTexts == null)
+        if (!_skillPanelVisible || _playerSkillController == null || _widgets == null)
+        {
+            return;
+        }
+
+        if (_widgets.SkillPanelFooterText != null && _skillPanelFeedbackUntil > 0f &&
+            Time.unscaledTime >= _skillPanelFeedbackUntil)
+        {
+            _skillPanelFeedbackUntil = 0f;
+            _widgets.SkillPanelFooterText.text = SkillPanelFooterDefault;
+            _widgets.SkillPanelFooterText.color = HudTheme.TextMuted;
+        }
+
+        if (_widgets.SkillEntryTexts == null)
         {
             return;
         }
 
         int skillCount = _playerSkillController.SkillCount;
+        int maxLevel = _playerSkillController.MaxSkillLevel;
         for (int i = 0; i < _widgets.SkillEntryTexts.Length; i++)
         {
             Text entry = _widgets.SkillEntryTexts[i];
@@ -297,7 +323,11 @@ public class HUDController : MonoBehaviour
 
             SkillDataSO data = _playerSkillController.GetSkillData(i);
             float remaining = _playerSkillController.GetCooldownRemaining(i);
-            entry.text = SkillDisplay.GetCardText(i, data, remaining);
+            entry.text = SkillDisplay.GetCardText(i, data, remaining,
+                _playerSkillController.GetSkillLevel(i), maxLevel,
+                _playerSkillController.GetUpgradeCost(i),
+                _playerSkillController.GetEffectiveDamage(i),
+                _playerSkillController.GetEffectiveCooldown(i));
         }
     }
 
@@ -525,6 +555,24 @@ public class HUDController : MonoBehaviour
         }
 
         _skillPanelAction.performed += OnSkillPanelPerformed;
+
+        _upgradeActions = new InputAction[UpgradeActionNames.Length];
+        _upgradeHandlers = new Action<InputAction.CallbackContext>[UpgradeActionNames.Length];
+        for (int i = 0; i < UpgradeActionNames.Length; i++)
+        {
+            InputAction action = _playerInput.actions.FindAction(UpgradeActionNames[i], false);
+            if (action == null)
+            {
+                Debug.LogWarning($"HUDController: thiếu action {UpgradeActionNames[i]} trong PlayerInput actions.", this);
+                continue;
+            }
+
+            int skillIndex = i;
+            Action<InputAction.CallbackContext> handler = context => OnUpgradePerformed(skillIndex);
+            _upgradeActions[i] = action;
+            _upgradeHandlers[i] = handler;
+            action.performed += handler;
+        }
     }
 
     private void UnsubscribeSkillActions()
@@ -534,6 +582,73 @@ public class HUDController : MonoBehaviour
             _skillPanelAction.performed -= OnSkillPanelPerformed;
             _skillPanelAction = null;
         }
+
+        if (_upgradeActions != null)
+        {
+            for (int i = 0; i < _upgradeActions.Length; i++)
+            {
+                if (_upgradeActions[i] != null && _upgradeHandlers[i] != null)
+                {
+                    _upgradeActions[i].performed -= _upgradeHandlers[i];
+                }
+
+                _upgradeActions[i] = null;
+                _upgradeHandlers[i] = null;
+            }
+
+            _upgradeActions = null;
+            _upgradeHandlers = null;
+        }
+    }
+
+    private void OnUpgradePerformed(int skillIndex)
+    {
+        if (!_skillPanelVisible || _playerSkillController == null)
+        {
+            return;
+        }
+
+        if (_gameManager != null && _gameManager.CurrentState != GameManager.GameState.Playing)
+        {
+            return;
+        }
+
+        if (_playerSkillController.GetSkillData(skillIndex) == null)
+        {
+            return;
+        }
+
+        int level = _playerSkillController.GetSkillLevel(skillIndex);
+        int maxLevel = _playerSkillController.MaxSkillLevel;
+        string skillName = SkillDisplay.GetName(skillIndex);
+
+        if (level >= maxLevel)
+        {
+            ShowSkillPanelFeedback($"{skillName} đã đạt cấp tối đa");
+            return;
+        }
+
+        int cost = _playerSkillController.GetUpgradeCost(skillIndex);
+        if (_playerSkillController.TryUpgradeSkill(skillIndex))
+        {
+            ShowSkillPanelFeedback($"Đã nâng {skillName} lên Lv.{level + 1}");
+        }
+        else
+        {
+            ShowSkillPanelFeedback($"Không đủ xu! Cần {cost} xu");
+        }
+    }
+
+    private void ShowSkillPanelFeedback(string message)
+    {
+        if (_widgets == null || _widgets.SkillPanelFooterText == null)
+        {
+            return;
+        }
+
+        _widgets.SkillPanelFooterText.text = message;
+        _widgets.SkillPanelFooterText.color = HudTheme.Gold;
+        _skillPanelFeedbackUntil = Time.unscaledTime + 1.8f;
     }
 
     private void OnSkillPanelPerformed(InputAction.CallbackContext context)
@@ -549,6 +664,16 @@ public class HUDController : MonoBehaviour
     private void SetSkillPanelVisible(bool visible)
     {
         _skillPanelVisible = visible;
+
+        if (!visible)
+        {
+            _skillPanelFeedbackUntil = 0f;
+            if (_widgets != null && _widgets.SkillPanelFooterText != null)
+            {
+                _widgets.SkillPanelFooterText.text = SkillPanelFooterDefault;
+                _widgets.SkillPanelFooterText.color = HudTheme.TextMuted;
+            }
+        }
 
         if (_widgets != null && _widgets.SkillPanel != null && _widgets.SkillPanel.activeSelf != visible)
         {

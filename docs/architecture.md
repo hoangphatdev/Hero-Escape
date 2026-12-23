@@ -61,9 +61,10 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 
 ### 3.2 Hệ thống kỹ năng Player (`Gameplay/Player/PlayerSkillController.cs` + `Skills/`)
 
-- **Kiến trúc data-driven**: mỗi kỹ năng là 1 `SkillDataSO` (`Skills/Data/SkillDataSO.cs`) gồm `skillName`, `skillType`, `damage`, `cooldown`, `spawnOffset`, `skillPrefab`; asset dữ liệu ở `Assets/_Project/Data/Skills/`, prefab đòn/hiệu ứng ở `Assets/_Project/Prefabs/PlayerSkills/`.
+- **Kiến trúc data-driven**: mỗi kỹ năng là 1 `SkillDataSO` (`Skills/Data/SkillDataSO.cs`) gồm `skillName`, `skillType`, `damage`, `cooldown`, `spawnOffset`, `skillPrefab`; asset dữ liệu ở `Assets/_Project/Data/Player/Skills/`, prefab đòn/hiệu ứng ở `Assets/_Project/Prefabs/PlayerSkills/`.
 - **`SkillType`** (6 nhóm): `AttachedMelee`, `Projectile`, `AoeBurst`, `DotZone`, `DashAttack`, `ParryShield`.
 - **`PlayerSkillController`** trên Player: serialize `_skills[6]`, `_spawnPoint`, các điểm top/center/bottom (dự phòng); đọc action `Skill1..Skill6` từ `PlayerInput` trong `OnEnable`/`OnDisable`; mỗi action gọi `CastSkillByName("<tên skill>")` (J=Basic Slash, K=Dash Attack, L=Aoe Burst, U=Projectile, I=Dot Zone, O=Parry Shield). Cooldown chạy theo index trong `Update`; API cho HUD: `SkillCount`, `GetSkillData(i)`, `GetCooldownRemaining(i)`, `GetCooldownFraction(i)`; event `OnSkillCooldownStarted(int,float)`, `OnSkillCast(int,SkillDataSO)`, `OnBasicSlashPerformed`.
+- **Nâng cấp kỹ năng (M29)**: `PlayerSkillController` giữ `_skillLevels[]` runtime (khởi tạo Lv.1 trong `Awake`, reset khi reload màn, giữ khi chết/hồi sinh) và config `_maxSkillLevel=3`, `_upgradeCosts={3,6}`, `_damagePerLevel=1`, `_cooldownReductionPerLevel=0.1`. Không sửa `SkillDataSO` gốc: `GetEffectiveDamage(i)` = base + (Lv−1), `GetEffectiveCooldown(i)` = base × (1 − 0.1×(Lv−1)); `CastSkill` dùng 2 giá trị hiệu dụng này. `TryUpgradeSkill(i)` kiểm tra state `Playing`, trừ xu qua `GameManager.SpendScore(cost)`, tăng cấp và phát `OnSkillUpgraded(i, level)`; API khác: `GetSkillLevel`, `GetUpgradeCost`, `MaxSkillLevel`.
 - **`CastSkill(index)`**: bỏ qua khi đang cooldown; xác định hướng mặt từ `PlayerController.IsFacingRight`; `DashAttack` → `DashAttackSkill.Execute(dir, damage)`; `ParryShield` → `ParryShieldSkill.Execute()`; các loại còn lại instantiate `skillPrefab` tại `_spawnPoint + spawnOffset * facing` (AttachedMelee parent vào Player), lật scale theo hướng rồi gọi `Init`/`Launch` cho behavior tương ứng.
 - **Behavior components** (`Skills/Behaviors/`):
   - `SkillHitbox`: trigger layer Enemy, `HashSet<IDamageable>` chống trùng, `Init(damage)`, auto-destroy 0.5s; hỗ trợ animation event `EnableHitbox`/`DisableHitbox`/`OnSkillFinished` (Basic Slash, Aoe Burst).
@@ -71,8 +72,8 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `DotZoneSkill`: vùng trigger gây damage lặp theo `_tickInterval` cho từng `IDamageable`, tồn tại `_duration`, có thể trôi (`_moveSpeed`) (Vùng lửa).
   - `DashAttackSkill`: lướt `_dashSpeed` trong `_dashDuration`, tắt gravity, quét `OverlapCircleAll` layer Enemy mỗi `FixedUpdate`, mỗi enemy nhận damage 1 lần; khôi phục gravity/vận tốc khi hết.
   - `ParryShieldSkill`: bật khiên `_activeDuration` (perfect window `_perfectParryWindow`), quét projectile layer để phản đòn (đảo vận tốc/scale, đổi layer nếu có `PlayerProjectile`); expose `IsBlocking`/`IsPerfectParry`.
-- **6 kỹ năng hiện có** (`Data/Skills` → prefab): Basic Slash (J, melee gắn người, damage 1, cd 0.35s); Dash Attack (K, damage 2, cd 1.5s, chạy trên Player); Aoe Burst (L, damage 3, cd 1s); Projectile (U, damage 3, cd 1s); Dot Zone (I, damage 1/tick, cd 1s, `spawnOffset=(5,-0.729)`); Parry Shield (O, damage 5 khai báo, cd 1s).
-- **HUD**: `HUDController` đọc `PlayerSkillController` để vẽ 6 ô `SkillSlotUI` (cooldown radial + số giây + viền) và panel `Tab` 6 entry (`SkillDisplay` format tên/sát thương/cooldown); panel hiện **chỉ để xem**, nâng cấp bằng xu chưa nối lại.
+- **6 kỹ năng hiện có** (`Data/Player/Skills` → prefab): Basic Slash (J, melee gắn người, damage 1, cd 0.35s); Dash Attack (K, damage 2, cd 1.5s, chạy trên Player); Aoe Burst (L, damage 3, cd 1s); Projectile (U, damage 3, cd 1s); Dot Zone (I, damage 1/tick, cd 1s, `spawnOffset=(5,-0.729)`); Parry Shield (O, damage 5 khai báo, cd 1s).
+- **HUD**: `HUDController` đọc `PlayerSkillController` để vẽ 6 ô `SkillSlotUI` (cooldown radial + số giây + viền + `Lv.x`/`MAX`) và panel `Tab` 6 entry (`SkillDisplay` format cấp, sát thương/cooldown hiệu dụng, trạng thái, giá nâng cấp + phím). Panel nâng cấp bằng phím `1–6`; footer báo kết quả (đã nâng / không đủ xu / tối đa) 1.8s rồi trả về hint mặc định.
 - **Ghi chú migration**: `PlayerCombat`, `PlayerSkills`, `Skill1Hitbox` đã bị xoá; `PlayerHealth` và `GameManager` đã chuyển sang `PlayerSkillController`; `SkillInfo`/`CombatDamageQuery` còn trong repo nhưng chưa dùng (xem `PROGRESS.md`).
 
 ### 3.3 PlayerHealth (`Gameplay/Player/PlayerHealth.cs`, implement `IDamageable`)
@@ -168,8 +169,8 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `Coin Pill`/`Key Pill` (góc trên phải): icon + số xu (pop scale khi tăng), trạng thái chìa khoá đổi màu; `Timer Text` mm:ss.
   - `Message Toast` (trên giữa): fade in/out bằng `CanvasGroup`; "Cần chìa khóa!" 2s, tutorial 2.5s, `VICTORY!` vĩnh viễn nếu thiếu Victory Panel.
   - `Hint Text` (dưới phải): `Tab: kỹ năng · Esc: tạm dừng`.
-- **Skill Bar (`SkillSlotUI`, M18 → M28)**: 6 ô 64x64 trong thanh 470x92 ở giữa dưới màn (`Skill Slot J/K/L/U/I/O`). Mỗi ô: icon procedural theo loại, `Cooldown Overlay` (`Image` Filled Radial360, đen alpha 0.78), `Cooldown Text`, `Key Badge` (J/K/L/U/I/O); viền pulse khi sẵn sàng, xám khi cooldown. HUD cập nhật mỗi frame từ `PlayerSkillController` (`GetCooldownRemaining/GetCooldownFraction`).
-- **Skill Codex (Tab, M9 → M28)**: panel 1180x780, title `KỸ NĂNG`, 6 card 2 cột × 3 hàng (icon, tên, key, sát thương/cooldown/trạng thái qua `SkillDisplay.GetCardText`), footer `Tab để đóng`; mặc định ẩn, toggle action `SkillPanel` khi `Playing`, tự ẩn khi Paused/Victory. Panel **chỉ để xem**, không còn nâng cấp bằng phím `1/2/3`.
+- **Skill Bar (`SkillSlotUI`, M18 → M29)**: 6 ô 64x64 trong thanh 470x92 ở giữa dưới màn (`Skill Slot J/K/L/U/I/O`). Mỗi ô: icon procedural theo loại, `Cooldown Overlay` (`Image` Filled Radial360, đen alpha 0.78), `Cooldown Text`, `Key Badge` (J/K/L/U/I/O), `Level Text` (`Lv.x`, vàng khi `MAX`); viền pulse khi sẵn sàng, xám khi cooldown. HUD cập nhật mỗi frame từ `PlayerSkillController` (`GetCooldownRemaining/GetCooldownFraction/GetSkillLevel`).
+- **Skill Codex (Tab, M9 → M29)**: panel 1180x780, title `KỸ NĂNG`, 6 card 2 cột × 3 hàng (icon, tên, key, text `Lv.x/3 · Sát thương · Cooldown` + trạng thái + giá nâng cấp/phím qua `SkillDisplay.GetCardText`), footer động (`1–6: nâng cấp · Tab để đóng`); mặc định ẩn, toggle action `SkillPanel` khi `Playing`, tự ẩn khi Paused/Victory. Trong panel, `HUDController` subscribe `UpgradeSkill1..6` (phím `1–6`) → `PlayerSkillController.TryUpgradeSkill(i)`; bỏ qua khi panel đóng hoặc state khác `Playing`.
 - **Khởi tạo UI (M27 → M28)**: `[RuntimeInitializeOnLoadMethod(AfterSceneLoad)] Bootstrap` tạo `HUD Canvas` nếu scene có `GameManager` và chưa có `HUDController`; `Awake` fallback tìm reference rồi gọi `RpgHUDBuilder.Build(transform)` (scene `Level01` không chứa HUD Canvas).
 - **Pause Panel (M8 → M28)**: GameObject con phủ toàn màn (`Image` đen alpha 0.74) chứa `Pause Title` ("TẠM DỪNG", 72pt, vàng), `Pause Hint` ("W/S chọn · Enter xác nhận", 20pt) và `PauseMenuController` (tự dựng 4 nút: Tiếp tục/Chơi lại/Cài đặt/Về Menu dùng sprite rounded + theme; tự tạo `EventSystem` + `InputSystemUIInputModule`). Mặc định ẩn; HUD bật/tắt theo state.
 - **Victory Panel (M23 → M28)**: phủ toàn màn (`Image` đen alpha 0.84), mặc định ẩn. Chứa `Victory Title` ("CHIẾN THẮNG", 84pt, vàng), subtitle, card thống kê (`Victory Stats` 32pt: `Xu`, `Số lần chết`, `Thời gian mm:ss` từ `GameManager.Score/DeathCount/LevelElapsedTime`) và hint ("R: chơi lại · M: về Menu"). `HUDController.HandleVictory` bật panel, xoá message và ẩn hint góc; state khác Victory thì tắt panel.
@@ -195,7 +196,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
   - `SkillPanel` (Button): Tab.
   - `ReturnToMenu` (Button): M — chỉ xử lý khi Victory.
   - `Skill1..Skill6` (Button): J / K / L / U / I / O — 6 kỹ năng Player (M27, thay cho `Attack`/`Dash`/`Ultimate` cũ).
-  - `UpgradeSkill1/2/3` (Button): 1/2/3 — còn trong asset nhưng chưa dùng sau refactor M27 (nâng cấp bằng xu tạm gỡ).
+  - `UpgradeSkill1..6` (Button): 1/2/3/4/5/6 — nâng cấp 6 kỹ năng khi panel Tab đang mở (M29).
 - `PlayerInput` trên Player: Actions = asset trên, Default Map = `Player`, Behavior = **Invoke C# Events**.
 
 ### 3.10 Game feel & feedback (`Utilities/`, M13)
@@ -254,7 +255,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 | ----------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Player (movement) | đứng/chạy, bay lên, rơi                                      | input Move; grounded; Space; hết coyote/buffer                              | Có Animator cho sprite samurai (Idle/Run/Attack) qua `PlayerAnimationController`                            |
 | Player (health)   | Sống, Bất tử tạm thời, Chết→Respawn                        | nhận damage; hết invuln; HP=0/kill                                         | Invuln 1s sau hit                                                                                            |
-| Player (skills)   | Sẵn sàng / cooldown từng kỹ năng, đang dash, đang parry | J/K/L/U/I/O; hết cooldown; dash/parry kết thúc                            | 6 kỹ năng data-driven (`SkillDataSO`); panel Tab chỉ xem                                              |
+| Player (skills)   | Sẵn sàng / cooldown từng kỹ năng, đang dash, đang parry | J/K/L/U/I/O; hết cooldown; dash/parry kết thúc; 1–6 nâng cấp trong panel Tab | 6 kỹ năng data-driven (`SkillDataSO`) + cấp nâng runtime Lv.1–3                                         |
 | Enemy Orc         | Patrol, Chase, Attack, Hurt, Dead                                 | thấy player trong range; ở gần; nhận damage; HP=0                        | 3 instance trong màn                                                                                        |
 | Enemy Slime       | Idle/hop, Hurt, Dead                                              | hop theo nhịp; thấy player → nhảy về phía player; contact damage; HP=0 | 2 instance; HP 2; không rơi mép nền                                                                      |
 | GameManager       | Playing, Paused, Victory                                          | Esc toggle pause; ExitDoor + có key; R reload                               | Victory khóa player + enemy; Pause đặt timeScale 0 và khóa player + enemy; R reload luôn được phép |
@@ -315,11 +316,11 @@ Level01.unity
 ```
 
 - **Prefab**: `Enemy.prefab`, `Coin.prefab`, `HealthPickup.prefab`, `KeyPickup.prefab` (Player, Checkpoint, ExitDoor, Hazard để trực tiếp trong scene; `Player.prefab` làm sau nếu cần).
-- **Assets**: `Assets/_Project/Sprites/Placeholder/` (sprite vuông màu, tile), `Assets/_Project/Prefabs/` (+ `PlayerSkills/` chứa 6 prefab kỹ năng), `Assets/_Project/Data/Skills/` (6 `SkillDataSO`), `Assets/_Project/Scenes/Level01.unity`, `Assets/_Project/Input/PlayerInput.inputactions`.
+- **Assets**: `Assets/_Project/Sprites/Placeholder/` (sprite vuông màu, tile), `Assets/_Project/Prefabs/` (+ `PlayerSkills/` chứa 6 prefab kỹ năng), `Assets/_Project/Data/Player/Skills/` (6 `SkillDataSO`), `Assets/_Project/Scenes/Level01.unity`, `Assets/_Project/Input/PlayerInput.inputactions`.
 
 ## 7. Giao tiếp & dữ liệu
 
-- **ScriptableObject**: `SkillDataSO` cho dữ liệu 6 kỹ năng Player (M27, asset ở `Assets/_Project/Data/Skills/`); các thông số khác vẫn để `[SerializeField] private` trên component, tune trong Inspector.
+- **ScriptableObject**: `SkillDataSO` cho dữ liệu 6 kỹ năng Player (M27, asset ở `Assets/_Project/Data/Player/Skills/`); các thông số khác vẫn để `[SerializeField] private` trên component, tune trong Inspector.
 - **Event C#** cho HUD và GameManager; subscribe/unsubscribe đúng vòng đời.
 - **Singleton**: `GameManager`, `AudioManager`, `CombatFeedback`, `SceneFader`, `PlayerAnimationController` (đều reset an toàn với domain reload).
 - **Không** `FindObjectOfType`/`Find` trong Update; reference serialize trong Inspector hoặc lấy một lần lúc `Start`.
