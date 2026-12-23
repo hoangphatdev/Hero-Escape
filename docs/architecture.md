@@ -130,6 +130,19 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **`RockProjectile`** tự dựng object runtime: `SpriteRenderer` (sprite trắng 1x1 tạo từ texture, màu xám đá, sorting 8), `CircleCollider2D` trigger, `Rigidbody2D` Dynamic gravity `1.4`, `Continuous`. Bay theo parabol; `OnTriggerEnter2D` gây `_damage=1` cho `PlayerHealth` hoặc tự hủy khi chạm layer Ground; tự hủy sau `_lifetime=5s`/rơi dưới `-10`. `Spawn(position, velocity, damage, groundLayer, lifetime, size, color)` là factory.
 - Không dùng object pool (số rock nhỏ); khi có projectile system đầy đủ sẽ thay bằng pool.
 
+### 3.4e BossController + BossHealthBarUI (`Gameplay/Enemy/BossController.cs`, `UI/BossHealthBarUI.cs`, M31)
+
+- **`BossController`** (gắn trên `Boss.prefab`, yêu cầu `Rigidbody2D` + `BoxCollider2D` + `EnemyHealth`): FSM `Idle/Chase/ChargeWindup/Charge/ChargeRecover/ThrowWindup/PhaseTransition/Hurt/Dead`.
+  - HP 20 (`EnemyHealth._maxHealth`); phase 2 khi HP ≤ 50%: `_phaseTwoSpeedMultiplier=1.3`, `_phaseTwoCooldownMultiplier=0.6`, khựng 0.6s chuyển phase.
+  - **Chase**: `_chaseSpeed=2.2`, kiểm tra tường/mép nền như Orc; `_leashRange=8` quanh vị trí đặt để boss không bị kéo đi hết màn.
+  - **Charge**: trong khoảng `0.5..6.5`, windup 0.45s → lao `11` units/s trong 0.45s (gây 2 sát thương khi cách Player ≤ 1.1), hồi 0.7s, cooldown 3.5s; có super armor khi windup/lao.
+  - **Throw**: trong khoảng `4.5..9`, windup 0.4s → `RockProjectile.Spawn` (damage 2, cooldown 2.8s).
+  - **Hurt/Dead**: khựng 0.18s + knockback 1.5, tối đa mỗi 0.9s (chống stun-lock); chết thì tắt collider/rigidbody và destroy sau 1.2s.
+  - Static `IsAnyBossAlive` + event `OnBossDefeated` (reset ở `SubsystemRegistration`) cho `ExitDoor`.
+- **`BossHealthBarUI`** (gắn trên boss): tự dựng Canvas Screen Space Overlay riêng (sorting -1, reference 1920x1080), thanh máu 760x28 trên đỉnh màn hình + tên boss; fade theo khoảng cách (`_showRange=14`), đổi hậu tố ở phase 2, ẩn khi boss chết. Không cần setup trong scene.
+- **ExitDoor**: nếu `BossController.IsAnyBossAlive` → nháy đỏ, gọi `GameManager.NotifyBossGateAttempt()` (HUD hiện "Hạ boss trước!") và không mở; chỉ thắng khi boss đã chết **và** có chìa khoá.
+- **Scene**: `Boss` (instance của `Boss.prefab`) dưới root `Enemies`, tại `(51, 1.3, 0)` trong `Level01`.
+
 ### 3.5 Level & interactables (`Gameplay/Level/`)
 
 - **Tilemap**: `Grid` → `Tilemap_Ground` (TilemapRenderer sortingOrder -10 + TilemapCollider2D compositeOperation Merge + CompositeCollider2D Polygons + Rigidbody2D Static), layer Ground, tag Ground. Placeholder tile asset `Assets/_Project/Tilemaps/GroundTile.asset` (Tile, ColliderType Grid) tạo từ `GroundTile.png`.
@@ -145,6 +158,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 - **ExitDoor.cs**: `BoxCollider2D` trigger 1x2 tại `(54, 1)`; đổi màu xanh khi có key (`OnKeyChanged`), `OnTriggerEnter2D` với Player:
   - Nếu `GameManager.HasKey` → pulse mở cửa + `GameManager.Win()`.
   - Nếu chưa có key → nháy đỏ + `GameManager.NotifyLockedDoorAttempt()` (HUD hiện "Cần chìa khóa!"); player vẫn đi qua được, không chặn `[ASSUMPTION]`.
+  - Nếu boss trong màn còn sống (`BossController.IsAnyBossAlive`) → nháy đỏ + `GameManager.NotifyBossGateAttempt()` (HUD hiện "Hạ boss trước!"); cửa chỉ mở khi boss chết và có chìa khoá (M31).
 
 ### 3.6 GameManager (`Core/GameManager.cs`)
 
@@ -269,6 +283,7 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 | Player (skills)   | Sẵn sàng / cooldown từng kỹ năng, đang dash, đang parry | J/K/L/U/I/O; hết cooldown; dash/parry kết thúc; 1–6 nâng cấp trong panel Tab | 6 kỹ năng data-driven (`SkillDataSO`) + cấp nâng runtime Lv.1–3                                         |
 | Enemy Orc         | Patrol, Chase, Attack, Hurt, Dead                                 | thấy player trong range; ở gần; nhận damage; HP=0                        | 3 instance trong màn                                                                                        |
 | Enemy Slime       | Idle/hop, Hurt, Dead                                              | hop theo nhịp; thấy player → nhảy về phía player; contact damage; HP=0 | 2 instance; HP 2; không rơi mép nền                                                                      |
+| Boss              | Idle, Chase, ChargeWindup, Charge, ChargeRecover, ThrowWindup, PhaseTransition, Hurt, Dead | thấy player trong 9 units; gần → lao húc, xa → ném đá; HP ≤ 50% → phase 2; HP=0 | 1 instance dưới `Enemies`, HP 20, thanh máu lớn trên HUD |
 | GameManager       | Playing, Paused, Victory                                          | Esc toggle pause; ExitDoor + có key; R reload                               | Victory khóa player + enemy; Pause đặt timeScale 0 và khóa player + enemy; R reload luôn được phép |
 
 ## 5. Layer / Tag / Physics
@@ -318,7 +333,7 @@ Level01.unity
 │   │   ├── SpawnPoint
 │   │   ├── PlayerTopPosition / PlayerCenterPosition / PlayerBottomPosition
 │   │   └── ShieldVfx
-│   └── Enemies (3 Orc + 2 Slime prefab instances)
+│   └── Enemies (3 Orc + 2 Slime + 1 Boss prefab instances)
 └── Pickups                      (root chứa 13 prefab instance)
     ├── Coin_1..Coin_10          (Coin.prefab; 2 coin ở khu bí mật)
     ├── HealthPickup             (HealthPickup.prefab, tại 16,1)
@@ -326,7 +341,7 @@ Level01.unity
     └── KeyPickup                (KeyPickup.prefab, tại 37.2,2.8)
 ```
 
-- **Prefab**: `Enemy.prefab`, `Coin.prefab`, `HealthPickup.prefab`, `KeyPickup.prefab` (Player, Checkpoint, ExitDoor, Hazard để trực tiếp trong scene; `Player.prefab` làm sau nếu cần).
+- **Prefab**: `Enemy.prefab`, `Boss.prefab`, `Coin.prefab`, `HealthPickup.prefab`, `KeyPickup.prefab` (Player, Checkpoint, ExitDoor, Hazard để trực tiếp trong scene; `Player.prefab` làm sau nếu cần).
 - **Assets**: `Assets/_Project/Sprites/Placeholder/` (sprite vuông màu, tile), `Assets/_Project/Prefabs/` (+ `PlayerSkills/` chứa 6 prefab kỹ năng), `Assets/_Project/Data/Player/Skills/` (6 `SkillDataSO`), `Assets/_Project/Scenes/Level01.unity`, `Assets/_Project/Input/PlayerInput.inputactions`.
 
 ## 7. Giao tiếp & dữ liệu

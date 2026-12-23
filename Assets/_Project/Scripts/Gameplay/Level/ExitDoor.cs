@@ -37,8 +37,10 @@ public class ExitDoor : MonoBehaviour
         // Đăng ký ở Start (sau Awake của GameManager) để không lỡ event OnKeyChanged khi load save.
         GameManager.Instance.OnKeyChanged -= HandleKeyChanged;
         GameManager.Instance.OnKeyChanged += HandleKeyChanged;
+        BossController.OnBossDefeated -= HandleBossDefeated;
+        BossController.OnBossDefeated += HandleBossDefeated;
 
-        if (GameManager.Instance.HasKey)
+        if (GameManager.Instance.HasKey && !BossController.IsAnyBossAlive)
         {
             SetColor(_unlockedColor);
         }
@@ -50,6 +52,8 @@ public class ExitDoor : MonoBehaviour
         {
             GameManager.Instance.OnKeyChanged -= HandleKeyChanged;
         }
+
+        BossController.OnBossDefeated -= HandleBossDefeated;
 
         if (_feedbackRoutine != null)
         {
@@ -76,6 +80,14 @@ public class ExitDoor : MonoBehaviour
             return;
         }
 
+        if (BossController.IsAnyBossAlive)
+        {
+            StartFeedback(LockedFeedbackRoutine());
+            GameManager.Instance.NotifyBossGateAttempt();
+            AudioManager.Instance?.PlayLocked();
+            return;
+        }
+
         if (GameManager.Instance.HasKey)
         {
             if (_victoryTriggered)
@@ -97,7 +109,15 @@ public class ExitDoor : MonoBehaviour
 
     private void HandleKeyChanged(bool hasKey)
     {
-        if (hasKey)
+        if (hasKey && !BossController.IsAnyBossAlive)
+        {
+            SetColor(_unlockedColor);
+        }
+    }
+
+    private void HandleBossDefeated()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.HasKey)
         {
             SetColor(_unlockedColor);
         }
@@ -118,7 +138,9 @@ public class ExitDoor : MonoBehaviour
         SetColor(_lockedFlashColor);
         yield return new WaitForSeconds(Mathf.Max(0.01f, _flashDuration));
 
-        Color current = GameManager.Instance != null && GameManager.Instance.HasKey ? _unlockedColor : _baseColor;
+        Color current = GameManager.Instance != null && GameManager.Instance.HasKey && !BossController.IsAnyBossAlive
+            ? _unlockedColor
+            : _baseColor;
         SetColor(current);
         _feedbackRoutine = null;
     }

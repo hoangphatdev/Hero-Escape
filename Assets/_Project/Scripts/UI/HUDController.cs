@@ -14,6 +14,7 @@ public class HUDController : MonoBehaviour
 
     [Header("Messages")]
     [SerializeField] private string _lockedDoorMessage = "Cần chìa khóa!";
+    [SerializeField] private string _bossGateMessage = "Hạ boss trước!";
     [SerializeField] private string _victoryMessage = "VICTORY!";
     [SerializeField] private string _controlsHint = "Tab: kỹ năng · Esc: tạm dừng";
     [SerializeField] private float _messageDuration = 2f;
@@ -350,6 +351,7 @@ public class HUDController : MonoBehaviour
             _gameManager.OnStateChanged += HandleStateChanged;
             _gameManager.OnVictory += HandleVictory;
             _gameManager.OnLockedDoorAttempt += HandleLockedDoorAttempt;
+            _gameManager.OnBossGateAttempt += HandleBossGateAttempt;
         }
 
         _subscribed = true;
@@ -374,6 +376,7 @@ public class HUDController : MonoBehaviour
             _gameManager.OnStateChanged -= HandleStateChanged;
             _gameManager.OnVictory -= HandleVictory;
             _gameManager.OnLockedDoorAttempt -= HandleLockedDoorAttempt;
+            _gameManager.OnBossGateAttempt -= HandleBossGateAttempt;
         }
 
         _subscribed = false;
@@ -470,6 +473,11 @@ public class HUDController : MonoBehaviour
     private void HandleLockedDoorAttempt()
     {
         ShowMessage(_lockedDoorMessage, _messageDuration);
+    }
+
+    private void HandleBossGateAttempt()
+    {
+        ShowMessage(_bossGateMessage, _messageDuration);
     }
 
     private void HandleVictory()

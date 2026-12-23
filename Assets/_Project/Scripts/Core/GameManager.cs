@@ -35,6 +35,7 @@ public class GameManager : MonoBehaviour
     public event Action<GameState> OnStateChanged;
     public event Action OnVictory;
     public event Action OnLockedDoorAttempt;
+    public event Action OnBossGateAttempt;
 
     private const string RestartActionName = "RestartLevel";
     private const string PauseActionName = "Pause";
@@ -279,6 +280,16 @@ public class GameManager : MonoBehaviour
         OnLockedDoorAttempt?.Invoke();
     }
 
+    public void NotifyBossGateAttempt()
+    {
+        if (CurrentState != GameState.Playing)
+        {
+            return;
+        }
+
+        OnBossGateAttempt?.Invoke();
+    }
+
     public void Win()
     {
         if (CurrentState != GameState.Playing)
@@ -461,6 +472,16 @@ public class GameManager : MonoBehaviour
                 slimes[i].enabled = false;
             }
         }
+
+        BossController[] bosses = FindObjectsByType<BossController>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < bosses.Length; i++)
+        {
+            if (bosses[i] != null && bosses[i].enabled)
+            {
+                _pausedEnemies.Add(bosses[i]);
+                bosses[i].enabled = false;
+            }
+        }
     }
 
     private void UnfreezeEnemiesForResume()
@@ -500,6 +521,18 @@ public class GameManager : MonoBehaviour
 
             StopEnemyBody(slimes[i].GetComponent<Rigidbody2D>());
             slimes[i].enabled = false;
+        }
+
+        BossController[] bosses = FindObjectsByType<BossController>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < bosses.Length; i++)
+        {
+            if (bosses[i] == null)
+            {
+                continue;
+            }
+
+            StopEnemyBody(bosses[i].GetComponent<Rigidbody2D>());
+            bosses[i].enabled = false;
         }
     }
 

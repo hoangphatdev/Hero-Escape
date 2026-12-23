@@ -89,7 +89,7 @@
   - Hành vi: nhảy từng đợt (hop) tuần tra; khi phát hiện Player trong ~5 units cùng tầm cao thì nhảy về phía Player với nhịp nhanh hơn; kiểm tra mép nền/tường nên không rơi khỏi platform; chạm vào Player gây 1 sát thương (cooldown 1s); trúng đòn bị khựng + knockback; HP ≤ 0 thì biến mất.
   - Hiện có **2 con Slime** trong màn (nửa đầu và đoạn cuối).
 - **Thanh máu trên đầu enemy (M20)**: mỗi Orc/Slime có thanh máu nhỏ ngay trên collider; đầy → rỗng và xanh lá → đỏ theo HP, tự ẩn khi quái chết.
-- Chưa có boss trong bản hiện tại.
+- **Boss "Trùm" (M31)**: HP 20, 2 phase (phase 2 khi HP ≤ 50%: nhanh hơn, cooldown ngắn hơn). Hành vi: đuổi Player, lao húc khi gần (2 sát thương) và ném đá khi xa (2 sát thương); có super armor khi lao, chống stun-lock và bị giới hạn trong đấu trường quanh vị trí đặt. Đặt gần cửa thoát (x≈51 trong `Level01`); cửa thoát chỉ mở khi boss đã chết **và** Player có chìa khoá. Thanh máu lớn hiển thị trên đỉnh màn hình.
 
 ### 5.4 Level & bẫy
 
@@ -106,7 +106,7 @@
   - 1 chìa khóa (bắt buộc để mở cửa thoát).
   - 1 cửa thoát (Exit Door): nếu có chìa khóa, chạm vào → Victory; nếu chưa có → hiện thông báo "Cần chìa khóa" và không thắng. Cửa đổi màu khi có chìa khóa, nháy đỏ khi chạm lúc còn khóa, pulse khi mở.
 - **Địa hình & nhịp độ**: one-way platform (nhảy xuyên từ dưới lên) ở khu gai/hố/khu bí mật; moving platform (M19) đi lại giữa 2 điểm ở hố 1 và hố 2, mang Player theo cả trục ngang lẫn dọc; khu bí mật trên checkpoint (chuỗi platform dẫn lên ledge có thưởng); tutorial hint theo khu vực (di chuyển → nhảy → combat → kỹ năng/pause → đoạn cuối).
-- Ngoài phạm vi hiện tại: cửa khóa nhiều loại, projectile/boss.
+- Ngoài phạm vi hiện tại: cửa khóa nhiều loại, nhiều loại boss.
 
 ### 5.5 Camera
 
@@ -146,7 +146,7 @@
 - Nhặt/thay đổi vũ khí, hệ thống RPG/chỉ số nâng cấp sâu (bộ 6 kỹ năng data-driven đã có).
 - Cốt truyện dài, hội thoại, cắt cảnh.
 - Nhiều màn, chuyển scene, save/load, main menu, settings.
-- Boss, projectile, quái tầm xa (one-way platform, moving platform, Slime đã có).
+- Nhiều loại boss/phase phức tạp (đã có 1 boss cơ bản), projectile kiểu khác (one-way platform, moving platform, Slime đã có).
 - Gamepad/mobile/touch, hỗ trợ đa ngôn ngữ.
 - Animation sprite/Animator phức tạp, art/audio asset thật (hiện dùng procedural).
 - Build phát hành chính thức (chỉ chạy trong Editor; build thử nếu còn thời gian).

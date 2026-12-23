@@ -37,14 +37,14 @@
 | M28 | HUD RPG chuyên nghiệp (hero frame, HP bar, hotbar, codex, toast) | Xong | `HudTheme` + `HudWidgets` + `RpgHUDBuilder` + `HUDController`; smoke test Play mode 18 check pass / 0 fail |
 | M29 | Nối lại nâng cấp kỹ năng Player bằng xu (F17, sau M27) | Xong | Lv.3/skill, giá 3/6 xu, +1 damage & -10% cooldown/cấp; panel Tab phím 1–6; smoke test 35 pass / 0 fail |
 | M30 | Save system thật (JSON) + Chơi tiếp/Chơi mới | Xong | `SaveSystem`/`SaveData`; auto-save checkpoint/thắng/thoát; Main Menu 2 lựa chọn; smoke test 31 check pass |
+| M31 | Boss cuối màn + thanh máu lớn + chặn cửa thoát | Xong (code) | `BossController` + `BossHealthBarUI` + `Boss.prefab` tại (51,1.3) trong `Level01`; `dotnet build` OK; chưa playtest Unity |
 
-## Phase gần nhất: M30 — Save system
-- Trạng thái: `dotnet build` OK; smoke test Unity batchmode trên bản copy: **18 check Play mode + 13 check EditMode pass / 0 fail**; chưa bấm phím thật trong Game view.
-- Kiến trúc: `SaveSystem`/`SaveData` ghi JSON tại `Application.persistentDataPath/savegame.json` (settings vẫn PlayerPrefs); `GameManager` load khi vào màn, auto-save khi checkpoint/thắng/thoát; pickup nhớ theo hierarchy path; khôi phục xu/chìa khoá/cấp kỹ năng/máu/số lần chết/thời gian/checkpoint.
-- Còn dở: enemy chưa lưu trạng thái; cần playtest bằng phím thật.
+## Phase gần nhất: M31 — Boss cuối màn
+- Trạng thái/đã làm: `dotnet build` OK; YAML scene/prefab parse hợp lệ, không trùng fileID, GUID tham chiếu tồn tại; **chưa chạy Play mode** (không có Unity Editor trong môi trường agent). `BossController` FSM (đuổi/lao húc/ném đá, 2 phase, super armor, chống stun-lock, leash); `BossHealthBarUI` tự dựng Canvas; `ExitDoor` chỉ mở khi hết boss + có chìa; `GameManager` pause/Victory tắt boss.
+- Còn dở: chưa playtest bằng phím thật; chưa lưu trạng thái boss vào save; cần tune HP/cooldown/vị trí boss.
 
 ## Bước tiếp theo
 
-1. Tạo layer `PlayerProjectile`; xoá `SkillInfo`/`CombatDamageQuery` nếu xác nhận không dùng.
-2. Play test trong Unity: 6 kỹ năng J/K/L/U/I/O + save (Chơi tiếp/Chơi mới, checkpoint, thắng, thoát).
-3. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune. Danh sách P0/P1 đầy đủ ở `docs/roadmap.md` mục 10.
+1. Play test trong Unity: thanh máu boss, lao húc, ném đá, phase 2, cửa chỉ mở sau khi hạ boss + có chìa.
+2. Tạo layer `PlayerProjectile`; xoá `SkillInfo`/`CombatDamageQuery` nếu xác nhận không dùng.
+3. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune (P0/P1 ở `docs/roadmap.md` mục 10).
