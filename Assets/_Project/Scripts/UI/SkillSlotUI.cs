@@ -55,7 +55,18 @@ public class SkillSlotUI : MonoBehaviour
 
         if (_outline != null)
         {
-            _outline.effectColor = cooldownRemaining > 0.05f ? _cooldownColor : _readyColor;
+            if (cooldownRemaining > 0.05f)
+            {
+                _outline.effectColor = _cooldownColor;
+            }
+            else
+            {
+                // Nhấp nháy nhẹ khi kỹ năng sẵn sàng.
+                float pulse = (Mathf.Sin(Time.unscaledTime * 4f) + 1f) * 0.5f;
+                Color ready = _readyColor;
+                ready.a = Mathf.Lerp(0.55f, 1f, pulse);
+                _outline.effectColor = ready;
+            }
         }
     }
 }

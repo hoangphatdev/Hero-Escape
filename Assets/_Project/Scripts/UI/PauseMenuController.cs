@@ -90,14 +90,16 @@ public class PauseMenuController : MonoBehaviour
 
             bool selected = i == _selected;
             _labels[i].text = (selected ? "▶ " : "   ") + OptionLabels[i];
-            _labels[i].color = selected ? new Color(1f, 0.85f, 0.3f) : Color.white;
+            _labels[i].color = selected ? HudTheme.Gold : HudTheme.TextPrimary;
 
             if (_buttons[i] != null)
             {
                 Image image = _buttons[i].GetComponent<Image>();
                 if (image != null)
                 {
-                    image.color = selected ? new Color(0.9f, 0.7f, 0.2f, 0.28f) : new Color(0.1f, 0.1f, 0.16f, 0.85f);
+                    image.color = selected
+                        ? new Color(0.55f, 0.42f, 0.15f, 0.55f)
+                        : new Color(0.08f, 0.09f, 0.14f, 0.9f);
                 }
             }
         }
@@ -132,7 +134,13 @@ public class PauseMenuController : MonoBehaviour
             rect.sizeDelta = new Vector2(460f, 56f);
 
             Image image = buttonObject.GetComponent<Image>();
-            image.color = new Color(0.1f, 0.1f, 0.16f, 0.85f);
+            image.sprite = HudTheme.RoundedRect;
+            image.type = Image.Type.Sliced;
+            image.color = new Color(0.08f, 0.09f, 0.14f, 0.9f);
+
+            Outline outline = buttonObject.AddComponent<Outline>();
+            outline.effectColor = HudTheme.GoldDim;
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
 
             Button button = buttonObject.GetComponent<Button>();
             button.targetGraphic = image;
@@ -151,8 +159,9 @@ public class PauseMenuController : MonoBehaviour
             labelRect.offsetMax = Vector2.zero;
 
             Text label = labelObject.GetComponent<Text>();
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 34;
+            label.font = HudTheme.Font;
+            label.fontSize = 28;
+            label.color = HudTheme.TextPrimary;
             label.alignment = TextAnchor.MiddleCenter;
             label.raycastTarget = false;
 

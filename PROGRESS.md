@@ -34,14 +34,14 @@
 | M25 | Main Menu + scene flow + fade + settings + pause menu nút (F29) | Xong | `MainMenu.unity`, `SceneFader`, `GameSettings` (PlayerPrefs), pause 4 nút, Victory `M` về Menu; smoke test 29 pass / 0 fail |
 | M26 | Bug bash toàn game + sửa bug (F30) | Xong | Harness Play mode 62 check pass / 0 fail; sửa 4 bug Victory/Pause; báo cáo `docs/bugbash-report.md` |
 | M27 | Refactor kỹ năng Player: 6 skill data-driven (SO + prefab + behavior) | Gần xong | `PlayerSkillController` + `SkillDataSO`; HUD 6 ô khôi phục; smoke test Play mode 13 check pass; còn layer `PlayerProjectile` + test phím thật |
+| M28 | HUD RPG chuyên nghiệp (hero frame, HP bar, hotbar, codex, toast) | Xong | `HudTheme` + `HudWidgets` + `RpgHUDBuilder` + `HUDController`; smoke test Play mode 18 check pass / 0 fail |
 
-## Phase gần nhất: M27 — Refactor hệ thống kỹ năng Player
+## Phase gần nhất: M28 — HUD RPG chuyên nghiệp
 
-- Trạng thái: HUD khôi phục + project compile lại OK; smoke test Play mode `6000.6.12f1`: **13 check pass / 0 fail**, không Error/Exception; chưa test phím thật.
-- Kiến trúc mới: 6 skill từ `SkillDataSO` (`Assets/_Project/Data/Skills/`) + prefab (`Assets/_Project/Prefabs/PlayerSkills/`); behavior `SkillHitbox`/`ProjectileSkill`/`DotZoneSkill`/`DashAttackSkill`/`ParryShieldSkill`; input `Skill1..6` = J/K/L/U/I/O.
-- HUD: `HUDController` tự dựng `HUD Canvas` bằng code ở runtime (`Bootstrap` khi scene có `GameManager`), 6 ô skill + panel Tab (chỉ xem); `SkillSlotUI`/`SkillDisplay` theo dữ liệu `PlayerSkillController`; nâng cấp kỹ năng bằng xu tạm gỡ.
-- Đã dọn: `PlayerHealth`/`GameManager` dùng `PlayerSkillController` thay `PlayerCombat`; xoá file tạm `HudRestoreTool.cs`, `__OldLevel01.unity`. Còn dở: `SkillInfo`/`CombatDamageQuery` chưa dùng; layer `PlayerProjectile` chưa có; chưa test 6 kỹ năng bằng phím thật.
-- File đã sửa: `Gameplay/Player/PlayerSkillController.cs`, `Gameplay/Player/PlayerHealth.cs`, `Core/GameManager.cs`, `UI/HUDController.cs`, `UI/SkillDisplay.cs`, `UI/SkillSlotUI.cs`; docs: `PROGRESS.md`, `docs/architecture.md`, `docs/GDD.md`, `docs/decisions.md`, `docs/backlog.md`, `docs/roadmap.md`.
+- Trạng thái: `dotnet build` OK; smoke test Play mode `6000.6.12f1`: **18 check pass / 0 fail**, không Error/Exception; chưa ngắm bằng mắt trong Game view.
+- Kiến trúc: `HudTheme` (palette + sprite/icon vẽ procedural), `HudWidgets` (tham chiếu widget), `RpgHUDBuilder` (dựng cây UI), `HUDController` (logic + animation); M27 vẫn là 6 skill `SkillDataSO` + `PlayerSkillController`.
+- HUD: khung hero + HP bar (fill mượt, chip damage, pulse/vignette HP thấp), cụm xu/chìa khoá/thời gian, hotbar 6 ô (icon code, cooldown radial, phím), toast fade, codex Tab 2 cột, pause menu + victory panel.
+- Còn dở: test bằng phím thật + chỉnh layout trong Game view; layer `PlayerProjectile`; `SkillInfo`/`CombatDamageQuery` chưa dùng; file trùng `SkillDataSo.cs` đã move sang `/tmp/opencode/concurrent-backup/Scripts-Data/`.
 
 ## Bước tiếp theo
 
