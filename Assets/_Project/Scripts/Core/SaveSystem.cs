@@ -74,6 +74,12 @@ public static class SaveSystem
         CollectedPickupIds.Add(id);
     }
 
+    // Xoá danh sách pickup đã nhặt (dùng khi sang màn mới vì ID tính theo hierarchy từng scene).
+    public static void ClearCollectedPickups()
+    {
+        CollectedPickupIds.Clear();
+    }
+
     public static bool Save(SaveData data)
     {
         if (data == null)

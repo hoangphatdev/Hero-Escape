@@ -31,5 +31,7 @@ public class HudWidgets
     public Text SkillPanelFooterText;
     public GameObject PausePanel;
     public GameObject VictoryPanel;
+    public Text VictorySubtitleText;
     public Text VictoryStatsText;
+    public Text VictoryHintText;
 }

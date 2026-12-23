@@ -8,6 +8,8 @@ public class SaveData
 {
     public int version;
     public bool completed;
+    public int levelIndex;
+    public bool hasCheckpoint;
     public int score;
     public int deathCount;
     public bool hasKey;

@@ -38,10 +38,10 @@
 | M29 | Nối lại nâng cấp kỹ năng Player bằng xu (F17, sau M27) | Xong | Lv.3/skill, giá 3/6 xu, +1 damage & -10% cooldown/cấp; panel Tab phím 1–6; smoke test 35 pass / 0 fail |
 | M30 | Save system thật (JSON) + Chơi tiếp/Chơi mới | Xong | `SaveSystem`/`SaveData`; auto-save checkpoint/thắng/thoát; Main Menu 2 lựa chọn; smoke test 31 check pass |
 | M31 | Boss cuối màn + thanh máu lớn + chặn cửa thoát | Xong (code) | `BossController` + `BossHealthBarUI` + `Boss.prefab` tại (51,1.3) trong `Level01`; `dotnet build` OK; chưa playtest Unity |
+| M32 | Nối 3 màn Level01 → Level02 → Level03 + Victory cuối | Xong (code) | `LevelFlow` + save theo màn; `dotnet build` OK; chưa playtest Unity |
 
-## Phase gần nhất: M31 — Boss cuối màn
-- Trạng thái/đã làm: `dotnet build` OK; YAML scene/prefab parse hợp lệ, không trùng fileID, GUID tham chiếu tồn tại; **chưa chạy Play mode** (không có Unity Editor trong môi trường agent). `BossController` FSM (đuổi/lao húc/ném đá, 2 phase, super armor, chống stun-lock, leash); `BossHealthBarUI` tự dựng Canvas; `ExitDoor` chỉ mở khi hết boss + có chìa; `GameManager` pause/Victory tắt boss.
-- Còn dở: chưa playtest bằng phím thật; chưa lưu trạng thái boss vào save; cần tune HP/cooldown/vị trí boss.
+## Phase gần nhất: M32 — Chuyển màn liên tiếp
+- Đã làm: `LevelFlow` + `SaveData.levelIndex/hasCheckpoint`; thắng màn 1/2 tự sang màn sau (2s), màn 3 hiện Victory; "Chơi tiếp" vào đúng màn; Level02/03 đã thêm Build Settings. Còn dở: chưa playtest Unity.
 
 ## Bước tiếp theo
 

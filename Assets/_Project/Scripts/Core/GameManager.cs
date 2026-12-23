@@ -20,6 +20,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PlayerSkillController _playerSkillController;
     [SerializeField] private PlayerInput _playerInput;
 
+    [Header("Level Flow")]
+    [SerializeField] private float _levelTransitionDelay = 2f;
+
     public static GameManager Instance { get; private set; }
 
     public GameState CurrentState { get; private set; } = GameState.Playing;
@@ -47,6 +50,7 @@ public class GameManager : MonoBehaviour
     private readonly List<MonoBehaviour> _pausedEnemies = new List<MonoBehaviour>();
     private Coroutine _hitStopRoutine;
     private float _elapsedTimeOffset;
+    private int _currentLevelIndex;
 
     private void Awake()
     {
@@ -65,6 +69,7 @@ public class GameManager : MonoBehaviour
         Score = 0;
         DeathCount = 0;
         HasKey = false;
+        _currentLevelIndex = Mathf.Max(0, LevelFlow.GetIndex(SceneManager.GetActiveScene().name));
 
         if (_playerHealth == null)
         {
@@ -149,6 +154,8 @@ public class GameManager : MonoBehaviour
         SaveData data = new SaveData
         {
             completed = completed,
+            levelIndex = _currentLevelIndex,
+            hasCheckpoint = true,
             score = Score,
             deathCount = DeathCount,
             hasKey = HasKey,
@@ -162,6 +169,29 @@ public class GameManager : MonoBehaviour
         SaveSystem.Save(data);
     }
 
+    // Lưu tiến trình chung (xu, cấp kỹ năng) sang màn kế: màn mới bắt đầu từ spawn, không có chìa/checkpoint.
+    private void SaveProgressForNextLevel(int nextLevelIndex)
+    {
+        SaveData data = new SaveData
+        {
+            completed = false,
+            levelIndex = nextLevelIndex,
+            hasCheckpoint = false,
+            score = Score,
+            deathCount = 0,
+            hasKey = false,
+            elapsedTime = 0f,
+            checkpoint = Vector3.zero,
+            currentHealth = 0,
+            maxHealth = _playerHealth != null ? _playerHealth.MaxHealth : 0,
+            skillLevels = _playerSkillController != null ? _playerSkillController.GetSkillLevels() : Array.Empty<int>()
+        };
+
+        // ID pickup tính theo hierarchy nên phải xoá khi sang màn khác để không ẩn nhầm coin/chìa.
+        SaveSystem.ClearCollectedPickups();
+        SaveSystem.Save(data);
+    }
+
     private void LoadSavedProgress()
     {
         SaveData data = SaveSystem.Data;
@@ -172,14 +202,32 @@ public class GameManager : MonoBehaviour
 
         Score = Mathf.Max(0, data.score);
         DeathCount = Mathf.Max(0, data.deathCount);
-        HasKey = data.hasKey;
-        _elapsedTimeOffset = Mathf.Max(0f, data.elapsedTime);
-        CurrentRespawnPoint = data.checkpoint;
 
         if (_playerSkillController != null)
         {
             _playerSkillController.RestoreSkillLevels(data.skillLevels);
         }
+
+        OnScoreChanged?.Invoke(Score);
+
+        // Save thuộc màn khác (vd đang chuyển màn): chỉ giữ tiến trình chung,
+        // không hồi sinh theo checkpoint của màn cũ.
+        if (data.levelIndex != _currentLevelIndex)
+        {
+            return;
+        }
+
+        HasKey = data.hasKey;
+        _elapsedTimeOffset = Mathf.Max(0f, data.elapsedTime);
+        OnKeyChanged?.Invoke(HasKey);
+
+        // Save cũ chưa có hasCheckpoint: coi checkpoint khác zero là hợp lệ.
+        if (!data.hasCheckpoint && data.checkpoint == Vector3.zero)
+        {
+            return;
+        }
+
+        CurrentRespawnPoint = data.checkpoint;
 
         if (_playerHealth != null)
         {
@@ -193,9 +241,6 @@ public class GameManager : MonoBehaviour
         }
 
         ActivateCheckpointVisual();
-
-        OnScoreChanged?.Invoke(Score);
-        OnKeyChanged?.Invoke(HasKey);
     }
 
     private void ActivateCheckpointVisual()
@@ -300,9 +345,37 @@ public class GameManager : MonoBehaviour
         CurrentState = GameState.Victory;
         FreezePlayerForVictory();
         StopEnemiesForVictory();
-        SaveProgress(true);
+
+        string nextScene;
+        if (LevelFlow.TryGetNextScene(SceneManager.GetActiveScene().name, out nextScene))
+        {
+            // Còn màn sau: giữ tiến trình chung rồi tự chuyển màn sau ít giây.
+            SaveProgressForNextLevel(LevelFlow.GetIndex(nextScene));
+            StartCoroutine(LoadNextLevelRoutine(nextScene));
+        }
+        else
+        {
+            // Màn cuối: chiến thắng hoàn toàn.
+            SaveProgress(true);
+        }
+
         OnStateChanged?.Invoke(CurrentState);
         OnVictory?.Invoke();
+    }
+
+    private IEnumerator LoadNextLevelRoutine(string nextScene)
+    {
+        yield return new WaitForSecondsRealtime(Mathf.Max(0f, _levelTransitionDelay));
+
+        if (SceneFader.Instance != null)
+        {
+            SceneFader.Instance.LoadScene(nextScene);
+        }
+        else
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(nextScene);
+        }
     }
 
     public void TriggerHitStop(float duration)

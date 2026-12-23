@@ -111,7 +111,21 @@ public class MainMenuController : MonoBehaviour
 
     private void StartLevel()
     {
-        SceneFader.Instance?.LoadScene("Level01");
+        SaveData data = SaveSystem.Data;
+        string sceneName = LevelFlow.GetScene(0);
+
+        if (data != null && !data.completed)
+        {
+            // "Chơi tiếp": vào đúng màn đang dở.
+            sceneName = LevelFlow.GetScene(data.levelIndex);
+        }
+        else if (data != null)
+        {
+            // Lượt trước đã phá đảo: xoá save để bắt đầu lượt mới từ màn 1.
+            SaveSystem.Delete();
+        }
+
+        SceneFader.Instance?.LoadScene(sceneName);
     }
 
     private void OpenSettings()

@@ -490,8 +490,36 @@ public class HUDController : MonoBehaviour
 
         ClearMessage();
         UpdateVictoryStats();
+        UpdateVictoryTexts();
         SetVictoryPanelVisible(true);
         SetHint(string.Empty);
+    }
+
+    private void UpdateVictoryTexts()
+    {
+        if (_widgets == null)
+        {
+            return;
+        }
+
+        string currentScene = SceneManager.GetActiveScene().name;
+        int levelNumber = Mathf.Max(0, LevelFlow.GetIndex(currentScene)) + 1;
+        string nextScene;
+        bool hasNextLevel = LevelFlow.TryGetNextScene(currentScene, out nextScene);
+
+        if (_widgets.VictorySubtitleText != null)
+        {
+            _widgets.VictorySubtitleText.text = hasNextLevel
+                ? $"Màn {levelNumber} hoàn thành"
+                : "Bạn đã phá đảo Hero Escape!";
+        }
+
+        if (_widgets.VictoryHintText != null)
+        {
+            _widgets.VictoryHintText.text = hasNextLevel
+                ? $"Đang chuyển sang màn {levelNumber + 1}..."
+                : "R: chơi lại · M: về Menu";
+        }
     }
 
     private void UpdateVictoryStats()

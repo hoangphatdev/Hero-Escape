@@ -347,7 +347,7 @@ public static class RpgHUDBuilder
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0f, 200f), new Vector2(1400f, 140f), 84, TextAnchor.MiddleCenter, HudTheme.Gold, FontStyle.Bold);
 
-        CreateText("Victory Subtitle", backdrop.transform, "Màn chơi hoàn thành",
+        widgets.VictorySubtitleText = CreateText("Victory Subtitle", backdrop.transform, "Màn chơi hoàn thành",
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0f, 135f), new Vector2(1400f, 30f), 22, TextAnchor.MiddleCenter, HudTheme.TextMuted);
 
@@ -363,7 +363,7 @@ public static class RpgHUDBuilder
             32, TextAnchor.MiddleCenter, HudTheme.TextPrimary);
         widgets.VictoryStatsText.lineSpacing = 1.4f;
 
-        CreateText("Victory Hint", backdrop.transform, "R: chơi lại · M: về Menu",
+        widgets.VictoryHintText = CreateText("Victory Hint", backdrop.transform, "R: chơi lại · M: về Menu",
             new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
             new Vector2(0f, -210f), new Vector2(1200f, 30f), 24, TextAnchor.MiddleCenter, HudTheme.TextMuted);
 
