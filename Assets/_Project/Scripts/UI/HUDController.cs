@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class HUDController : MonoBehaviour
@@ -44,8 +45,28 @@ public class HUDController : MonoBehaviour
     private bool _scoreInitialized;
     private float _timerRefresh;
 
+    // Domain reload đang tắt: gỡ handler cũ mỗi lần vào Play để không cộng dồn subscription.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
+    {
+        // HUD được dựng bằng code nên nó mất khi reload scene (R). Dựng lại sau mỗi lần load scene.
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+        TryCreateHud();
+    }
+
+    private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        TryCreateHud();
+    }
+
+    private static void TryCreateHud()
     {
         if (FindAnyObjectByType<HUDController>() != null)
         {

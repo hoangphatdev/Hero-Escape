@@ -38,7 +38,7 @@
 
 ## Phase gần nhất: M28 — HUD RPG chuyên nghiệp
 
-- Trạng thái: `dotnet build` OK; smoke test Play mode `6000.6.12f1`: **18 check pass / 0 fail**, không Error/Exception; chưa ngắm bằng mắt trong Game view.
+- Trạng thái: `dotnet build` OK; smoke test Play mode `6000.6.12f1`: **18 check pass / 0 fail**, không Error/Exception; chưa ngắm bằng mắt trong Game view. Bug fix: nhấn R reload mất HUD → `HUDController` dựng lại HUD qua `SceneManager.sceneLoaded` (reset static khi vào Play); build OK, chưa chạy Play mode.
 - Kiến trúc: `HudTheme` (palette + sprite/icon vẽ procedural), `HudWidgets` (tham chiếu widget), `RpgHUDBuilder` (dựng cây UI), `HUDController` (logic + animation); M27 vẫn là 6 skill `SkillDataSO` + `PlayerSkillController`.
 - HUD: khung hero + HP bar (fill mượt, chip damage, pulse/vignette HP thấp), cụm xu/chìa khoá/thời gian, hotbar 6 ô (icon code, cooldown radial, phím), toast fade, codex Tab 2 cột, pause menu + victory panel.
 - Còn dở: test bằng phím thật + chỉnh layout trong Game view; layer `PlayerProjectile`; `SkillInfo`/`CombatDamageQuery` chưa dùng; file trùng `SkillDataSo.cs` đã move sang `/tmp/opencode/concurrent-backup/Scripts-Data/`.

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// Chạy sau PlayerController trong FixedUpdate để vận tốc lướt không bị ghi đè.
+[DefaultExecutionOrder(100)]
 [RequireComponent(typeof(Rigidbody2D))]
 public class DashAttackSkill : MonoBehaviour
 {
@@ -23,6 +25,14 @@ public class DashAttackSkill : MonoBehaviour
         _rb = GetComponent<Rigidbody2D>();
     }
 
+    private void OnDisable()
+    {
+        if (_timer > 0f)
+        {
+            EndDash();
+        }
+    }
+
     public void Execute(float facingDirection, int damage)
     {
         _direction = facingDirection >= 0f ? 1f : -1f;
@@ -40,6 +50,8 @@ public class DashAttackSkill : MonoBehaviour
         if (_timer <= 0f) return;
 
         _timer -= Time.fixedDeltaTime;
+
+        _rb.gravityScale = 0f;
         _rb.linearVelocity = new Vector2(_direction * _dashSpeed, 0f);
 
         // Quét quái dọc đường lướt
@@ -55,8 +67,14 @@ public class DashAttackSkill : MonoBehaviour
 
         if (_timer <= 0f)
         {
-            _rb.gravityScale = _originalGravity;
-            _rb.linearVelocity = Vector2.zero;
+            EndDash();
         }
+    }
+
+    private void EndDash()
+    {
+        _timer = 0f;
+        _rb.gravityScale = _originalGravity;
+        _rb.linearVelocity = Vector2.zero;
     }
 }

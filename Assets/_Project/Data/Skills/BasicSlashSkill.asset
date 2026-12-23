@@ -16,4 +16,5 @@ MonoBehaviour:
   skillType: 0
   damage: 1
   cooldown: 0.35
+  spawnOffset: {x: 1, y: 0}
   skillPrefab: {fileID: 7849421806974077555, guid: a260017db831b6ab48db74d8b2d4e690, type: 3}
