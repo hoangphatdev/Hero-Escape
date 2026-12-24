@@ -53,6 +53,7 @@ public class SceneFader : MonoBehaviour
             return;
         }
 
+        AudioManager.Instance?.PlayUiWhoosh();
         StartCoroutine(LoadSceneRoutine(sceneName));
     }
 

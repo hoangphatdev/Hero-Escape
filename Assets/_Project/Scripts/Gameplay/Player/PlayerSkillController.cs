@@ -281,7 +281,11 @@ public class PlayerSkillController : MonoBehaviour
     public void CastSkill(int skillIndex)
     {
         if (_skills == null || skillIndex < 0 || skillIndex >= _skills.Length) return;
-        if (_cooldownTimers[skillIndex] > 0f) return;
+        if (_cooldownTimers[skillIndex] > 0f)
+        {
+            AudioManager.Instance?.PlaySkillDenied();
+            return;
+        }
 
         SkillDataSO skill = _skills[skillIndex];
         if (skill == null) return;

@@ -81,6 +81,7 @@ public class RockProjectile : MonoBehaviour
                 player.TakeDamage(_damage, transform.position);
             }
 
+            AudioManager.Instance?.PlayRockImpact();
             Destroy(gameObject);
             return;
         }

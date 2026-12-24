@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -86,6 +87,7 @@ public partial class MainMenuController : MonoBehaviour
     private void Awake()
     {
         _selected = 0;
+        EnsureAudioManager();
         SaveSystem.ReloadFromDisk();
         MenuTheme.EnsureEventSystem();
         EnsureCamera();
@@ -112,6 +114,21 @@ public partial class MainMenuController : MonoBehaviour
     private void Start()
     {
         SceneFader.Instance?.FadeIn();
+    }
+
+    private static void EnsureAudioManager()
+    {
+        if (AudioManager.Instance != null &&
+            AudioManager.Instance.gameObject.scene == SceneManager.GetActiveScene())
+        {
+            return;
+        }
+
+        AudioManager prefab = Resources.Load<AudioManager>("AudioManager");
+        if (prefab != null)
+        {
+            Instantiate(prefab);
+        }
     }
 
 #if UNITY_EDITOR

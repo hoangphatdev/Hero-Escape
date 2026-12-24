@@ -114,6 +114,7 @@ public class OrcThrower : MonoBehaviour
         _windingUp = true;
         _windupEndTime = Time.time + _throwWindup;
         _nextThrowTime = Time.time + _throwCooldown;
+        AudioManager.Instance?.PlayEnemyAttack();
         _actorAnimation?.PlayAttackPunch();
     }
 

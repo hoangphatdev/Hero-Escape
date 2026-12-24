@@ -313,8 +313,10 @@ public class AudioManager : MonoBehaviour
     public void PlayAttack() => PlaySfx("Attack", _attackClip, 0.9f, RandomPitch(0.97f, 1.03f));
     public void PlayDash() => PlaySfx("Dash", _whooshClip, 0.75f, 1.1f);
     public void PlayHurt() => PlaySfx("Hurt", _hurtClip, 0.9f);
+    public void PlayPlayerDeath() => PlaySfx("PlayerDeath", _hurtClip, 0.95f, 0.7f);
     public void PlayHit() => PlaySfx("Hit", _hitClip, 0.85f, RandomPitch(0.95f, 1.05f));
     public void PlayUltimate() => PlaySfx("Ultimate", _frostNovaClip, 0.9f);
+    public void PlaySkillDenied() => PlaySfx("SkillDenied", _uiClickClip, 0.22f, 0.65f);
 
     // -- Skills
     public void PlayFireball() => PlaySfx("Fireball", _fireballClip, 0.8f);
@@ -331,6 +333,7 @@ public class AudioManager : MonoBehaviour
     public void PlayEnemyDeath() => PlaySfx("EnemyDeath", _explosionClip, 0.85f, RandomPitch(0.9f, 1f));
     public void PlaySlimeHop() => PlaySfx("SlimeHop", _whooshClip, 0.25f, 1.5f);
     public void PlayRockImpact() => PlaySfx("RockImpact", _explosionClip, 0.45f, 1.1f);
+    public void PlayBossWindup() => PlaySfx("BossWindup", _whooshClip, 0.65f, 0.6f);
     public void PlayBossPhase() => PlaySfx("BossPhase", _explosionClip, 0.95f, 0.75f);
 
     // -- Pickups & progression
@@ -341,6 +344,7 @@ public class AudioManager : MonoBehaviour
     public void PlayLocked() => PlaySfx("Locked", _uiClickClip, 0.9f, 0.6f);
     public void PlayVictory() => PlaySfx("Victory", _levelUpClip, 0.95f);
     public void PlayLevelUp() => PlaySfx("LevelUp", _levelUpClip, 0.9f);
+    public void PlayDoorOpen() => PlaySfx("DoorOpen", _whooshClip, 0.6f, 0.85f);
 
     // -- UI
     public void PlayUiClick() => PlaySfx("UiClick", _uiClickClip, 0.65f, RandomPitch(0.97f, 1.03f));
@@ -363,6 +367,7 @@ public class AudioManager : MonoBehaviour
             }
 
             _musicPaused = true;
+            PlayUiWhoosh();
         }
         else if (state == GameManager.GameState.Playing)
         {
@@ -374,6 +379,11 @@ public class AudioManager : MonoBehaviour
             if (_loopSfxSource != null)
             {
                 _loopSfxSource.UnPause();
+            }
+
+            if (_musicPaused)
+            {
+                PlayUiWhoosh();
             }
 
             _musicPaused = false;

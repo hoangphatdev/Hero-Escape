@@ -97,6 +97,7 @@ public class ExitDoor : MonoBehaviour
 
             _victoryTriggered = true;
             StartFeedback(OpenFeedbackRoutine());
+            AudioManager.Instance?.PlayDoorOpen();
             GameManager.Instance.Win();
         }
         else

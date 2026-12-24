@@ -55,6 +55,7 @@ public class SettingsPanel : MonoBehaviour
         panel.name = "Settings Panel";
         panel._onClosed = onClosed;
         panel.transform.SetAsLastSibling();
+        AudioManager.Instance?.PlayUiWhoosh();
         return panel;
     }
 
@@ -110,7 +111,7 @@ public class SettingsPanel : MonoBehaviour
         }
 
         AudioManager.Instance?.PlayUiClick();
-        SelectRow(row);
+        SelectRow(row, false);
         if (row == Row.Back)
         {
             Close();
@@ -250,7 +251,7 @@ public class SettingsPanel : MonoBehaviour
         AudioManager.Instance?.PlayUiHover();
     }
 
-    private void SelectRow(Row row)
+    private void SelectRow(Row row, bool withSound = true)
     {
         if (_closed || _selected == row)
         {
@@ -259,6 +260,10 @@ public class SettingsPanel : MonoBehaviour
 
         _selected = row;
         Refresh();
+        if (withSound)
+        {
+            AudioManager.Instance?.PlayUiHover();
+        }
     }
 
     private void Adjust(int direction)

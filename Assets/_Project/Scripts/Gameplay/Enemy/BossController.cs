@@ -296,6 +296,7 @@ public class BossController : MonoBehaviour
         {
             _state = BossState.ChargeWindup;
             _stateEndTime = Time.time + Mathf.Max(0.05f, _chargeWindup);
+            AudioManager.Instance?.PlayBossWindup();
             _actorAnimation?.PlayAttackPunch();
             return;
         }
@@ -304,6 +305,7 @@ public class BossController : MonoBehaviour
         {
             _state = BossState.ThrowWindup;
             _stateEndTime = Time.time + Mathf.Max(0.05f, _throwWindup);
+            AudioManager.Instance?.PlayBossWindup();
             _actorAnimation?.PlayAttackPunch();
             return;
         }
@@ -556,6 +558,7 @@ public class BossController : MonoBehaviour
             _rigidbody.simulated = false;
         }
 
+        AudioManager.Instance?.PlayLevelUp();
         OnBossDefeated?.Invoke();
         Destroy(gameObject, Mathf.Max(0f, _deadDestroyDelay));
         enabled = false;

@@ -422,6 +422,7 @@ public class HUDController : MonoBehaviour
         }
 
         ShowMessage(message, duration);
+        AudioManager.Instance?.PlayUiWhoosh();
     }
 
     private void HandleLockedDoorAttempt()

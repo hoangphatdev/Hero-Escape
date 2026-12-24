@@ -464,6 +464,7 @@ public class GameManager : MonoBehaviour
 
     public void RestartLevel()
     {
+        AudioManager.Instance?.PlayUiWhoosh();
         Time.timeScale = 1f;
         Scene activeScene = SceneManager.GetActiveScene();
         if (activeScene.buildIndex >= 0)
