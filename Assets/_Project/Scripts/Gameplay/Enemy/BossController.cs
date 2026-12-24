@@ -398,7 +398,7 @@ public class BossController : MonoBehaviour
         _chargeHasHit = false;
         _stateEndTime = Time.time + Mathf.Max(0.05f, _chargeDuration);
         _nextChargeTime = Time.time + ScaleCooldown(_chargeCooldown);
-        AudioManager.Instance?.PlayDash();
+        AudioManager.Instance?.PlayEnemyCharge();
     }
 
     private void UpdateCharge()
@@ -446,7 +446,7 @@ public class BossController : MonoBehaviour
         Vector2 velocity = new Vector2(horizontalDirection * _rockSpeed, arc);
 
         RockProjectile.Spawn(origin, velocity, _rockDamage, _groundLayer, _rockLifetime, _rockSize, _rockColor);
-        AudioManager.Instance?.PlayAttack();
+        AudioManager.Instance?.PlayEnemyThrow();
     }
 
     private bool TryGetTarget(out Vector2 targetPosition)
@@ -530,6 +530,7 @@ public class BossController : MonoBehaviour
         _stateEndTime = Time.time + Mathf.Max(0.05f, _phaseTransitionDuration);
         _nextChargeTime = Time.time + 0.5f;
         _nextThrowTime = Time.time + 1f;
+        AudioManager.Instance?.PlayBossPhase();
         _actorAnimation?.PlayAttackPunch();
     }
 

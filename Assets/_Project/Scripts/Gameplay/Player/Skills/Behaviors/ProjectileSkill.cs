@@ -59,6 +59,8 @@ public class ProjectileSkill : MonoBehaviour
             if (impact.TryGetComponent<SkillHitbox>(out var hitbox))
                 hitbox.Init(_damage);
         }
+
+        AudioManager.Instance?.PlayExplosion(0.55f);
         Destroy(gameObject);
     }
 }

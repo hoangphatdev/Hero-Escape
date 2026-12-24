@@ -109,6 +109,7 @@ public class SettingsPanel : MonoBehaviour
             return;
         }
 
+        AudioManager.Instance?.PlayUiClick();
         SelectRow(row);
         if (row == Row.Back)
         {
@@ -183,18 +184,22 @@ public class SettingsPanel : MonoBehaviour
         }
         else if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
         {
+            AudioManager.Instance?.PlayUiClick();
             Adjust(-1);
         }
         else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
         {
+            AudioManager.Instance?.PlayUiClick();
             Adjust(1);
         }
         else if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
         {
+            AudioManager.Instance?.PlayUiClick();
             Confirm();
         }
         else if (keyboard.escapeKey.wasPressedThisFrame)
         {
+            AudioManager.Instance?.PlayUiClick();
             Close();
         }
     }
@@ -242,6 +247,7 @@ public class SettingsPanel : MonoBehaviour
         int count = (int)Row.Count;
         _selected = (Row)(((int)_selected + direction + count) % count);
         Refresh();
+        AudioManager.Instance?.PlayUiHover();
     }
 
     private void SelectRow(Row row)

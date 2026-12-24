@@ -257,6 +257,7 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
+        AudioManager.Instance?.PlayEnemyAttack();
         _playerHealth.TakeDamage(_attackDamage, transform.position);
     }
 

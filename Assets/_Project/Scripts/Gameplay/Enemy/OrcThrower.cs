@@ -161,6 +161,6 @@ public class OrcThrower : MonoBehaviour
 
         RockProjectile.Spawn(origin, velocity, _rockDamage, _groundLayer, _rockLifetime, _rockSize, _rockColor);
         ThrownRockCount++;
-        AudioManager.Instance?.PlayAttack();
+        AudioManager.Instance?.PlayEnemyThrow();
     }
 }

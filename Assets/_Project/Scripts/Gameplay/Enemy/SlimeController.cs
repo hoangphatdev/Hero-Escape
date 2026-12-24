@@ -188,6 +188,7 @@ public class SlimeController : MonoBehaviour
             return;
         }
 
+        AudioManager.Instance?.PlaySlimeHop();
         _rigidbody.linearVelocity = velocity;
     }
 

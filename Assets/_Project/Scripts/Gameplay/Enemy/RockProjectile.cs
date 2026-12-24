@@ -88,6 +88,7 @@ public class RockProjectile : MonoBehaviour
         if (((1 << other.gameObject.layer) & _groundLayer.value) != 0)
         {
             _hasHit = true;
+            AudioManager.Instance?.PlayRockImpact();
             Destroy(gameObject);
         }
     }

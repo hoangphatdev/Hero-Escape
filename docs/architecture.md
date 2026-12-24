@@ -226,10 +226,10 @@ CinemachineCamera (target Player) + PositionComposer + Confiner2D (bounds level)
 
 ### 3.11 Audio (`Core/AudioManager.cs`, M14)
 
-- **`AudioManager`** singleton trên object `GameManager`; 3 `AudioSource` (SFX, Music, loop SFX) + volume serialize (`_sfxVolume=0.7`, `_musicVolume=0.18`); các clip gán trong Inspector (`_attackClip`, `_runClip`, `_musicClip`, `_hitClip`, …).
-- **API**: `PlayJump/PlayAttack/PlayHit/PlayHurt/PlayDash/PlayUltimate/PlayCoin/PlayHealth/PlayKey/PlayCheckpoint/PlayLocked/PlayVictory/PlayLanding`, `PlayRun` (loop SFX); `LastPlayedSfx`, `MusicClip`, `MusicPaused`.
-- **Vòng đời**: `Start` phát nhạc; subscribe `GameManager.OnStateChanged` (pause/resume/stop theo `Paused`/`Playing`/`Victory`) và `OnVictory` (fanfare); unsubscribe trong `OnDestroy`.
-- **Hook**: `PlayerController` (`PlayJump`, `PlayLanding`, event move để phát/dừng run loop), `PlayerSkillController.OnBasicSlashPerformed` → `PlayAttack`, `EnemyHealth` (hit), `PlayerHealth` (hurt/kill), `Coin`/`HealthPickup`/`KeyPickup`/`Checkpoint`/`ExitDoor`.
+- **`AudioManager`** singleton trên object `GameManager`; 3 `AudioSource` serialize (SFX, Music, loop SFX) + pool 8 `AudioSource` SFX tạo runtime để chồng tiếng/đổi pitch; volume (`_sfxVolume=0.7`, `_musicVolume=0.18`, `_loopSfxVolumeScale=0.8`); 13 clip gán trong `GameManager.prefab` (nhạc, `run`, `hit.mp3` + 10 wav trong `Audio/sfx`).
+- **API**: `PlayJump/PlayLanding/PlayAttack/PlayDash/PlayHurt/PlayHit/PlayUltimate`, skill `PlayFireball/PlayFrostNova/PlayDotZone/PlayShield/PlayParry/PlayExplosion`, quái `PlayEnemyAttack/PlayEnemyCharge/PlayEnemyThrow/PlayEnemyDeath/PlaySlimeHop/PlayRockImpact/PlayBossPhase`, pickup `PlayCoin/PlayHealth/PlayKey/PlayCheckpoint/PlayLocked/PlayVictory/PlayLevelUp`, UI `PlayUiClick/PlayUiHover/PlayUiDenied/PlayUiWhoosh`, `PlayRun` (loop); `LastPlayedSfx`, `MusicClip`, `MusicPaused`.
+- **Vòng đời**: `Start` phát nhạc; subscribe `GameManager.OnStateChanged` (pause/resume/stop nhạc + loop theo `Paused`/`Playing`/`Victory`) và `OnVictory` (fanfare); unsubscribe trong `OnDestroy`.
+- **Hook**: skill qua `PlayerSkillController.OnSkillCast` (theo `SkillType`), `ProjectileSkill` impact, `ParryShieldSkill` deflect; quái `EnemyController`/`SlimeController`/`OrcThrower`/`BossController`/`EnemyHealth`/`RockProjectile`; `PlayerController` (`PlayJump`, `PlayLanding`, move), `PlayerHealth`, `Coin`/`HealthPickup`/`KeyPickup`/`Checkpoint`/`ExitDoor`; UI `HUDController` (nâng skill, panel), `PauseMenuController`, `SettingsPanel`, `MainMenuController` (chỉ phát khi có `AudioManager`).
 
 ### 3.12 Visual presentation (`Utilities/ParallaxLayer.cs`, `Utilities/TorchFlicker.cs`, M15)
 

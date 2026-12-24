@@ -93,6 +93,7 @@ public class EnemyHealth : MonoBehaviour, IDamageable
 
         if (died)
         {
+            AudioManager.Instance?.PlayEnemyDeath();
             OnDied?.Invoke();
         }
     }

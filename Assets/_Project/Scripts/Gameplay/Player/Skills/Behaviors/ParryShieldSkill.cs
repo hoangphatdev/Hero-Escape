@@ -11,6 +11,7 @@ public class ParryShieldSkill : MonoBehaviour
 
     private float _timer;
     private float _elapsed;
+    private bool _deflectedThisCast;
 
     public bool IsBlocking => _timer > 0f;
     public bool IsPerfectParry => _timer > 0f && _elapsed <= _perfectParryWindow;
@@ -20,6 +21,7 @@ public class ParryShieldSkill : MonoBehaviour
         Debug.Log($"[Parry] Execute! shieldVfx={(_shieldVfx != null ? _shieldVfx.name : "NULL")}");
         _timer = _activeDuration;
         _elapsed = 0f;
+        _deflectedThisCast = false;
         if (_shieldVfx != null) _shieldVfx.SetActive(true);
     }
 
@@ -40,6 +42,7 @@ public class ParryShieldSkill : MonoBehaviour
     {
         Vector2 center = _deflectPoint != null ? _deflectPoint.position : transform.position;
         Collider2D[] hits = Physics2D.OverlapCircleAll(center, _deflectRadius, _enemyProjectileLayer);
+        bool deflected = false;
 
         foreach (var col in hits)
         {
@@ -54,6 +57,13 @@ public class ParryShieldSkill : MonoBehaviour
             Vector3 s = col.transform.localScale;
             s.x = -s.x;
             col.transform.localScale = s;
+            deflected = true;
+        }
+
+        if (deflected && !_deflectedThisCast)
+        {
+            _deflectedThisCast = true;
+            AudioManager.Instance?.PlayParry();
         }
     }
 }

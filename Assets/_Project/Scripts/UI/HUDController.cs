@@ -615,6 +615,7 @@ public class HUDController : MonoBehaviour
         if (level >= maxLevel)
         {
             ShowSkillPanelFeedback($"{skillName} đã đạt cấp tối đa");
+            AudioManager.Instance?.PlayUiDenied();
             return;
         }
 
@@ -622,10 +623,12 @@ public class HUDController : MonoBehaviour
         if (_playerSkillController.TryUpgradeSkill(skillIndex))
         {
             ShowSkillPanelFeedback($"Đã nâng {skillName} lên Lv.{level + 1}");
+            AudioManager.Instance?.PlayLevelUp();
         }
         else
         {
             ShowSkillPanelFeedback($"Không đủ xu! Cần {cost} xu");
+            AudioManager.Instance?.PlayUiDenied();
         }
     }
 
@@ -649,6 +652,7 @@ public class HUDController : MonoBehaviour
         }
 
         SetSkillPanelVisible(!_skillPanelVisible);
+        AudioManager.Instance?.PlayUiWhoosh();
     }
 
     private void SetSkillPanelVisible(bool visible)

@@ -42,8 +42,9 @@
 | M33 | Nâng cấp menu kiểu RPG (Main Menu, Settings, Pause) | Xong (code) | `MenuTheme` + `MainMenuController` + `SettingsPanel` + `PauseMenuController` + `RpgHUDBuilder`; `dotnet build` OK; chưa playtest Unity |
 | M34 | Main Menu thành prefab UI thật + sprite asset | Xong (code) | `MainMenu.prefab` + 27 PNG sprite + `MainMenuPrefabGenerator`; smoke test Play mode 36 + 42 check pass / 0 fail |
 | M35 | HUD + Pause/Settings thành prefab UI thật | Xong (code) | `HUD.prefab` (4 nút Pause serialize) + `Resources/SettingsPanel.prefab`; đặt sẵn Level01–03; xoá `RpgHUDBuilder`/`HudPrefabGenerator`; smoke test 172 pass / 0 fail |
-## Phase gần nhất: M35 — UI prefab hóa
-- `HUD.prefab` (root Canvas): `_widgets`, `SkillSlotUI`, 4 nút Pause + `MenuOptionVisual` serialize; `SettingsPanel.prefab` trong `Assets/_Project/Resources` cho MainMenu + Pause. `HUDController`/`PauseMenuController`/`SettingsPanel` chỉ đọc refs prefab, không dựng UI runtime. Còn dở: chưa playtest bằng mắt.
+| M36 | Audio asset thật cho skill, quái, vật phẩm, UI | Xong (code) | `AudioManager` pool SFX + map 10 wav `Audio/sfx` + `hit.mp3`; hook skill/quái/pickup/UI; `dotnet build` OK; chưa playtest Unity |
+## Phase gần nhất: M36 — Audio asset thật
+- `AudioManager` gán 13 clip trong `GameManager.prefab`, pool 8 `AudioSource`, map skill theo `SkillType`; quái Orc/Slime/Boss + đá, pickup, HUD/Settings/Pause click. Còn dở: Main Menu chưa có `AudioManager`, chưa playtest Unity.
 ## Bước tiếp theo
-1. Play test Unity: HUD/Main Menu/boss/phase 2/cửa sau boss; tạo layer `PlayerProjectile`, xoá `SkillInfo`/`CombatDamageQuery` nếu không dùng.
-2. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune (P0/P1 ở `docs/roadmap.md` mục 10).
+1. Play test Unity: nghe thử âm lượng/pitch từng SFX (skill/quái/pickup/UI), chỉnh `_sfxVolume`/`_musicVolume`/`_loopSfxVolumeScale` nếu cần; tạo layer `PlayerProjectile`.
+2. Play test HUD/Main Menu/boss/phase 2/cửa sau boss; Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune (P0/P1 ở `docs/roadmap.md` mục 10).

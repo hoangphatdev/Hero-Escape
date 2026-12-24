@@ -135,16 +135,18 @@ public class PauseMenuController : MonoBehaviour
     private void MoveSelection(int direction)
     {
         _selected = (_selected + direction + OptionCount) % OptionCount;
+        AudioManager.Instance?.PlayUiHover();
     }
 
     private void SelectIndex(int index)
     {
-        if (_settings != null || index < 0 || index >= OptionCount)
+        if (_settings != null || index < 0 || index >= OptionCount || index == _selected)
         {
             return;
         }
 
         _selected = index;
+        AudioManager.Instance?.PlayUiHover();
     }
 
     private void ActivateSelected()
@@ -162,6 +164,8 @@ public class PauseMenuController : MonoBehaviour
         {
             return;
         }
+
+        AudioManager.Instance?.PlayUiClick();
 
         switch (index)
         {

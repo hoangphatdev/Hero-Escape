@@ -401,9 +401,10 @@ public partial class MainMenuController : MonoBehaviour
     {
         _selected = (_selected + direction + _optionLabels.Length) % _optionLabels.Length;
         RefreshSelection();
+        AudioManager.Instance?.PlayUiHover();
     }
 
-    private void SelectIndex(int index)
+    private void SelectIndex(int index, bool withSound = true)
     {
         if (_settings != null || index < 0 || index >= _optionLabels.Length || index == _selected)
         {
@@ -412,6 +413,10 @@ public partial class MainMenuController : MonoBehaviour
 
         _selected = index;
         RefreshSelection();
+        if (withSound)
+        {
+            AudioManager.Instance?.PlayUiHover();
+        }
     }
 
     private void OnOptionClicked(int index)
@@ -421,12 +426,14 @@ public partial class MainMenuController : MonoBehaviour
             return;
         }
 
-        SelectIndex(index);
+        SelectIndex(index, false);
         Confirm();
     }
 
     private void Confirm()
     {
+        AudioManager.Instance?.PlayUiClick();
+
         if (_hasSave)
         {
             switch (_selected)
