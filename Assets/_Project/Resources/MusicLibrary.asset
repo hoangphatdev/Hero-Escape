@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79ef6e5b242148b9bcd8a67b4337bc8b, type: 3}
+  m_Name: MusicLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::MusicLibrary
+  _tracks:
+  - id: 01. Battle Theme I (full)
+    displayName: Battle Theme I (full)
+    clip: {fileID: 8300000, guid: f53b861304e7cbe1ea12f8b1d3a171de, type: 3}
+  - id: 01. Battle Theme I (intro)
+    displayName: Battle Theme I (intro)
+    clip: {fileID: 8300000, guid: b8eb199978d92246cb242c60be671535, type: 3}
+  - id: 01. Battle Theme I (loop)
+    displayName: Battle Theme I (loop)
+    clip: {fileID: 8300000, guid: ceff0274a2c9e97378def532921216bf, type: 3}
+  - id: 02. Lively City
+    displayName: Lively City
+    clip: {fileID: 8300000, guid: 63e7efbbfaad24875b33da4a02627365, type: 3}
+  - id: 03. Royal Castle
+    displayName: Royal Castle
+    clip: {fileID: 8300000, guid: e1de07e1ddbd98072ac767dba0b4f925, type: 3}
+  - id: 04. Peaceful Village
+    displayName: Peaceful Village
+    clip: {fileID: 8300000, guid: a544e1bc7d93775f7b8daebfbdb15835, type: 3}
+  - id: 05. Long Journey
+    displayName: Long Journey
+    clip: {fileID: 8300000, guid: 569b08a636c85762ab7c7fb8c1e47d0f, type: 3}
+  - id: 06. Hidden Cavern
+    displayName: Hidden Cavern
+    clip: {fileID: 8300000, guid: 2fa83ff9bfb1f651bb2c6902b9fcb7a6, type: 3}
+  - id: 07. Spirits Forest (full)
+    displayName: Spirits Forest (full)
+    clip: {fileID: 8300000, guid: c3c7cd96f3201040e9f9012905d93a62, type: 3}
+  - id: 07. Spirits Forest (intro)
+    displayName: Spirits Forest (intro)
+    clip: {fileID: 8300000, guid: 428341ca367c800a39052f6b002118c8, type: 3}
+  - id: 07. Spirits Forest (loop)
+    displayName: Spirits Forest (loop)
+    clip: {fileID: 8300000, guid: caec9518b323c8761908ed348fb8b47c, type: 3}
+  - id: 08. Wood Forest Town
+    displayName: Wood Forest Town
+    clip: {fileID: 8300000, guid: 311182887c7f33e88943e59300c61d2a, type: 3}
+  - id: 09. Battle Theme II (full)
+    displayName: Battle Theme II (full)
+    clip: {fileID: 8300000, guid: 0c159ba6f9e152b779f1713b994df8a9, type: 3}
+  - id: 09. Battle Theme II (intro)
+    displayName: Battle Theme II (intro)
+    clip: {fileID: 8300000, guid: 951a81a33619a9960a0da726aabe5b68, type: 3}
+  - id: 09. Battle Theme II (loop)
+    displayName: Battle Theme II (loop)
+    clip: {fileID: 8300000, guid: c4088597d8714f4c3a629b075ab78795, type: 3}
+  - id: 10. Dwarven Mine
+    displayName: Dwarven Mine
+    clip: {fileID: 8300000, guid: 62acf94e741e3b08c8346893a02b9b3a, type: 3}
+  - id: 11. Dangerous Cave
+    displayName: Dangerous Cave
+    clip: {fileID: 8300000, guid: 1a29d69b215ebc6a4aa485da7649f13c, type: 3}
+  - id: 12. Goofy Monster
+    displayName: Goofy Monster
+    clip: {fileID: 8300000, guid: f3ee2361e9a782fe5b40e4087f40dcfb, type: 3}
+  - id: 13. Magic Temple
+    displayName: Magic Temple
+    clip: {fileID: 8300000, guid: 7264f0e32f73f5290a6e0c2633cbdf5b, type: 3}
+  - id: 14. Traveling the Sky
+    displayName: Traveling the Sky
+    clip: {fileID: 8300000, guid: 5dae781f0b3bc0a97b7b89ff3d09cd7a, type: 3}
+  - id: 15. Volcanic Crater
+    displayName: Volcanic Crater
+    clip: {fileID: 8300000, guid: fb713c96408bda699a486bca4a3cfafe, type: 3}
+  - id: 16. Battle Theme III (full)
+    displayName: Battle Theme III (full)
+    clip: {fileID: 8300000, guid: 10f40ae9949a6356a88ffbd7a36ac9ce, type: 3}
+  - id: 16. Battle Theme III (intro)
+    displayName: Battle Theme III (intro)
+    clip: {fileID: 8300000, guid: fe428d07c57b470a0b27f822d2dab2b2, type: 3}
+  - id: 16. Battle Theme III (loop)
+    displayName: Battle Theme III (loop)
+    clip: {fileID: 8300000, guid: bfb056a9cb18eaf9b8e79e6ceb1edd0b, type: 3}
+  - id: 17. Unknown Island
+    displayName: Unknown Island
+    clip: {fileID: 8300000, guid: d8e15520a1cdd19e49afd846aa7320b3, type: 3}
+  - id: 18. The Old Magician
+    displayName: The Old Magician
+    clip: {fileID: 8300000, guid: 137e901960403f6969511ad9f6ed437b, type: 3}
+  - id: 19. East Town
+    displayName: East Town
+    clip: {fileID: 8300000, guid: 7d79ad96edd77076d8ddb92f712ad43e, type: 3}
+  - id: 20. Military Base
+    displayName: Military Base
+    clip: {fileID: 8300000, guid: 685f49e570a91220bb85a7e29ba19a0a, type: 3}
+  - id: 21. Malicious Scheme
+    displayName: Malicious Scheme
+    clip: {fileID: 8300000, guid: fe3f869576ba7975ea892dbaf7326434, type: 3}
+  - id: 22. Ancient Library
+    displayName: Ancient Library
+    clip: {fileID: 8300000, guid: 3775fad52330987b58ce7a885fb788af, type: 3}
+  - id: 23. Pyramid
+    displayName: Pyramid
+    clip: {fileID: 8300000, guid: 81fbbbdde07a4d22592a6a59744384c2, type: 3}
+  - id: 24. Battle Theme IV (full)
+    displayName: Battle Theme IV (full)
+    clip: {fileID: 8300000, guid: 9ad0b0c21f3306ba28c907b076b77f66, type: 3}
+  - id: 24. Battle Theme IV (intro)
+    displayName: Battle Theme IV (intro)
+    clip: {fileID: 8300000, guid: 55455e2134210b8bb9b1da73a427c5ae, type: 3}
+  - id: 24. Battle Theme IV (loop)
+    displayName: Battle Theme IV (loop)
+    clip: {fileID: 8300000, guid: 8a4d322d5a6e93aeab94715b073b0dcb, type: 3}
+  - id: 25. Dark Factory
+    displayName: Dark Factory
+    clip: {fileID: 8300000, guid: 6d6ba907eaa73b55bb3b6ea5420c4936, type: 3}
+  - id: 26. Demon King Castle (full)
+    displayName: Demon King Castle (full)
+    clip: {fileID: 8300000, guid: 686ed16c1e295b807a785a7679ef5f2a, type: 3}
+  - id: 26. Demon King Castle (intro)
+    displayName: Demon King Castle (intro)
+    clip: {fileID: 8300000, guid: 99515fb8c9cb37f2aae90a46f25dca96, type: 3}
+  - id: 26. Demon King Castle (loop)
+    displayName: Demon King Castle (loop)
+    clip: {fileID: 8300000, guid: e5c56da44ce93f8febc10c894e7aac79, type: 3}
+  - id: 27. The Evil One
+    displayName: The Evil One
+    clip: {fileID: 8300000, guid: fed260f657b976b0b855cd393953be15, type: 3}
+  - id: 28. Holy Sanctuary
+    displayName: Holy Sanctuary
+    clip: {fileID: 8300000, guid: 4130cdf09ad875835a7f659413419114, type: 3}
+  _sceneDefaults:
+  - sceneName: MainMenu
+    trackId: 04. Peaceful Village
+  - sceneName: Level01
+    trackId: 07. Spirits Forest (loop)
+  - sceneName: Level02
+    trackId: 11. Dangerous Cave
+  - sceneName: Level03
+    trackId: 26. Demon King Castle (loop)

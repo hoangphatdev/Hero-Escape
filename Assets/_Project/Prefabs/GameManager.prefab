@@ -157,7 +157,9 @@ MonoBehaviour:
   _sfxVolume: 0.7
   _musicVolume: 0.18
   _loopSfxVolumeScale: 0.8
+  _musicLibrary: {fileID: 0}
   _musicClip: {fileID: 8300000, guid: 93bf2e836662126088d4e2e064e6ee66, type: 3}
+  _autoAdvanceMusic: 1
   _runClip: {fileID: 8300000, guid: c5c31962c618431458a3469ab76aa849, type: 3}
   _attackClip: {fileID: 8300000, guid: 1dc551762011459b96694e8f415933af, type: 3}
   _fireballClip: {fileID: 8300000, guid: c546dff48d024cf2a0ac5f6a57b0c472, type: 3}

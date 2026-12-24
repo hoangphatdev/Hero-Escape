@@ -5,9 +5,11 @@ public static class GameSettings
     public const float DefaultSfxVolume = 0.7f;
     public const float DefaultMusicVolume = 0.18f;
     public const float VolumeStep = 0.1f;
+    public const int DefaultMusicTrackIndex = -1;
 
     private const string SfxVolumeKey = "settings.sfxVolume";
     private const string MusicVolumeKey = "settings.musicVolume";
+    private const string MusicTrackIndexKey = "settings.musicTrackIndex";
     private const string FullscreenKey = "settings.fullscreen";
 
     public static float SfxVolume
@@ -29,6 +31,19 @@ public static class GameSettings
             PlayerPrefs.SetFloat(MusicVolumeKey, Mathf.Clamp01(value));
             PlayerPrefs.Save();
             AudioManager.Instance?.SetMusicVolume(value);
+        }
+    }
+
+    // -1 = "Theo màn" (dùng nhạc mặc định của scene), >= 0 = người chơi chọn bài cụ thể.
+    public static int MusicTrackIndex
+    {
+        get => PlayerPrefs.GetInt(MusicTrackIndexKey, DefaultMusicTrackIndex);
+        set
+        {
+            int clamped = Mathf.Max(-1, value);
+            PlayerPrefs.SetInt(MusicTrackIndexKey, clamped);
+            PlayerPrefs.Save();
+            AudioManager.Instance?.ApplyMusicSelection(clamped);
         }
     }
 

@@ -19,7 +19,7 @@ public class HUDController : MonoBehaviour
     [SerializeField] private string _lockedDoorMessage = "Cần chìa khóa!";
     [SerializeField] private string _bossGateMessage = "Hạ boss trước!";
     [SerializeField] private string _victoryMessage = "VICTORY!";
-    [SerializeField] private string _controlsHint = "Tab: kỹ năng · Esc: tạm dừng";
+    [SerializeField] private string _controlsHint = "Tab: kỹ năng · N/B: đổi nhạc · Esc: tạm dừng";
     [SerializeField] private float _messageDuration = 2f;
 
     [Header("Polish")]
@@ -89,12 +89,31 @@ public class HUDController : MonoBehaviour
 
     private void Start()
     {
+        // Awake/OnEnable có thể chạy trước GameManager.Awake (Instance còn null),
+        // nên phải thử resolve lại rồi subscribe lại ở Start để không bị bỏ lỡ event.
+        if (_playerHealth == null)
+        {
+            _playerHealth = FindAnyObjectByType<PlayerHealth>();
+        }
+
+        if (_playerSkillController == null)
+        {
+            _playerSkillController = FindAnyObjectByType<PlayerSkillController>();
+        }
+
+        if (_playerInput == null)
+        {
+            _playerInput = FindAnyObjectByType<PlayerInput>();
+        }
+
         if (_gameManager == null)
         {
             _gameManager = GameManager.Instance;
         }
 
+        Unsubscribe();
         Subscribe();
+        SubscribeSkillActions();
         RefreshAll();
         SetHint(_controlsHint);
     }

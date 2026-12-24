@@ -15,6 +15,7 @@ public class SettingsPanel : MonoBehaviour
     {
         SfxVolume,
         MusicVolume,
+        MusicTrack,
         Fullscreen,
         Back,
         Count
@@ -77,8 +78,148 @@ public class SettingsPanel : MonoBehaviour
             _rawValues[i] = string.Empty;
         }
 
+        EnsureMusicRow();
         WireRows();
         Refresh();
+    }
+
+    private void EnsureMusicRow()
+    {
+        int expected = (int)Row.Count;
+        if (_rows == null || _rows.Length >= expected)
+        {
+            return;
+        }
+
+        if (_rows.Length != 4 || _rows[1] == null || _rows[1].Visual == null || _rows[1].Visual.Root == null)
+        {
+            return;
+        }
+
+        RectTransform templateRoot = _rows[1].Visual.Root;
+        GameObject clone = Instantiate(templateRoot.gameObject, templateRoot.parent);
+        clone.name = "Setting MusicTrack";
+        clone.transform.SetSiblingIndex(templateRoot.GetSiblingIndex() + 1);
+
+        MenuOptionVisual visual = CloneRowVisual(_rows[1].Visual, clone);
+        Text value = FindChildByName(clone.transform, "Value")?.GetComponent<Text>();
+        if (value != null)
+        {
+            value.fontSize = 18;
+            value.resizeTextForBestFit = true;
+            value.resizeTextMinSize = 11;
+            value.resizeTextMaxSize = 18;
+        }
+
+        if (visual != null && visual.Label != null)
+        {
+            visual.Label.text = "Nhạc nền";
+        }
+
+        SettingRowVisual musicRow = new SettingRowVisual
+        {
+            Visual = visual,
+            Value = value,
+            Adjustable = true
+        };
+
+        SettingRowVisual[] expanded = new SettingRowVisual[expected];
+        expanded[0] = _rows[0];
+        expanded[1] = _rows[1];
+        expanded[2] = musicRow;
+        expanded[3] = _rows[2];
+        expanded[4] = _rows[3];
+        _rows = expanded;
+
+        LayoutRows();
+    }
+
+    private void LayoutRows()
+    {
+        const float topY = 116f;
+        const float spacing = 72f;
+        for (int i = 0; i < _rows.Length; i++)
+        {
+            SettingRowVisual row = _rows[i];
+            if (row == null || row.Visual == null || row.Visual.Root == null)
+            {
+                continue;
+            }
+
+            Vector2 position = row.Visual.Root.anchoredPosition;
+            position.y = topY - i * spacing;
+            row.Visual.Root.anchoredPosition = position;
+        }
+    }
+
+    private static MenuOptionVisual CloneRowVisual(MenuOptionVisual source, GameObject root)
+    {
+        if (source == null || root == null)
+        {
+            return null;
+        }
+
+        Transform rootTransform = root.transform;
+        return new MenuOptionVisual
+        {
+            Root = root.GetComponent<RectTransform>(),
+            Group = root.GetComponent<CanvasGroup>(),
+            Glow = CloneImage(source.Glow, rootTransform),
+            Body = CloneImage(source.Body, rootTransform),
+            Frame = CloneImage(source.Frame, rootTransform),
+            Icon = CloneImage(source.Icon, rootTransform),
+            Indicator = CloneImage(source.Indicator, rootTransform),
+            RightMark = CloneImage(source.RightMark, rootTransform),
+            Label = CloneText(source.Label, rootTransform),
+            Highlight = 0f
+        };
+    }
+
+    private static Image CloneImage(Image source, Transform root)
+    {
+        if (source == null)
+        {
+            return null;
+        }
+
+        Transform child = FindChildByName(root, source.gameObject.name);
+        return child != null ? child.GetComponent<Image>() : null;
+    }
+
+    private static Text CloneText(Text source, Transform root)
+    {
+        if (source == null)
+        {
+            return null;
+        }
+
+        Transform child = FindChildByName(root, source.gameObject.name);
+        return child != null ? child.GetComponent<Text>() : null;
+    }
+
+    private static Transform FindChildByName(Transform root, string childName)
+    {
+        if (root == null || string.IsNullOrEmpty(childName))
+        {
+            return null;
+        }
+
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform child = root.GetChild(i);
+            if (child.name == childName)
+            {
+                return child;
+            }
+
+            Transform nested = FindChildByName(child, childName);
+            if (nested != null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     private void WireRows()
@@ -287,6 +428,9 @@ public class SettingsPanel : MonoBehaviour
             case Row.MusicVolume:
                 GameSettings.MusicVolume += direction * GameSettings.VolumeStep;
                 break;
+            case Row.MusicTrack:
+                CycleMusicTrack(direction);
+                break;
             case Row.Fullscreen:
                 GameSettings.Fullscreen = !GameSettings.Fullscreen;
                 break;
@@ -295,6 +439,27 @@ public class SettingsPanel : MonoBehaviour
         }
 
         Refresh();
+    }
+
+    private void CycleMusicTrack(int direction)
+    {
+        int trackCount = AudioManager.Instance != null ? AudioManager.Instance.MusicTrackCount : 0;
+        int optionCount = trackCount + 1;
+        int slot = Mathf.Clamp(GameSettings.MusicTrackIndex + 1, 0, optionCount - 1);
+        slot = (slot + direction + optionCount) % optionCount;
+        GameSettings.MusicTrackIndex = slot - 1;
+    }
+
+    private string GetMusicTrackLabel()
+    {
+        int index = GameSettings.MusicTrackIndex;
+        if (index < 0 || AudioManager.Instance == null)
+        {
+            return "Theo màn";
+        }
+
+        string displayName = AudioManager.Instance.GetMusicDisplayName(index);
+        return string.IsNullOrEmpty(displayName) ? "Theo màn" : displayName;
     }
 
     private void Confirm()
@@ -316,6 +481,7 @@ public class SettingsPanel : MonoBehaviour
     {
         _rawValues[(int)Row.SfxVolume] = $"{Mathf.RoundToInt(GameSettings.SfxVolume * 100f)}%";
         _rawValues[(int)Row.MusicVolume] = $"{Mathf.RoundToInt(GameSettings.MusicVolume * 100f)}%";
+        _rawValues[(int)Row.MusicTrack] = GetMusicTrackLabel();
         _rawValues[(int)Row.Fullscreen] = GameSettings.Fullscreen ? "Bật" : "Tắt";
         _rawValues[(int)Row.Back] = string.Empty;
     }

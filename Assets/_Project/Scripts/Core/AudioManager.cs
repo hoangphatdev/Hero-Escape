@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class AudioManager : MonoBehaviour
 {
@@ -21,7 +23,9 @@ public class AudioManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float _loopSfxVolumeScale = 0.8f;
 
     [Header("Music & Loops")]
+    [SerializeField] private MusicLibrary _musicLibrary;
     [SerializeField] private AudioClip _musicClip;
+    [SerializeField] private bool _autoAdvanceMusic = true;
     [SerializeField] private AudioClip _runClip;
 
     [Header("Player SFX")]
@@ -47,10 +51,17 @@ public class AudioManager : MonoBehaviour
     private int _nextSfxIndex;
     private bool _musicPaused;
     private string _lastPlayedSfx;
+    private MusicLibrary _resolvedLibrary;
+    private MusicTrack[] _musicTracks = new MusicTrack[0];
+    private int _currentTrackIndex = -1;
+    private float _musicStartedAt;
 
     public bool MusicPaused => _musicPaused;
-    public AudioClip MusicClip => _musicClip;
+    public AudioClip MusicClip => _musicSource != null && _musicSource.clip != null ? _musicSource.clip : _musicClip;
     public string LastPlayedSfx => _lastPlayedSfx;
+    public int MusicTrackCount => _musicTracks != null ? _musicTracks.Length : 0;
+    public int CurrentMusicTrackIndex => _currentTrackIndex;
+    public string CurrentMusicTrackName => GetMusicDisplayName(_currentTrackIndex);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
@@ -73,8 +84,15 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         _sfxVolume = GameSettings.SfxVolume;
         _musicVolume = GameSettings.MusicVolume;
+        ResolveMusicLibrary();
         GameSettings.Apply();
         EnsureSources();
+    }
+
+    private void Update()
+    {
+        HandleMusicHotkeys();
+        HandleMusicAutoAdvance();
     }
 
     private void Start()
@@ -188,18 +206,220 @@ public class AudioManager : MonoBehaviour
         return Random.Range(min, max);
     }
 
+    private void ResolveMusicLibrary()
+    {
+        MusicLibrary library = _musicLibrary != null ? _musicLibrary : Resources.Load<MusicLibrary>("MusicLibrary");
+        _resolvedLibrary = library;
+        _musicTracks = library != null && library.Tracks != null ? library.Tracks : new MusicTrack[0];
+    }
+
     private void PlayMusic()
     {
-        if (_musicSource == null || _musicClip == null)
+        int selection = GameSettings.MusicTrackIndex;
+        if (selection >= 0 && selection < _musicTracks.Length)
+        {
+            PlayLibraryTrack(selection);
+            return;
+        }
+
+        PlaySceneDefaultMusic();
+    }
+
+    public void ApplyMusicSelection(int selectionIndex)
+    {
+        if (selectionIndex >= 0 && selectionIndex < _musicTracks.Length)
+        {
+            PlayLibraryTrack(selectionIndex);
+        }
+        else
+        {
+            PlaySceneDefaultMusic();
+        }
+    }
+
+    public string GetMusicDisplayName(int index)
+    {
+        if (_musicTracks == null || index < 0 || index >= _musicTracks.Length)
+        {
+            return string.Empty;
+        }
+
+        MusicTrack track = _musicTracks[index];
+        if (track == null)
+        {
+            return string.Empty;
+        }
+
+        return string.IsNullOrEmpty(track.displayName) ? track.id : track.displayName;
+    }
+
+    private void PlaySceneDefaultMusic()
+    {
+        int sceneIndex = ResolveSceneDefaultTrackIndex();
+        if (sceneIndex >= 0)
+        {
+            PlayLibraryTrack(sceneIndex);
+            return;
+        }
+
+        if (_musicClip != null)
+        {
+            SwitchMusicClip(_musicClip, true, -1);
+            return;
+        }
+
+        if (_musicTracks.Length > 0)
+        {
+            PlayLibraryTrack(0);
+        }
+    }
+
+    private int ResolveSceneDefaultTrackIndex()
+    {
+        if (_resolvedLibrary == null)
+        {
+            return -1;
+        }
+
+        return _resolvedLibrary.FindTrackIndexForScene(SceneManager.GetActiveScene().name);
+    }
+
+    private void PlayLibraryTrack(int index)
+    {
+        if (_musicTracks == null || index < 0 || index >= _musicTracks.Length)
         {
             return;
         }
 
-        _musicSource.clip = _musicClip;
-        _musicSource.loop = true;
+        MusicTrack track = _musicTracks[index];
+        if (track == null || track.clip == null)
+        {
+            return;
+        }
+
+        SwitchMusicClip(track.clip, _musicTracks.Length <= 1, index);
+    }
+
+    private void SwitchMusicClip(AudioClip clip, bool loop, int trackIndex)
+    {
+        if (_musicSource == null || clip == null)
+        {
+            return;
+        }
+
+        bool gamePaused = GameManager.Instance != null &&
+                          GameManager.Instance.CurrentState == GameManager.GameState.Paused;
+        bool gameVictory = GameManager.Instance != null &&
+                           GameManager.Instance.CurrentState == GameManager.GameState.Victory;
+        bool stayPaused = _musicPaused || gamePaused;
+
+        _currentTrackIndex = trackIndex;
+        _musicSource.clip = clip;
+        _musicSource.loop = loop;
         _musicSource.volume = _musicVolume;
+        _musicStartedAt = Time.unscaledTime;
+
+        if (gameVictory)
+        {
+            _musicSource.Stop();
+            return;
+        }
+
         _musicSource.Play();
-        _musicPaused = false;
+        if (stayPaused)
+        {
+            _musicSource.Pause();
+            _musicPaused = true;
+        }
+        else
+        {
+            _musicPaused = false;
+        }
+    }
+
+    private void HandleMusicHotkeys()
+    {
+        if (_musicTracks.Length == 0 || _musicPaused)
+        {
+            return;
+        }
+
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Playing)
+        {
+            return;
+        }
+
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+        {
+            return;
+        }
+
+        if (keyboard.nKey.wasPressedThisFrame)
+        {
+            CycleMusic(1);
+        }
+        else if (keyboard.bKey.wasPressedThisFrame)
+        {
+            CycleMusic(-1);
+        }
+    }
+
+    private void CycleMusic(int direction)
+    {
+        if (_musicTracks.Length == 0)
+        {
+            return;
+        }
+
+        int baseIndex = _currentTrackIndex;
+        if (baseIndex < 0)
+        {
+            baseIndex = ResolveSceneDefaultTrackIndex();
+        }
+
+        if (baseIndex < 0)
+        {
+            baseIndex = 0;
+        }
+
+        int next = (baseIndex + direction + _musicTracks.Length) % _musicTracks.Length;
+        GameSettings.MusicTrackIndex = next;
+        PlayUiClick();
+    }
+
+    private void HandleMusicAutoAdvance()
+    {
+        if (!_autoAdvanceMusic || _musicTracks.Length <= 1 || _musicSource == null ||
+            _musicSource.clip == null || _currentTrackIndex < 0)
+        {
+            return;
+        }
+
+        if (_musicPaused || _musicSource.isPlaying)
+        {
+            return;
+        }
+
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Playing)
+        {
+            return;
+        }
+
+        if (Time.unscaledTime - _musicStartedAt < 0.5f)
+        {
+            return;
+        }
+
+        int next = (_currentTrackIndex + 1) % _musicTracks.Length;
+        if (GameSettings.MusicTrackIndex >= 0)
+        {
+            GameSettings.MusicTrackIndex = next;
+        }
+        else
+        {
+            PlayLibraryTrack(next);
+        }
     }
 
     private void PlayLoopSfx(AudioClip clip)

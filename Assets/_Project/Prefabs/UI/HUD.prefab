@@ -13865,7 +13865,7 @@ MonoBehaviour:
   _lockedDoorMessage: "C\u1EA7n ch\xECa kh\xF3a!"
   _bossGateMessage: "H\u1EA1 boss tr\u01B0\u1EDBc!"
   _victoryMessage: VICTORY!
-  _controlsHint: "Tab: k\u1EF9 n\u0103ng \xB7 Esc: t\u1EA1m d\u1EEBng"
+  _controlsHint: "Tab: k\u1EF9 n\u0103ng \xB7 N/B: \u0111\u1ED5i nh\u1EA1c \xB7 Esc: t\u1EA1m d\u1EEBng"
   _messageDuration: 2
   _lowHealthThreshold: 2
   _healthColor: {r: 0.82, g: 0.16, b: 0.18, a: 1}
@@ -14121,7 +14121,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "Tab: k\u1EF9 n\u0103ng \xB7 Esc: t\u1EA1m d\u1EEBng"
+  m_Text: "Tab: k\u1EF9 n\u0103ng \xB7 N/B: \u0111\u1ED5i nh\u1EA1c \xB7 Esc: t\u1EA1m d\u1EEBng"
 --- !u!114 &8584616753653418347
 MonoBehaviour:
   m_ObjectHideFlags: 0

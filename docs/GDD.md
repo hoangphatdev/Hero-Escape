@@ -121,7 +121,7 @@
 - **Victory (M23)**: panel phủ toàn màn với tiêu đề "CHIẾN THẮNG!", thống kê (xu, số lần chết, thời gian) + hướng dẫn `R` chơi lại / `M` về Menu; trong lúc Victory, player không di chuyển/đánh được, enemy ngừng hoạt động.
 - **Main Menu (M25)**: scene `MainMenu` với tiêu đề, 3 lựa chọn bàn phím `Chơi / Cài đặt / Thoát` (W/S hoặc ↑/↓, Enter/Space).
 - **Pause menu (M25)**: `Pause Panel` có 4 nút `Tiếp tục / Chơi lại / Cài đặt / Về Menu` (W/S + Enter, có EventSystem cho chuột).
-- **Settings (M25)**: âm lượng SFX, âm lượng nhạc, fullscreen; lưu PlayerPrefs và áp dụng ngay.
+- **Settings (M25 → M37)**: âm lượng SFX, âm lượng nhạc, chọn nhạc nền ("Theo màn" hoặc bài cụ thể), fullscreen; lưu PlayerPrefs và áp dụng ngay.
 - **Scene flow**: Menu → Level01 → Victory (`R` chơi lại / `M` về Menu), fade đen ngắn khi chuyển scene (`SceneFader`).
 - **Death/Respawn**: tự động hồi sinh tại checkpoint (không cần bấm gì); HUD cập nhật lại máu đầy.
 - Chưa có Save/Load tiến trình trong MVP.
@@ -131,7 +131,7 @@
 - Placeholder: sprite vuông/chữ nhật màu (`Player` xanh, `Enemy` đỏ, `Coin` vàng, `Key` vàng cam, `Health` xanh lá, `Ground` xám, `Hazard` đỏ sẫm, `ExitDoor` tím…).
 - **Animation procedural (M16)**: squash/stretch khi nhảy/rơi/tiếp đất, bob nhẹ khi chạy, punch khi ra đòn; áp dụng cho Player, Orc và Slime qua child `Visual` (không ảnh hưởng collider).
 - **Animation Player (M21 → M27)**: `PlayerAnimationController` điều khiển Animator cho sprite samurai (Idle/Run/Attack; Hurt xử lý qua `PlayerHealth` flash); Orc/Slime vẫn dùng `ActorAnimation` procedural.
-- **Audio (M14)**: SFX + nhạc nền chiptune được tổng hợp procedurally bằng code (không cần file âm thanh ngoài): nhảy, tiếp đất, đánh, dash, ultimate, trúng đòn, nhận sát thương, nhặt xu/máu/chìa khóa, checkpoint, cửa khóa, thắng. Nhạc nền loop; tự pause khi tạm dừng và dừng khi thắng. Có thể thay bằng audio asset thật sau.
+- **Audio (M14 → M36/M37)**: SFX thật cho kỹ năng/quái/pickup/UI; nhạc nền lấy từ playlist mp3 trong `Audio/BackgroundMusic/mp3`, tự chuyển bài khi hết, phím `N`/`B` để đổi bài, chọn "Theo màn" hoặc bài cụ thể trong Cài đặt; mỗi màn có nhạc mặc định riêng. Nhạc tự pause khi tạm dừng và dừng khi thắng.
 - **Presentation (M15/M17)**: địa hình tô màu theo độ sâu (mặt cỏ xanh, thân đất nâu tối dần), background parallax 3 lớp, decor cây/đá/cỏ/đuốc nhấp nháy, camera nền xanh hoàng hôn. Đuốc có **2D point light thật** (URP Light2D, cường độ flicker); tilemap/decor dùng material `Sprite-Lit-Default`, actor/background giữ unlit để luôn rõ.
 - PPU/tỉ lệ: 1 tile = 1 unit, màn hình mục tiêu 16:9 `[ASSUMPTION]`.
 
