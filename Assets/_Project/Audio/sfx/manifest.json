@@ -1,0 +1,168 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav",
+  "ogg"
+ ],
+ "sounds": [
+  {
+   "name": "fireball_cast",
+   "file": "fireball_cast.wav",
+   "files": [
+    "fireball_cast.wav",
+    "fireball_cast.ogg"
+   ],
+   "sound": "fire/whoosh",
+   "dur_s": 1.728,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 3,
+    "recording": "recording 2 of 3"
+   }
+  },
+  {
+   "name": "sword_slash",
+   "file": "sword_slash.wav",
+   "files": [
+    "sword_slash.wav",
+    "sword_slash.ogg"
+   ],
+   "sound": "title/bag",
+   "dur_s": 0.464,
+   "lufs_max": -16.7,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "hit_spark",
+   "file": "hit_spark.wav",
+   "files": [
+    "hit_spark.wav",
+    "hit_spark.ogg"
+   ],
+   "sound": "glass/clink",
+   "dur_s": 0.775,
+   "lufs_max": -15.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "small_explosion",
+   "file": "small_explosion.wav",
+   "files": [
+    "small_explosion.wav",
+    "small_explosion.ogg"
+   ],
+   "sound": "explosion/small",
+   "dur_s": 0.538,
+   "lufs_max": -19.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "coin_pickup",
+   "file": "coin_pickup.wav",
+   "files": [
+    "coin_pickup.wav",
+    "coin_pickup.ogg"
+   ],
+   "sound": "coin/bright",
+   "dur_s": 1.771,
+   "lufs_max": -14.9,
+   "loop": false,
+   "ok": true,
+   "pitch": "B5"
+  },
+  {
+   "name": "heal_chime",
+   "file": "heal_chime.wav",
+   "files": [
+    "heal_chime.wav",
+    "heal_chime.ogg"
+   ],
+   "sound": "heal/chime",
+   "dur_s": 4.392,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "pitch": "G5"
+  },
+  {
+   "name": "level_up",
+   "file": "level_up.wav",
+   "files": [
+    "level_up.wav",
+    "level_up.ogg"
+   ],
+   "sound": "level_up/fanfare",
+   "dur_s": 2.599,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "pitch": "G5"
+  },
+  {
+   "name": "ui_click",
+   "file": "ui_click.wav",
+   "files": [
+    "ui_click.wav",
+    "ui_click.ogg"
+   ],
+   "sound": "keyboard/mechanical",
+   "dur_s": 0.315,
+   "lufs_max": -18.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "frost_nova",
+   "file": "frost_nova.wav",
+   "files": [
+    "frost_nova.wav",
+    "frost_nova.ogg"
+   ],
+   "sound": "glass/break",
+   "dur_s": 0.776,
+   "lufs_max": -16.2,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "whoosh_ui",
+   "file": "whoosh_ui.wav",
+   "files": [
+    "whoosh_ui.wav",
+    "whoosh_ui.ogg"
+   ],
+   "sound": "whoosh/fast",
+   "dur_s": 0.305,
+   "lufs_max": -20.4,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  }
+ ]
+}

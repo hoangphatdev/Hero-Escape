@@ -39,12 +39,11 @@
 | M30 | Save system thật (JSON) + Chơi tiếp/Chơi mới | Xong | `SaveSystem`/`SaveData`; auto-save checkpoint/thắng/thoát; Main Menu 2 lựa chọn; smoke test 31 check pass |
 | M31 | Boss cuối màn + thanh máu lớn + chặn cửa thoát | Xong (code) | `BossController` + `BossHealthBarUI` + `Boss.prefab` tại (51,1.3) trong `Level01`; `dotnet build` OK; chưa playtest Unity |
 | M32 | Nối 3 màn Level01 → Level02 → Level03 + Victory cuối | Xong (code) | `LevelFlow` + save theo màn; `dotnet build` OK; chưa playtest Unity |
-
-## Phase gần nhất: M32 — Chuyển màn liên tiếp
-- Đã làm: `LevelFlow` + `SaveData.levelIndex/hasCheckpoint`; thắng màn 1/2 tự sang màn sau (2s), màn 3 hiện Victory; "Chơi tiếp" vào đúng màn; Level02/03 đã thêm Build Settings. Còn dở: chưa playtest Unity.
-
+| M33 | Nâng cấp menu kiểu RPG (Main Menu, Settings, Pause) | Xong (code) | `MenuTheme` + `MainMenuController` + `SettingsPanel` + `PauseMenuController` + `RpgHUDBuilder`; `dotnet build` OK; chưa playtest Unity |
+| M34 | Main Menu thành prefab UI thật + sprite asset | Xong (code) | `MainMenu.prefab` + 27 PNG sprite + `MainMenuPrefabGenerator`; smoke test Play mode 36 + 42 check pass / 0 fail |
+| M35 | HUD + Pause/Settings thành prefab UI thật | Xong (code) | `HUD.prefab` (4 nút Pause serialize) + `Resources/SettingsPanel.prefab`; đặt sẵn Level01–03; xoá `RpgHUDBuilder`/`HudPrefabGenerator`; smoke test 172 pass / 0 fail |
+## Phase gần nhất: M35 — UI prefab hóa
+- `HUD.prefab` (root Canvas): `_widgets`, `SkillSlotUI`, 4 nút Pause + `MenuOptionVisual` serialize; `SettingsPanel.prefab` trong `Assets/_Project/Resources` cho MainMenu + Pause. `HUDController`/`PauseMenuController`/`SettingsPanel` chỉ đọc refs prefab, không dựng UI runtime. Còn dở: chưa playtest bằng mắt.
 ## Bước tiếp theo
-
-1. Play test trong Unity: thanh máu boss, lao húc, ném đá, phase 2, cửa chỉ mở sau khi hạ boss + có chìa.
-2. Tạo layer `PlayerProjectile`; xoá `SkillInfo`/`CombatDamageQuery` nếu xác nhận không dùng.
-3. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune (P0/P1 ở `docs/roadmap.md` mục 10).
+1. Play test Unity: HUD/Main Menu/boss/phase 2/cửa sau boss; tạo layer `PlayerProjectile`, xoá `SkillInfo`/`CombatDamageQuery` nếu không dùng.
+2. Build PC + README/video/slide; playtest 3–5 người ngoài rồi tune (P0/P1 ở `docs/roadmap.md` mục 10).

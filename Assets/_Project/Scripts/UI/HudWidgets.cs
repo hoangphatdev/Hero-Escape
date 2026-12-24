@@ -1,9 +1,11 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Tham chiếu tới các widget HUD được dựng bởi <see cref="RpgHUDBuilder"/>.
+/// Tham chiếu tới các widget HUD được lưu trong prefab <c>HUD.prefab</c> (root Canvas).
 /// </summary>
+[Serializable]
 public class HudWidgets
 {
     public Image LowHealthVignette;

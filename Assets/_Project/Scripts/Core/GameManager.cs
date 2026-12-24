@@ -255,9 +255,10 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // khi quit game, Unity goi ham nay
     private void OnApplicationQuit()
     {
-        // Victory đã ghi save completed; không ghi đè khi thoát.
+        // neu game victory thi khong save(tranh ghi de), vi khi game victory, game da save
         if (CurrentState != GameState.Victory)
         {
             SaveProgress();

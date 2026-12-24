@@ -4,28 +4,43 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
+/// <summary>
+/// Pause menu theo theme RPG (MenuTheme): 4 nút có khung vàng, icon, glow và hiệu ứng chọn.
+/// Các nút được serialize sẵn trong prefab HUD; controller chỉ gắn sự kiện và điều khiển.
+/// </summary>
 public class PauseMenuController : MonoBehaviour
 {
-    private static readonly string[] OptionLabels = { "Tiếp tục", "Chơi lại", "Cài đặt", "Về Menu" };
+    private const int OptionCount = 4;
 
-    private readonly Button[] _buttons = new Button[OptionLabels.Length];
-    private readonly Text[] _labels = new Text[OptionLabels.Length];
+    [SerializeField] private Button[] _buttons = new Button[OptionCount];
+    [SerializeField] private MenuOptionVisual[] _visuals = new MenuOptionVisual[OptionCount];
+
+    private readonly float[] _highlights = new float[OptionCount];
 
     private int _selected;
     private SettingsPanel _settings;
-    private bool _built;
+    private bool _wired;
+    private float _time;
 
     private void Awake()
     {
         EnsureEventSystem();
         MovePauseHint();
-        BuildButtons();
+        WireOptionEvents();
     }
 
     private void OnEnable()
     {
         _selected = 0;
-        RefreshSelection();
+        if (!_wired)
+        {
+            WireOptionEvents();
+        }
+
+        for (int i = 0; i < _highlights.Length; i++)
+        {
+            _highlights[i] = 0f;
+        }
     }
 
     private void OnDisable()
@@ -35,6 +50,10 @@ public class PauseMenuController : MonoBehaviour
 
     private void Update()
     {
+        float dt = Time.unscaledDeltaTime;
+        _time += dt;
+        AnimateSelection(dt);
+
         if (_settings != null)
         {
             return;
@@ -65,113 +84,85 @@ public class PauseMenuController : MonoBehaviour
         }
     }
 
+    private void WireOptionEvents()
+    {
+        if (_wired)
+        {
+            return;
+        }
+
+        _wired = true;
+        for (int i = 0; i < OptionCount; i++)
+        {
+            int index = i;
+            Button button = _buttons != null && i < _buttons.Length ? _buttons[i] : null;
+            if (button != null)
+            {
+                button.onClick.RemoveAllListeners();
+                button.onClick.AddListener(() => OnOptionClicked(index));
+            }
+
+            MenuOptionVisual visual = _visuals != null && i < _visuals.Length ? _visuals[i] : null;
+            if (visual != null && visual.Body != null)
+            {
+                MenuTheme.AddHoverTrigger(visual.Body.gameObject, () => SelectIndex(index));
+            }
+        }
+    }
+
+    private void AnimateSelection(float dt)
+    {
+        if (_visuals == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _visuals.Length && i < OptionCount; i++)
+        {
+            MenuOptionVisual visual = _visuals[i];
+            if (visual == null)
+            {
+                continue;
+            }
+
+            float target = i == _selected && _settings == null ? 1f : 0f;
+            float highlight = Mathf.Lerp(_highlights[i], target, 1f - Mathf.Exp(-14f * dt));
+            _highlights[i] = highlight;
+            MenuOptionBuilder.ApplyOptionVisual(visual, highlight, _time);
+        }
+    }
+
     private void MoveSelection(int direction)
     {
-        _selected = (_selected + direction + _buttons.Length) % _buttons.Length;
-        RefreshSelection();
+        _selected = (_selected + direction + OptionCount) % OptionCount;
+    }
+
+    private void SelectIndex(int index)
+    {
+        if (_settings != null || index < 0 || index >= OptionCount)
+        {
+            return;
+        }
+
+        _selected = index;
     }
 
     private void ActivateSelected()
     {
-        if (_selected >= 0 && _selected < _buttons.Length && _buttons[_selected] != null)
+        if (_selected >= 0 && _selected < OptionCount && _buttons != null &&
+            _selected < _buttons.Length && _buttons[_selected] != null)
         {
             _buttons[_selected].onClick.Invoke();
         }
     }
 
-    private void RefreshSelection()
+    private void OnOptionClicked(int index)
     {
-        for (int i = 0; i < _labels.Length; i++)
-        {
-            if (_labels[i] == null)
-            {
-                continue;
-            }
-
-            bool selected = i == _selected;
-            _labels[i].text = (selected ? "▶ " : "   ") + OptionLabels[i];
-            _labels[i].color = selected ? HudTheme.Gold : HudTheme.TextPrimary;
-
-            if (_buttons[i] != null)
-            {
-                Image image = _buttons[i].GetComponent<Image>();
-                if (image != null)
-                {
-                    image.color = selected
-                        ? new Color(0.55f, 0.42f, 0.15f, 0.55f)
-                        : new Color(0.08f, 0.09f, 0.14f, 0.9f);
-                }
-            }
-        }
-    }
-
-    private void BuildButtons()
-    {
-        if (_built)
+        if (_settings != null)
         {
             return;
         }
 
-        _built = true;
-        float startY = -30f;
-        const float spacing = 70f;
-
-        for (int i = 0; i < _buttons.Length; i++)
-        {
-            GameObject buttonObject = new GameObject(
-                $"Option {i}",
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image),
-                typeof(Button));
-
-            buttonObject.transform.SetParent(transform, false);
-
-            RectTransform rect = buttonObject.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = new Vector2(0f, startY - i * spacing);
-            rect.sizeDelta = new Vector2(460f, 56f);
-
-            Image image = buttonObject.GetComponent<Image>();
-            image.sprite = HudTheme.RoundedRect;
-            image.type = Image.Type.Sliced;
-            image.color = new Color(0.08f, 0.09f, 0.14f, 0.9f);
-
-            Outline outline = buttonObject.AddComponent<Outline>();
-            outline.effectColor = HudTheme.GoldDim;
-            outline.effectDistance = new Vector2(1.5f, -1.5f);
-
-            Button button = buttonObject.GetComponent<Button>();
-            button.targetGraphic = image;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-
-            int index = i;
-            button.onClick.AddListener(() => OnOptionClicked(index));
-
-            GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-            labelObject.transform.SetParent(buttonObject.transform, false);
-
-            RectTransform labelRect = labelObject.GetComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-
-            Text label = labelObject.GetComponent<Text>();
-            label.font = HudTheme.Font;
-            label.fontSize = 28;
-            label.color = HudTheme.TextPrimary;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.raycastTarget = false;
-
-            _buttons[i] = button;
-            _labels[i] = label;
-        }
-    }
-
-    private void OnOptionClicked(int index)
-    {
         switch (index)
         {
             case 0:
@@ -226,7 +217,7 @@ public class PauseMenuController : MonoBehaviour
         Transform hint = transform.Find("Pause Hint");
         if (hint != null)
         {
-            hint.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -330f);
+            hint.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -252f);
         }
     }
 

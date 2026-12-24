@@ -1,8 +1,14 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+/// <summary>
+/// Bảng cài đặt dùng chung cho Main Menu và Pause Menu, cùng theme RPG với MenuTheme.
+/// Toàn bộ giao diện nằm trong prefab Resources/SettingsPanel; controller chỉ điều khiển logic.
+/// Hỗ trợ bàn phím (W/S, A/D, Enter/Space, Esc) và chuột (hover chọn, click nửa trái/phải để chỉnh).
+/// </summary>
 public class SettingsPanel : MonoBehaviour
 {
     private enum Row
@@ -14,78 +20,147 @@ public class SettingsPanel : MonoBehaviour
         Count
     }
 
-    private readonly Text[] _rowTexts = new Text[(int)Row.Count];
+    [Serializable]
+    private sealed class SettingRowVisual
+    {
+        public MenuOptionVisual Visual;
+        public Text Value;
+        public bool Adjustable;
+    }
+
+    private const string ResourcePath = "SettingsPanel";
+
+    [SerializeField] private CanvasGroup _panelGroup;
+    [SerializeField] private SettingRowVisual[] _rows = new SettingRowVisual[(int)Row.Count];
+
+    private readonly float[] _highlights = new float[(int)Row.Count];
+    private readonly string[] _rawValues = new string[(int)Row.Count];
 
     private Row _selected = Row.SfxVolume;
     private Action _onClosed;
+    private bool _closed;
+    private float _time;
+    private float _introTime;
 
     public static SettingsPanel Show(Transform parent, Action onClosed = null)
     {
-        GameObject panelObject = new GameObject(
-            "Settings Panel",
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image),
-            typeof(SettingsPanel));
+        SettingsPanel template = Resources.Load<SettingsPanel>(ResourcePath);
+        if (template == null)
+        {
+            Debug.LogError("[SettingsPanel] Thiếu prefab Resources/SettingsPanel.prefab.");
+            return null;
+        }
 
-        panelObject.transform.SetParent(parent, false);
-
-        RectTransform rect = panelObject.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-
-        Image background = panelObject.GetComponent<Image>();
-        background.color = new Color(0.02f, 0.02f, 0.05f, 0.94f);
-        background.raycastTarget = true;
-
-        SettingsPanel panel = panelObject.GetComponent<SettingsPanel>();
+        SettingsPanel panel = Instantiate(template, parent, false);
+        panel.name = "Settings Panel";
         panel._onClosed = onClosed;
-        panel.Build();
         panel.transform.SetAsLastSibling();
         return panel;
     }
 
-    private void Build()
+    private void Awake()
     {
-        CreateText("Settings Title", "CÀI ĐẶT", new Vector2(0f, 200f), 64, new Color(1f, 0.85f, 0.3f), FontStyle.Bold);
+        _closed = false;
+        _selected = Row.SfxVolume;
+        _time = 0f;
+        _introTime = 0f;
 
-        for (int i = 0; i < (int)Row.Count; i++)
+        if (_panelGroup != null)
         {
-            _rowTexts[i] = CreateText($"Setting {i}", string.Empty, new Vector2(0f, 70f - i * 75f), 40, Color.white, FontStyle.Normal);
+            _panelGroup.alpha = 0f;
         }
 
-        CreateText("Settings Hint", "W/S chọn · A/D chỉnh · Enter xác nhận · Esc quay lại",
-            new Vector2(0f, -280f), 26, new Color(0.75f, 0.8f, 0.9f), FontStyle.Normal);
+        for (int i = 0; i < _highlights.Length; i++)
+        {
+            _highlights[i] = 0f;
+            _rawValues[i] = string.Empty;
+        }
 
+        WireRows();
         Refresh();
     }
 
-    private Text CreateText(string name, string content, Vector2 anchoredPosition, int fontSize, Color color, FontStyle style)
+    private void WireRows()
     {
-        GameObject textObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
-        textObject.transform.SetParent(transform, false);
+        if (_rows == null)
+        {
+            return;
+        }
 
-        RectTransform rect = textObject.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = anchoredPosition;
-        rect.sizeDelta = new Vector2(1100f, 70f);
+        for (int i = 0; i < _rows.Length; i++)
+        {
+            SettingRowVisual rowVisual = _rows[i];
+            if (rowVisual == null || rowVisual.Visual == null || rowVisual.Visual.Body == null)
+            {
+                continue;
+            }
 
-        Text text = textObject.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        text.fontSize = fontSize;
-        text.fontStyle = style;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = color;
-        text.text = content;
-        text.raycastTarget = false;
-        return text;
+            Row row = (Row)i;
+            MenuTheme.AddHoverTrigger(rowVisual.Visual.Body.gameObject, () => SelectRow(row));
+            MenuTheme.AddTrigger(rowVisual.Visual.Body.gameObject, EventTriggerType.PointerClick,
+                data => HandleRowClick(row, data));
+        }
+    }
+
+    private void HandleRowClick(Row row, BaseEventData data)
+    {
+        if (_closed)
+        {
+            return;
+        }
+
+        SelectRow(row);
+        if (row == Row.Back)
+        {
+            Close();
+            return;
+        }
+
+        if (row == Row.Fullscreen)
+        {
+            GameSettings.Fullscreen = !GameSettings.Fullscreen;
+            Refresh();
+            return;
+        }
+
+        PointerEventData pointer = data as PointerEventData;
+        int direction = 1;
+        if (pointer != null)
+        {
+            int index = (int)row;
+            SettingRowVisual rowVisual = _rows != null && index >= 0 && index < _rows.Length ? _rows[index] : null;
+            if (rowVisual != null && rowVisual.Visual != null && rowVisual.Visual.Root != null)
+            {
+                Vector2 local;
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    rowVisual.Visual.Root, pointer.position, pointer.pressEventCamera, out local))
+                {
+                    direction = local.x >= 0f ? 1 : -1;
+                }
+            }
+        }
+
+        AdjustRow(row, direction);
     }
 
     private void Update()
     {
+        float dt = Time.unscaledDeltaTime;
+        _time += dt;
+        _introTime += dt;
+
+        if (_panelGroup != null)
+        {
+            _panelGroup.alpha = Mathf.Clamp01(_introTime / 0.22f);
+        }
+
+        AnimateRows(dt);
+
+        if (_closed)
+        {
+            return;
+        }
+
         if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameManager.GameState.Paused)
         {
             Close();
@@ -124,6 +199,44 @@ public class SettingsPanel : MonoBehaviour
         }
     }
 
+    private void AnimateRows(float dt)
+    {
+        if (_rows == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _rows.Length && i < _highlights.Length; i++)
+        {
+            SettingRowVisual row = _rows[i];
+            if (row == null || row.Visual == null)
+            {
+                continue;
+            }
+
+            float target = i == (int)_selected ? 1f : 0f;
+            float highlight = Mathf.Lerp(_highlights[i], target, 1f - Mathf.Exp(-14f * dt));
+            _highlights[i] = highlight;
+            MenuOptionBuilder.ApplyOptionVisual(row.Visual, highlight, _time);
+
+            if (row.Value != null)
+            {
+                bool selected = i == (int)_selected;
+                string raw = _rawValues[i] ?? string.Empty;
+                if (selected && row.Adjustable)
+                {
+                    row.Value.text = "◀  " + raw + "  ▶";
+                }
+                else
+                {
+                    row.Value.text = raw;
+                }
+
+                row.Value.color = Color.Lerp(MenuTheme.CreamMuted, MenuTheme.GoldBright, highlight);
+            }
+        }
+    }
+
     private void MoveSelection(int direction)
     {
         int count = (int)Row.Count;
@@ -131,9 +244,31 @@ public class SettingsPanel : MonoBehaviour
         Refresh();
     }
 
+    private void SelectRow(Row row)
+    {
+        if (_closed || _selected == row)
+        {
+            return;
+        }
+
+        _selected = row;
+        Refresh();
+    }
+
     private void Adjust(int direction)
     {
-        switch (_selected)
+        if (_selected == Row.Back)
+        {
+            MoveSelection(direction);
+            return;
+        }
+
+        AdjustRow(_selected, direction);
+    }
+
+    private void AdjustRow(Row row, int direction)
+    {
+        switch (row)
         {
             case Row.SfxVolume:
                 GameSettings.SfxVolume += direction * GameSettings.VolumeStep;
@@ -145,7 +280,6 @@ public class SettingsPanel : MonoBehaviour
                 GameSettings.Fullscreen = !GameSettings.Fullscreen;
                 break;
             default:
-                MoveSelection(direction);
                 return;
         }
 
@@ -169,29 +303,20 @@ public class SettingsPanel : MonoBehaviour
 
     private void Refresh()
     {
-        SetRow(Row.SfxVolume, $"Âm lượng SFX: {Mathf.RoundToInt(GameSettings.SfxVolume * 100)}%");
-        SetRow(Row.MusicVolume, $"Âm lượng nhạc: {Mathf.RoundToInt(GameSettings.MusicVolume * 100)}%");
-        SetRow(Row.Fullscreen, $"Toàn màn hình: {(GameSettings.Fullscreen ? "Bật" : "Tắt")}");
-        SetRow(Row.Back, "Quay lại");
-    }
-
-    private void SetRow(Row row, string content)
-    {
-        Text text = _rowTexts[(int)row];
-        if (text == null)
-        {
-            return;
-        }
-
-        bool selected = _selected == row;
-        string marker = selected ? "▶ " : "   ";
-        string value = selected && row != Row.Back ? $"   ◀  {content}  ▶" : $"   {content}";
-        text.text = marker + value;
-        text.color = selected ? new Color(1f, 0.85f, 0.3f) : Color.white;
+        _rawValues[(int)Row.SfxVolume] = $"{Mathf.RoundToInt(GameSettings.SfxVolume * 100f)}%";
+        _rawValues[(int)Row.MusicVolume] = $"{Mathf.RoundToInt(GameSettings.MusicVolume * 100f)}%";
+        _rawValues[(int)Row.Fullscreen] = GameSettings.Fullscreen ? "Bật" : "Tắt";
+        _rawValues[(int)Row.Back] = string.Empty;
     }
 
     private void Close()
     {
+        if (_closed)
+        {
+            return;
+        }
+
+        _closed = true;
         _onClosed?.Invoke();
         Destroy(gameObject);
     }

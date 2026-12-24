@@ -12,6 +12,9 @@ public class HUDController : MonoBehaviour
     [SerializeField] private PlayerInput _playerInput;
     [SerializeField] private GameManager _gameManager;
 
+    [Header("Prefab Widgets")]
+    [SerializeField] private HudWidgets _widgets = new HudWidgets();
+
     [Header("Messages")]
     [SerializeField] private string _lockedDoorMessage = "Cần chìa khóa!";
     [SerializeField] private string _bossGateMessage = "Hạ boss trước!";
@@ -34,7 +37,6 @@ public class HUDController : MonoBehaviour
         "UpgradeSkill4", "UpgradeSkill5", "UpgradeSkill6"
     };
 
-    private HudWidgets _widgets;
     private float _messageHideTime;
     private float _messageTargetAlpha;
     private int _currentHealth;
@@ -55,52 +57,6 @@ public class HUDController : MonoBehaviour
     private int _lastScore;
     private bool _scoreInitialized;
     private float _timerRefresh;
-
-    // Domain reload đang tắt: gỡ handler cũ mỗi lần vào Play để không cộng dồn subscription.
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics()
-    {
-        SceneManager.sceneLoaded -= HandleSceneLoaded;
-    }
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Bootstrap()
-    {
-        // HUD được dựng bằng code nên nó mất khi reload scene (R). Dựng lại sau mỗi lần load scene.
-        SceneManager.sceneLoaded -= HandleSceneLoaded;
-        SceneManager.sceneLoaded += HandleSceneLoaded;
-        TryCreateHud();
-    }
-
-    private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        TryCreateHud();
-    }
-
-    private static void TryCreateHud()
-    {
-        if (FindAnyObjectByType<HUDController>() != null)
-        {
-            return;
-        }
-
-        if (FindAnyObjectByType<GameManager>() == null)
-        {
-            return;
-        }
-
-        GameObject hudObject = new GameObject("HUD Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-
-        Canvas canvas = hudObject.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-
-        CanvasScaler scaler = hudObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        hudObject.AddComponent<HUDController>();
-    }
 
     private void Awake()
     {
@@ -123,8 +79,6 @@ public class HUDController : MonoBehaviour
         {
             _gameManager = GameManager.Instance;
         }
-
-        _widgets = RpgHUDBuilder.Build(transform);
     }
 
     private void OnEnable()
